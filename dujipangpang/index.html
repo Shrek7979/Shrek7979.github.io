@@ -863,7 +863,7 @@ function setBest(l,v){ try{ localStorage.setItem(bestKey(l),v); }catch(e){} }
 function showBest(){ const b=getBest(level); $("best").textContent = b ? `${LEVELS[level].name} 최고 점수 ${b}점` : ""; }
 
 function startGame(){
-  flushRec();
+  flushRec(); rmFetch(level);
   cells.forEach(c=>{ hide(c); c.cur=null; c.freeAt=0; });
   S={running:true, diff:diff, t:0, left:TOTAL, mLeft:0, mi:-1, lv:level, inLv:0, qi:0, queue:shuffle(LEVELS[level].rules.slice()), rule:null,
      freeze:0, spawn:0, score:0, combo:0, maxCombo:0, stats:[], review:[], dry:0, fever:0, ice:0, golds:0, fevers:0, perfects:0, promos:0, sec:-1, last:performance.now()};
@@ -1010,9 +1010,11 @@ function frame(now){
 }
 /* ---------- 랭킹 ---------- */
 let lastLocalT=0, pendingRec=null;
-function flushRec(){
+function flushRec(explicit){
   if(!pendingRec) return;
-  lastLocalT=addLocal(pendingRec.l,nick(),pendingRec.s); pendingRec=null; sfx.tick(); $("recBox").hidden=true;
+  const pr=pendingRec;
+  lastLocalT=addLocal(pr.l,nick(),pr.s); pendingRec=null; sfx.tick();
+  if(explicit) rmSubmit(pr.l,nick(),pr.s,pr.d); $("recBox").hidden=true;
   try{ localStorage.setItem("mole-nick",$("nick").value.trim().slice(0,8)); }catch(e){}
   drawRank();
 } const SH={db:null,user:null,uid:null,rows:null,note:""};
@@ -1037,6 +1039,7 @@ async function drawRank(){
   const lv=level;
   $("rankTitle").textContent=`랭킹 · ${LEVELS[lv].name} 출발`;
   const loc=getLocal()[lv]; fillRank($("rankLocal"),(Array.isArray(loc)?loc:[]).map(r=>({name:String(r.n)+(DIFF[r.d]?" · "+DIFF[r.d].name:""),score:+r.s||0,me:r.t===lastLocalT})));
+  if(!SH.db){ drawRankRemote(); rmFetch(lv); }
   if(!SH.db||!SH.rows) return;
   const rows=SH.rows.filter(r=>typeof r[lv]==="number"&&r[lv]>0).sort((a,b)=>b[lv]-a[lv]).slice(0,10);
   let ps={}; try{ ps=await SH.user.profiles(rows.map(r=>r.id)); }catch(e){}
@@ -1065,6 +1068,37 @@ async function submitShared(l,sc){
   }catch(e){ SH.note="이 계정은 전체 랭킹에 기록할 권한이 없어요. 이 기기 랭킹에는 저장됐습니다."; $("sharedNote").textContent=SH.note; }
 }
 
+/* ---------- 전체 랭킹 (Supabase) ---------- */
+const RM={url:"https://pvnqznfnppcszxfbmayx.supabase.co/rest/v1/dujipangpang_scores",key:"sb_publishable_cga4xMmG_fui8eHZhUbAwA_GHHxKL4j",rows:{},at:{},ok:null,mine:null};
+const rmHead=()=>({apikey:RM.key,Authorization:"Bearer "+RM.key,"Content-Type":"application/json"});
+function drawRankRemote(){
+  if(SH.db) return;
+  const box=$("sharedBox"); if(RM.ok===false){ box.hidden=true; return; }
+  box.hidden=false; const rows=RM.rows[level];
+  if(!rows){ $("rankShared").textContent=""; $("sharedNote").textContent="불러오는 중…"; return; }
+  if($("sharedNote").textContent==="불러오는 중…") $("sharedNote").textContent="";
+  fillRank($("rankShared"),rows.map(r=>({name:String(r.nick)+(DIFF[r.diff]?" · "+DIFF[r.diff].name:""),score:+r.score||0,me:!!(RM.mine&&RM.mine.l===level&&RM.mine.n===r.nick&&RM.mine.sc===r.score)})));
+}
+async function rmFetch(l,force){
+  if(SH.db) return;
+  if(!force && RM.at[l] && Date.now()-RM.at[l]<15000) return;
+  RM.at[l]=Date.now();
+  try{
+    const r=await fetch(`${RM.url}?level=eq.${l}&select=nick,score,diff&order=score.desc,created_at.asc&limit=10`,{headers:rmHead()});
+    if(!r.ok) throw new Error(r.status);
+    RM.rows[l]=await r.json(); RM.ok=true;
+  }catch(e){ if(RM.ok===null) RM.ok=false; }
+  drawRankRemote();
+}
+async function rmSubmit(l,n,sc,d){
+  if(SH.db) return;
+  try{
+    const r=await fetch(RM.url,{method:"POST",headers:Object.assign(rmHead(),{Prefer:"return=minimal"}),body:JSON.stringify({level:l,diff:d||"n",nick:n,score:sc})});
+    if(!r.ok) throw new Error(r.status);
+    RM.mine={l,n,sc}; $("sharedNote").textContent="전체 랭킹에 기록했어요!"; await rmFetch(l,true);
+  }catch(e){ $("sharedBox").hidden=false; $("sharedNote").textContent="전체 랭킹에 올리지 못했어요. 이 기기 랭킹에는 저장됐습니다."; }
+}
+
 function endGame(){
   S.running=false;
   cells.forEach(c=>{ c.cur=null; hide(c); });
@@ -1083,8 +1117,10 @@ function endGame(){
   if(isBest && S.score>0) sfx.record(); else sfx.over();
   const loc0=getLocal()[level], list0=Array.isArray(loc0)?loc0:[];
   const inTop = S.score>0 && (list0.length<10 || S.score>Math.min(...list0.map(r=>+r.s||0)));
-  pendingRec = inTop ? {l:level,s:S.score,d:S.diff} : null; $("recBox").hidden=!pendingRec;
-  $("recMsg").textContent = isBest ? "신기록! 랭킹에 남길 별명을 적어 주세요." : "랭킹 10위 안에 들었어요! 별명을 적어 주세요.";
+  const g=RM.rows[level];
+  const inG = !SH.db && RM.ok===true && Array.isArray(g) && S.score>0 && (g.length<10 || S.score>Math.min(...g.map(r=>+r.score||0)));
+  pendingRec = (inTop||inG) ? {l:level,s:S.score,d:S.diff} : null; $("recBox").hidden=!pendingRec;
+  $("recMsg").textContent = inG ? "전체 랭킹 10위 안! 별명을 적고 기록을 누르세요." : isBest ? "신기록! 별명을 적고 기록을 누르세요." : "랭킹 10위 안에 들었어요! 별명을 적고 기록을 누르세요.";
   if(isBest) submitShared(level,S.score);
   drawRank();
   document.body.dataset.screen="result";
@@ -1100,8 +1136,8 @@ wrap.addEventListener("pointerdown",e=>{ strike(e.clientX,e.clientY); });
 
 /* ---------- 조작 ---------- */
 $("go").addEventListener("click",startGame);
-$("recSave").addEventListener("click",flushRec);
-$("nick").addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); flushRec(); } });
+$("recSave").addEventListener("click",()=>flushRec(true));
+$("nick").addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); flushRec(true); } });
 $("again").addEventListener("click",startGame);
 $("home").addEventListener("click",goHome);
 $("quit").addEventListener("click",goHome);
