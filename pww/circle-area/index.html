@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>원의 넓이 탐험대</title>
+<meta name="claude:search" content="원의 넓이 πr²을 글 없이 손으로만 조작해 증명하는 세로 9:16 릴스 형태의 장면 세 개다. 원 조각을 뒤집고 끌어 칸에 맞추고, 판을 옆으로 쓸어 부채꼴을 펼치고 더 잘게 자르고, 양파 껍질 같은 띠를 펼쳐 삼각형을 만든다. 짙은 남색 커팅 매트 위 광택 있는 색종이 조각 그래픽의 그림 증명(Proof Without Words) 숏폼 조작 자료다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<style>
+/* VOICE wordless play: only hands and pictures, like a Proof Without Words come alive
+   IDEA 숏폼 릴스 세 장, 장마다 커팅 매트 한 판 위에서 색종이 원을 자르고 붙이고 펼침
+   PICTURE 화면 전체가 매트, 조각과 띠가 손끝에서 움직이고 완성되면 공식이 떠오름
+   COLOUR 밤의 매트 남색 고정, 토마토 빨강, 코발트 파랑, 해바라기 노랑 강조
+   TYPE Jua (공식과 숫자만)
+   LAYOUT 9:16 프레임을 가운데 세움(데스크톱), 폰에서는 화면 가득; 아래쪽에 둥근 조작 버튼 */
+:root{color-scheme:dark;--out:#05070c;--mat:#141e36;--mat2:#1d2c4e;--ink:#f2f4f9;--line:#2d3954;--yel:#ffc21a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--out);color:var(--ink);font:16px/1.4 Jua,system-ui,sans-serif;overflow:hidden}
+.feed{height:100%;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none}
+.feed::-webkit-scrollbar{display:none}
+.reel{height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;justify-content:center}
+.ph{position:relative;height:100%;width:min(100%,56.25vh);background:radial-gradient(120% 70% at 30% 0%,var(--mat2),var(--mat) 60%);overflow:hidden;user-select:none;-webkit-user-select:none}
+@media(min-aspect-ratio:10/16){.ph{box-shadow:0 0 0 1px #ffffff14,0 30px 80px #000}}
+.ph>svg{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+[data-stage="1"]>svg{touch-action:none}
+.pc{transform-box:view-box;transform-origin:0 0;transition:transform .28s cubic-bezier(.3,1.4,.5,1);cursor:grab}
+.pc.drag{transition:none;cursor:grabbing}
+.ix{position:absolute;top:14px;left:16px;display:flex;gap:6px}
+.ix i{width:22px;height:6px;border-radius:3px;background:#ffffff30}
+.ix i.on{background:var(--yel)}
+.rs,.rb{width:48px;height:48px;border-radius:50%;border:2px solid #ffffff40;background:#0b1020cc;color:var(--ink);font:400 24px/1 Jua,sans-serif;cursor:pointer;display:grid;place-items:center;padding:0}
+.rs{position:absolute;top:8px;right:12px}
+.rb:disabled{opacity:.3;cursor:not-allowed}
+.bar{position:absolute;left:0;right:0;bottom:22px;display:flex;justify-content:center;align-items:center;gap:14px}
+.cnt{font-size:26px;min-width:64px;text-align:center;color:var(--yel);font-variant-numeric:tabular-nums}
+button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.lab{font:400 19px Jua,sans-serif;fill:#ffd84d;paint-order:stroke;stroke:var(--mat);stroke-width:5px}
+.sm{font-size:15px}
+.fx{font:400 clamp(26px,8vw,34px) Jua,sans-serif;fill:#ffd84d;paint-order:stroke;stroke:var(--mat);stroke-width:6px;animation:rise .6s cubic-bezier(.3,1.4,.5,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+.hint{pointer-events:none;animation:hint 2.4s ease-in-out infinite}
+@keyframes hint{0%,12%{transform:translate(var(--x0),var(--y0));opacity:0}20%{opacity:1}30%{transform:translate(var(--x0),var(--y0))}75%{transform:translate(var(--x1),var(--y1));opacity:1}90%,100%{transform:translate(var(--x1),var(--y1));opacity:0}}
+.conf{position:fixed;inset:0;pointer-events:none;width:100%;height:100%}
+.defs{position:absolute;width:0;height:0}
+@media(prefers-reduced-motion:reduce){.pc{transition:none}.fx{animation:none}.hint{animation:none;transform:translate(var(--x0),var(--y0))}}
+</style>
+</head>
+<body>
+<svg class="defs" aria-hidden="true"><defs>
+<radialGradient id="gR" cx="0" cy="0" r="1" gradientUnits="objectBoundingBox" fx=".1" fy=".5"><stop offset="0" stop-color="#ff8a6e"/><stop offset="1" stop-color="#d63426"/></radialGradient>
+<radialGradient id="gB" cx="0" cy="0" r="1" gradientUnits="objectBoundingBox" fx=".1" fy=".5"><stop offset="0" stop-color="#6aa8ff"/><stop offset="1" stop-color="#1d5ccc"/></radialGradient>
+<pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="#ffffff10" stroke-width="1"/></pattern>
+</defs></svg>
+<main class="feed" id="feed">
+  <section class="reel"><div class="ph" data-stage="1" aria-label="조각 퍼즐">
+    <svg class="bd"></svg>
+    <div class="ix"><i class="on"></i><i></i><i></i></div>
+    <button class="rs" aria-label="처음부터">↺</button>
+  </div></section>
+  <section class="reel"><div class="ph" data-stage="2" aria-label="잘게 자르기">
+    <svg class="bd"></svg>
+    <div class="ix"><i></i><i class="on"></i><i></i></div>
+    <button class="rs" aria-label="처음부터">↺</button>
+    <div class="bar"><button class="rb mn" aria-label="조각 줄이기">−</button><span class="cnt" aria-label="조각 수">4</span><button class="rb pl" aria-label="조각 늘리기">✂</button></div>
+  </div></section>
+  <section class="reel"><div class="ph" data-stage="3" aria-label="양파 껍질">
+    <svg class="bd"></svg>
+    <div class="ix"><i></i><i></i><i class="on"></i></div>
+    <button class="rs" aria-label="처음부터">↺</button>
+    <div class="bar"><button class="rb mn" aria-label="띠 줄이기">−</button><span class="cnt" aria-label="띠 개수">6</span><button class="rb pl" aria-label="띠 늘리기">+</button></div>
+  </div></section>
+</main>
+<canvas class="conf" id="conf"></canvas>
+<script>
+{
+const $=q=>document.querySelector(q),PI=Math.PI,NS='http://www.w3.org/2000/svg';
+const ease=t=>t<.5?2*t*t:1-((-2*t+2)**2)/2;
+const f=v=>v.toFixed(2);
+const el=(tag,at={})=>{const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);return e};
+const sec=(R,h)=>`M0 0L${f(R*Math.cos(h))} ${f(-R*Math.sin(h))}A${f(R)} ${f(R)} 0 0 1 ${f(R*Math.cos(h))} ${f(R*Math.sin(h))}Z`;
+const loc=(svg,e)=>{const r=svg.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
+const GRID='<rect width="100%" height="100%" fill="url(#grid)"/>';
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const feed=$('#feed'),reels=[...document.querySelectorAll('.reel')];
+const goReel=k=>reels[Math.max(0,Math.min(k,reels.length-1))].scrollIntoView({behavior:reduce?'auto':'smooth'});
+document.addEventListener('keydown',e=>{const dn=e.key==='ArrowDown'||e.key==='PageDown',up=e.key==='ArrowUp'||e.key==='PageUp';if(!dn&&!up)return;
+  e.preventDefault();goReel(Math.round(feed.scrollTop/feed.clientHeight)+(dn?1:-1))});
+/* 손가락 힌트: x0,y0 → x1,y1 로 미끄러지는 반투명 원 */
+const hint=(x0,y0,x1,y1)=>`<g class="hint" style="--x0:${f(x0)}px;--y0:${f(y0)}px;--x1:${f(x1)}px;--y1:${f(y1)}px"><circle r="22" fill="#ffffff38" stroke="#fff" stroke-width="2.5"/><circle r="7" fill="#fff"/></g>`;
+
+/* 미션 성공 → 공식을 잠깐 보여 준 뒤 다음 장으로 */
+const next=c=>setTimeout(()=>{if(Math.round(feed.scrollTop/feed.clientHeight)===c.i-1&&c.i<reels.length)goReel(c.i)},2800);
+function mk(i,fn){
+  const ph=document.querySelector(`.ph[data-stage="${i}"]`),svg=ph.querySelector('svg.bd');
+  const c={i,ph,svg,q:s=>ph.querySelector(s),cur:null};
+  c.start=()=>{svg.innerHTML=GRID;c.cur=fn(c);c.cur.resize()};
+  ph.querySelector('.rs').onclick=()=>c.start();
+  const ro=new ResizeObserver(()=>c.cur&&c.cur.resize());ro.observe(svg);
+  c.start();
+}
+/* 판을 옆으로 쓸어 펼치기 */
+function swipe(c,get,set,ok){
+  let d=null;const s=c.svg;
+  s.addEventListener('pointerdown',e=>{if(e.target.closest('button')||!ok())return;d={x:e.clientX,y:e.clientY,t:get(),go:false}});
+  s.addEventListener('pointermove',e=>{if(!d)return;const dx=e.clientX-d.x;
+    if(!d.go){if(Math.abs(dx)<8)return;if(Math.abs(e.clientY-d.y)>Math.abs(dx)){d=null;return}d.go=true;s.setPointerCapture(e.pointerId)}
+    set(Math.max(0,Math.min(1,d.t+dx/(s.clientWidth*.7))))});
+  const end=()=>d=null;s.addEventListener('pointerup',end);s.addEventListener('pointercancel',end);
+}
+
+/* 1. 조각 퍼즐 */
+function S1(c){
+  const svg=c.svg,n=8,h=PI/n;let W=0,H=0,R=0,cs=0,cx=0,cy=0,done=false,used=false,slots=[];
+  const pcs=[...Array(n)].map((_,i)=>{const th=-PI+(i+.5)*2*PI/n;return{i,th,top:th<0,slot:-1,x:0,y:0,rot:th*180/PI,moved:false}});
+  const gBg=el('g'),gP=el('g',{style:'filter:drop-shadow(3px 6px 0 rgba(0,0,0,.32))'}),gL=el('g',{'pointer-events':'none'});svg.append(gBg,gP,gL);
+  pcs.forEach(p=>{p.e=el('g',{class:'pc','data-i':p.i});p.e.innerHTML=`<path fill="url(#${p.top?'gR':'gB'})" stroke="#fff" stroke-opacity=".55" stroke-width="1.5"/>`;gP.append(p.e)});
+  const place=p=>{p.e.style.transform=`translate(${p.x}px,${p.y}px) rotate(${p.rot}deg)`};
+  const home=p=>{p.moved=false;p.x=cx+6*Math.cos(p.th);p.y=cy+6*Math.sin(p.th)};
+  function bg(){
+    let s=`<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(R+6)}" fill="none" stroke="#ffffff30" stroke-width="2" stroke-dasharray="4 7"/>`;
+    slots.forEach(t=>{s+=`<path d="${sec(R,h)}" transform="translate(${f(t.x)} ${f(t.y)}) rotate(${t.rot})" fill="${t.p>=0?'none':'#ffffff0d'}" stroke="#ffffff70" stroke-width="2" stroke-dasharray="6 6"/>`});
+    gBg.innerHTML=s;let l='';
+    if(!used){const p=pcs[1],a=p.th;l+=hint(cx+.6*R*Math.cos(a),cy+.6*R*Math.sin(a),slots[0].x,slots[0].y-.55*R)}
+    if(done){const x0=slots[0].x-cs/2,x1=slots[6].x+cs/2,yt=slots[1].y,yb=slots[0].y,xr=slots[7].x+cs/2;
+      l+=`<path d="M${f(x0)} ${f(yt-12)}v-7H${f(x1)}v7" fill="none" stroke="var(--yel)" stroke-width="3"/>
+      <text class="lab" x="${f((x0+x1)/2)}" y="${f(yt-26)}" text-anchor="middle">πr</text>
+      <path d="M${f(xr+8)} ${f(yt)}h6V${f(yb)}h-6" fill="none" stroke="var(--yel)" stroke-width="3"/>
+      <text class="lab" x="${f(xr+20)}" y="${f((yt+yb)/2+7)}">r</text>
+      <text class="fx" x="${f(W/2)}" y="${f(Math.min(H-24,yb+64))}" text-anchor="middle">πr × r = πr²</text>`}
+    gL.innerHTML=l;
+  }
+  function resize(){
+    const nW=svg.clientWidth,nH=svg.clientHeight;if(!nW||!nH)return;
+    if(W)pcs.forEach(p=>{if(p.moved&&p.slot<0){p.x*=nW/W;p.y*=nH/H}});
+    W=nW;H=nH;R=Math.min((H-200)/3.1,(W-56)/3.6);cs=2*R*Math.sin(h);cx=W/2;cy=H*.3;
+    const x0=W/2-4.5*cs/2,yb=H*.3+R*2.3+R*Math.cos(h),yt=yb-R*Math.cos(h),old=slots;slots=[];
+    for(let j=0;j<4;j++){slots.push({x:x0+cs/2+j*cs,y:yb,rot:-90,p:-1});slots.push({x:x0+cs+j*cs,y:yt,rot:90,p:-1})}
+    old.forEach((o,k)=>slots[k].p=o.p);
+    pcs.forEach(p=>{p.e.firstChild.setAttribute('d',sec(R,h));
+      if(p.slot>=0){p.x=slots[p.slot].x;p.y=slots[p.slot].y}else if(!p.moved)home(p);place(p)});
+    bg();
+  }
+  let d=null;
+  gP.addEventListener('pointerdown',e=>{const g=e.target.closest('.pc');if(!g||done)return;e.preventDefault();
+    const p=pcs[+g.dataset.i],pt=loc(svg,e);gP.append(g);g.setPointerCapture(e.pointerId);g.classList.add('drag');
+    if(!used){used=true;bg()}
+    d={p,g,dx:p.x-pt.x,dy:p.y-pt.y,sx:pt.x,sy:pt.y,mv:false}});
+  gP.addEventListener('pointermove',e=>{if(!d)return;const pt=loc(svg,e);
+    if(!d.mv&&Math.hypot(pt.x-d.sx,pt.y-d.sy)>7){d.mv=true;if(d.p.slot>=0){slots[d.p.slot].p=-1;d.p.slot=-1;bg()}}
+    if(d.mv){d.p.x=Math.max(0,Math.min(W,pt.x+d.dx));d.p.y=Math.max(0,Math.min(H,pt.y+d.dy));d.p.moved=true;place(d.p)}});
+  const up=()=>{if(!d)return;const{p,g,mv}=d;d=null;g.classList.remove('drag');
+    if(!mv){if(p.slot>=0)return;p.rot=p.rot===-90?90:p.rot===90?-90:(Math.sin(p.rot*PI/180)<0?-90:90);place(p);return}
+    /* 조각 무게중심(꼭짓점에서 0.42R)이 빈 칸 무게중심과 가까우면 칸 방향으로 돌며 쏙 들어감 */
+    const a=p.rot*PI/180,px=p.x+.42*R*Math.cos(a),py=p.y+.42*R*Math.sin(a);let bi=-1,bd=1e9;
+    slots.forEach((t,k)=>{if(t.p>=0)return;const dd=Math.hypot(t.x-px,t.y+(t.rot<0?-.42:.42)*R-py);if(dd<bd){bd=dd;bi=k}});
+    if(bi<0||bd>R*.75)return;const t=slots[bi];
+    p.slot=bi;t.p=p.i;p.x=t.x;p.y=t.y;p.rot=t.rot+360*Math.round((p.rot-t.rot)/360);place(p);bg();
+    setTimeout(()=>{if(p.slot!==bi)return;p.e.classList.add('drag');p.rot=t.rot;place(p);requestAnimationFrame(()=>requestAnimationFrame(()=>p.e.classList.remove('drag')))},320);
+    if(slots.every(s=>s.p>=0)){done=true;bg();burst();next(c)}};
+  gP.addEventListener('pointerup',up);gP.addEventListener('pointercancel',up);
+  /* 빈 곳을 위아래로 밀면 다음·이전 장면 */
+  let sw=null;
+  svg.addEventListener('pointerdown',e=>{if(e.target.closest('.pc'))return;sw={y:e.clientY,x:e.clientX}});
+  svg.addEventListener('pointerup',e=>{if(!sw)return;const dy=e.clientY-sw.y,dx=e.clientX-sw.x;sw=null;
+    if(Math.abs(dy)>60&&Math.abs(dy)>Math.abs(dx))goReel(c.i-1+(dy<0?1:-1))});
+  svg.addEventListener('pointercancel',()=>sw=null);
+  return{resize};
+}
+
+/* 부채꼴을 원에서 엇갈린 줄로 펼친 모양 */
+function morph(n,t,W,R,cy){
+  const h=PI/n,c=2*R*Math.sin(h),cx=W/2,e=ease(t),tot=(n/2)*c+c/2,x0=cx-tot/2,yb=cy+R*Math.cos(h)/2,yt=yb-R*Math.cos(h),sw=Math.min(1.5,c*.08);
+  let sh='',bd='';
+  for(let i=0;i<n;i++){const th=-PI+(i+.5)*2*PI/n,top=i<n/2,j=top?i:n-1-i;
+    const tx=top?x0+c/2+j*c:x0+c+j*c,ty=top?yb:yt,tr=top?-PI/2:PI/2;
+    const tf=`translate(${f(cx+(tx-cx)*e)} ${f(cy+(ty-cy)*e)}) rotate(${f((th+(tr-th)*e)*180/PI)})`;
+    sh+=`<path d="${sec(R,h)}" transform="translate(3 6) ${tf}" fill="#00000050"/>`;
+    bd+=`<path d="${sec(R,h)}" transform="${tf}" fill="url(#${top?'gR':'gB'})" stroke="#fff" stroke-opacity=".5" stroke-width="${f(sw)}"/>`}
+  return sh+bd;
+}
+
+/* 2. 잘게 자르기 */
+function S2(c){
+  const svg=c.svg;let n=4,t=0,used=false,won=false;const g=el('g',{'pointer-events':'none'});svg.append(g);
+  const mn=c.q('.mn'),pl=c.q('.pl'),cn=c.q('.cnt');
+  const upd=()=>{cn.textContent=n;mn.disabled=n<=4;pl.disabled=n>=128;
+    if(!won&&t>=1&&n>=32){won=true;burst();next(c)}draw()};
+  mn.onclick=()=>{if(n>4){n/=2;upd()}};pl.onclick=()=>{if(n<128){n*=2;upd()}};
+  swipe(c,()=>t,v=>{t=v;used=true;upd()},()=>true);
+  function draw(){
+    const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
+    const R=Math.min(H*.3,(W-40)/3.65),cy=H*.44,cx=W/2,e=ease(t),hh=PI/n,cc=2*R*Math.sin(hh),rx=cx-((n/2)*cc+cc/2)/2;let s='';
+    if(e>.3)s+=`<rect x="${f(rx)}" y="${f(cy-R/2)}" width="${f(PI*R)}" height="${f(R)}" fill="none" stroke="var(--yel)" stroke-opacity="${f((e-.3)/.7)}" stroke-width="2" stroke-dasharray="8 6"/>`;
+    s+=morph(n,t,W,R,cy);
+    if(e>.97)s+=`<path d="M${f(rx)} ${f(cy-R/2-12)}v-7H${f(rx+PI*R)}v7" fill="none" stroke="var(--yel)" stroke-width="3"/><text class="lab" x="${f(rx+PI*R/2)}" y="${f(cy-R/2-26)}" text-anchor="middle">πr</text><text class="lab" x="${f(rx-8)}" y="${f(cy+7)}" text-anchor="end">r</text>`;
+    if(won&&e>.97)s+=`<text class="fx" x="${f(cx)}" y="${f(cy+R/2+70)}" text-anchor="middle">πr × r = πr²</text>`;
+    if(!used)s+=hint(cx-R*.9,cy+R+50,cx+R*.9,cy+R+50);
+    g.innerHTML=s;
+  }
+  upd();return{resize:draw};
+}
+
+/* 3. 양파 껍질 */
+function S3(c){
+  const svg=c.svg;let m=6,t=0,used=false,won=false;const g=el('g',{'pointer-events':'none'});svg.append(g);
+  const mn=c.q('.mn'),pl=c.q('.pl'),cn=c.q('.cnt');
+  const upd=()=>{cn.textContent=m;mn.disabled=m<=3;pl.disabled=m>=48;if(!won&&t>=1){won=true;burst()}draw()};
+  mn.onclick=()=>{m=Math.max(3,m-(m>12?6:3));upd()};pl.onclick=()=>{m=Math.min(48,m+(m>=12?6:3));upd()};
+  swipe(c,()=>t,v=>{t=v;used=true;upd()},()=>true);
+  function draw(){
+    const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
+    const e=ease(t),Rb=Math.min(H*.3,W*.42),a=(1-e)*PI,hw=a<1e-6?PI:(a>PI/2?1/(1-e):Math.sin(a)/(1-e)),R=Math.min(Rb,(W-28)/(2*hw));
+    const cx=W/2,cy=H*.42-e*R*.6,w=R/m,yb=cy+R;let s='',sh='',rg='';
+    const cols=['#ffd84d','#ff9a3c'];
+    for(let i=m-1;i>=0;i--){const r=(i+.5)*w,L=2*PI*r,k=(1-e)/r,N=Math.max(28,Math.round(L/4));let d='';
+      for(let q=0;q<=N;q++){const s0=-L/2+L*q/N;let x,y;
+        if(k<1e-5){x=cx+s0;y=cy+r}else{const b=k*s0;x=cx+Math.sin(b)/k;y=cy+r-(1-Math.cos(b))/k}
+        d+=(q?'L':'M')+f(x)+' '+f(y)}
+      sh+=`<path d="${d}" fill="none" stroke="#00000045" stroke-width="${f(w*.9)}" transform="translate(2 4)"/>`;rg+=`<path d="${d}" fill="none" stroke="${cols[i%2]}" stroke-width="${f(w*.92)}"/>`}
+    s+=sh+rg;
+    if(t<.02)s+=`<line x1="${f(cx)}" y1="${f(cy-R-12)}" x2="${f(cx)}" y2="${f(cy-R*.4)}" stroke="#fff" stroke-width="3" stroke-dasharray="5 4"/><text class="lab sm" x="${f(cx)}" y="${f(cy-R-18)}" text-anchor="middle" fill="#fff">✂</text>`;
+    if(e>.97){const x0=cx-PI*R,ty=yb+w/2+8;
+      s+=`<line x1="${f(cx)}" y1="${f(cy)}" x2="${f(cx)}" y2="${f(yb)}" stroke="#fff" stroke-width="2" stroke-dasharray="4 4"/>`;
+      for(let k=0;k<=6;k++){const x=x0+k*R;s+=`<line x1="${f(x)}" y1="${f(ty)}" x2="${f(x)}" y2="${f(ty+10)}" stroke="var(--yel)" stroke-width="2"/>`;if(k)s+=`<text class="lab sm" x="${f(x-R/2)}" y="${f(ty+28)}" text-anchor="middle">${k}r</text>`}
+      s+=`<line x1="${f(x0)}" y1="${f(ty+5)}" x2="${f(cx+PI*R)}" y2="${f(ty+5)}" stroke="var(--yel)" stroke-width="2"/>
+      <text class="lab" x="${f(cx)}" y="${f(ty+60)}" text-anchor="middle">2πr</text>
+      <text class="lab" x="${f(cx-10)}" y="${f(cy+R*.6)}" text-anchor="end">r</text>
+      <text class="fx" x="${f(cx)}" y="${f(ty+116)}" text-anchor="middle">½ × 2πr × r = πr²</text>`}
+    if(!used)s+=hint(cx-R*.8,cy+R+56,cx+R*.8,cy+R+56);
+    g.innerHTML=s;
+  }
+  upd();return{resize:draw};
+}
+
+/* 성공 축하 종이 조각 */
+const cv=$('#conf'),g2=cv.getContext('2d');let parts=[],raf=0;
+function burst(){if(reduce)return;const dp=devicePixelRatio||1;cv.width=innerWidth*dp;cv.height=innerHeight*dp;g2.setTransform(dp,0,0,dp,0,0);
+  const cs=['#ef4b3f','#2f78ea','#ffc21a','#ff8a2a','#ffffff'];
+  for(let i=0;i<100;i++)parts.push({x:innerWidth/2,y:innerHeight*.45,vx:(Math.random()-.5)*13,vy:-Math.random()*12-3,r:Math.random()*PI,vr:(Math.random()-.5)*.4,c:cs[i%5],s:6+Math.random()*7,l:1});
+  if(!raf)raf=requestAnimationFrame(tick)}
+function tick(){g2.clearRect(0,0,innerWidth,innerHeight);parts=parts.filter(p=>p.l>0);
+  parts.forEach(p=>{p.vy+=.35;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;p.l-=.012;g2.save();g2.globalAlpha=Math.max(0,p.l);g2.translate(p.x,p.y);g2.rotate(p.r);g2.fillStyle=p.c;
+    g2.beginPath();g2.moveTo(0,0);g2.arc(0,0,p.s,-.4,.4);g2.closePath();g2.fill();g2.restore()});
+  raf=parts.length?requestAnimationFrame(tick):0}
+
+mk(1,S1);mk(2,S2);mk(3,S3);
+}
+</script>
+</body>
+</html>

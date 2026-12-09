@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>그림으로 증명하기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--mat:#141e36;--mat2:#1d2c4e;--ink:#f2f4f9;--yel:#ffc21a}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(120% 70% at 30% 0%,var(--mat2),var(--mat) 60%) fixed;color:var(--ink);font:18px/1.4 Jua,system-ui,sans-serif;
+  background-image:linear-gradient(#ffffff0c 1px,transparent 1px),linear-gradient(90deg,#ffffff0c 1px,transparent 1px),radial-gradient(120% 70% at 30% 0%,var(--mat2),var(--mat) 60%);background-size:28px 28px,28px 28px,auto}
+main{max-width:520px;margin:0 auto;padding:48px 20px}
+h1{font-weight:400;font-size:34px;margin:0 0 28px;color:var(--yel)}
+a.card{display:flex;align-items:center;gap:18px;padding:18px;margin-bottom:16px;border-radius:20px;background:#0b1020aa;border:2px solid #ffffff22;color:inherit;text-decoration:none;transition:transform .2s cubic-bezier(.3,1.4,.5,1),border-color .2s}
+a.card:hover,a.card:focus-visible{transform:translateY(-3px);border-color:var(--yel);outline:none}
+svg{flex:none;width:84px;height:84px}
+.t{font-size:24px}.f{color:var(--yel);font-size:20px}
+</style>
+</head>
+<body><main>
+<h1>그림으로 증명하기</h1>
+<a class="card" href="circle-area/"><svg viewBox="0 0 84 84"><circle cx="42" cy="42" r="34" fill="#d63426"/><path d="M42 42L76 42A34 34 0 0 1 59 71.4Z" fill="#1d5ccc"/></svg><div><div class="t">원의 넓이</div><div class="f">πr²</div></div></a>
+<a class="card" href="pythagoras/"><svg viewBox="0 0 84 84"><rect x="8" y="8" width="68" height="68" fill="#1d5ccc"/><path d="M37 8L76 37L47 76L8 47Z" fill="#141e36" stroke="#fff" stroke-width="2"/></svg><div><div class="t">피타고라스 정리</div><div class="f">a² + b² = c²</div></div></a>
+</main></body>
+</html>
