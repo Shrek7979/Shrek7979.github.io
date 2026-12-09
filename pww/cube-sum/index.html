@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>세제곱수의 합 탐험대</title>
+<meta name="claude:search" content="1³+2³+…+n³=(1+2+…+n)² 와 관련된 그림 증명 열두 가지를 글 없이 손으로 조작하는 세로 릴스. ㄱ자 띠 끼우기, 쌓기나무 펼치기, 바람개비 퍼즐, 곱셈표 칠하기, 삼각형 돌리기, 네제곱의 합, 연속한 홀수.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<style>
+/* circle-area 와 같은 결: 글 없이 손과 그림만, 커팅 매트, 손가락 힌트, 완성 시 공식+색종이 */
+:root{color-scheme:dark;--out:#05070c;--mat:#141e36;--mat2:#1d2c4e;--ink:#f2f4f9;--line:#2d3954;--yel:#ffc21a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--out);color:var(--ink);font:16px/1.4 Jua,system-ui,sans-serif;overflow:hidden}
+.feed{height:100%;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none}
+.feed::-webkit-scrollbar{display:none}
+.reel{height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;justify-content:center}
+.ph{position:relative;height:100%;width:min(100%,56.25vh);background:radial-gradient(120% 70% at 30% 0%,var(--mat2),var(--mat) 60%);overflow:hidden;user-select:none;-webkit-user-select:none}
+@media(min-aspect-ratio:10/16){.ph{box-shadow:0 0 0 1px #ffffff14,0 30px 80px #000}}
+.ph>svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.hd{cursor:grab}
+.pc{transform-box:view-box;transform-origin:0 0;transition:transform .28s cubic-bezier(.3,1.4,.5,1);cursor:grab}
+.pc.drag{transition:none;cursor:grabbing}
+.sq{cursor:grab}
+.ix{position:absolute;top:14px;left:14px;display:flex;gap:4px}
+.ix i{width:18px;height:6px;border-radius:3px;background:#ffffff30}
+.ix i.on{background:var(--yel)}
+.rs{position:absolute;top:8px;right:12px;width:48px;height:48px;border-radius:50%;border:2px solid #ffffff40;background:#0b1020cc;color:var(--ink);font:400 24px/1 Jua,sans-serif;cursor:pointer;display:grid;place-items:center;padding:0}
+button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.lab{font:400 19px Jua,sans-serif;fill:#ffd84d;paint-order:stroke;stroke:var(--mat);stroke-width:5px}
+.sm{font-size:15px}
+.tl{font:400 14px Jua,sans-serif;fill:#fff;fill-opacity:.9;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.big{font:400 26px Jua,sans-serif;fill:#fff;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:#00000040;stroke-width:4px;pointer-events:none}
+.fx{font:400 clamp(26px,8vw,34px) Jua,sans-serif;fill:#ffd84d;paint-order:stroke;stroke:var(--mat);stroke-width:6px;animation:rise .6s cubic-bezier(.3,1.4,.5,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+.pop{animation:pop .5s cubic-bezier(.3,1.4,.5,1) both}
+@keyframes pop{from{opacity:0;transform:scale(.6)}}
+.hint{pointer-events:none;animation:hint 2.4s ease-in-out infinite}
+@keyframes hint{0%,12%{transform:translate(var(--x0),var(--y0));opacity:0}20%{opacity:1}30%{transform:translate(var(--x0),var(--y0))}75%{transform:translate(var(--x1),var(--y1));opacity:1}90%,100%{transform:translate(var(--x1),var(--y1));opacity:0}}
+.conf{position:fixed;inset:0;pointer-events:none;width:100%;height:100%}
+.defs{position:absolute;width:0;height:0}
+@media(prefers-reduced-motion:reduce){.pc{transition:none}.fx,.pop{animation:none}.hint{animation:none;transform:translate(var(--x0),var(--y0))}}
+</style>
+</head>
+<body>
+<svg class="defs" aria-hidden="true"><defs>
+<radialGradient id="gR" cx="0" cy="0" r="1" gradientUnits="objectBoundingBox" fx=".1" fy=".5"><stop offset="0" stop-color="#ff8a6e"/><stop offset="1" stop-color="#d63426"/></radialGradient>
+<radialGradient id="gB" cx="0" cy="0" r="1" gradientUnits="objectBoundingBox" fx=".1" fy=".5"><stop offset="0" stop-color="#6aa8ff"/><stop offset="1" stop-color="#1d5ccc"/></radialGradient>
+<radialGradient id="gY" cx="0" cy="0" r="1" gradientUnits="objectBoundingBox" fx=".1" fy=".5"><stop offset="0" stop-color="#ffe680"/><stop offset="1" stop-color="#f0a800"/></radialGradient>
+<radialGradient id="gO" cx="0" cy="0" r="1" gradientUnits="objectBoundingBox" fx=".1" fy=".5"><stop offset="0" stop-color="#ffb46a"/><stop offset="1" stop-color="#e8661a"/></radialGradient>
+<radialGradient id="gG" cx="0" cy="0" r="1" gradientUnits="objectBoundingBox" fx=".1" fy=".5"><stop offset="0" stop-color="#9af0c6"/><stop offset="1" stop-color="#1f9e6a"/></radialGradient>
+<pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#0b1020" fill-opacity=".6"/><path d="M0 0V7" stroke="#fff" stroke-width="2.2" stroke-opacity=".75"/></pattern>
+<pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="#ffffff10" stroke-width="1"/></pattern>
+</defs></svg>
+<main class="feed" id="feed">
+  <section class="reel"><div class="ph" data-stage="1" aria-label="골롬: 정사각형을 ㄱ자 띠에 끼우기">
+    <svg class="bd"></svg>
+    <div class="ix"><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <button class="rs" aria-label="처음부터">↺</button>
+  </div></section>
+  <section class="reel"><div class="ph" data-stage="2" aria-label="러브: 모서리를 끌어 띠 늘리기">
+    <svg class="bd"></svg>
+    <div class="ix"><i></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <button class="rs" aria-label="처음부터">↺</button>
+  </div></section>
+  <section class="reel"><div class="ph" data-stage="3" aria-label="프라이: 쌓기나무를 눌러 벽에 붙이기">
+    <svg class="bd"></svg>
+    <div class="ix"><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <button class="rs" aria-label="처음부터">↺</button>
+  </div></section>
+  <section class="reel"><div class="ph" data-stage="4" aria-label="쿠필라리: 네 조각 바람개비">
+    <svg class="bd"></svg>
+    <div class="ix"><i></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <button class="rs" aria-label="처음부터">↺</button>
+  </div></section>
+  <section class="reel"><div class="ph" data-stage="5" aria-label="RBN: 띠를 들어 올려 정육면체로">
+    <svg class="bd"></svg>
+    <div class="ix"><i></i><i></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <button class="rs" aria-label="처음부터">↺</button>
+  </div></section>
+  <section class="reel"><div class="ph" data-stage="6" aria-label="푸르유세피: 곱셈표 ㄱ자 칠하기">
+    <svg class="bd"></svg>
+    <div class="ix"><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <button class="rs" aria-label="처음부터">↺</button>
+  </div></section>
+  <section class="reel"><div class="ph" data-stage="7" aria-label="슈라게: 삼각형 돌려 채우기">
+    <svg class="bd"></svg>
+    <div class="ix"><i></i><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i></div>
+    <button class="rs" aria-label="처음부터">↺</button>
+  </div></section>
+  <section class="reel"><div class="ph" data-stage="8" aria-label="제르거: 홀수 세제곱과 삼각수">
+    <svg class="bd"></svg>
+    <div class="ix"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i></div>
+    <button class="rs" aria-label="처음부터">↺</button>
+  </div></section>
+  <section class="reel"><div class="ph" data-stage="9" aria-label="마컴: 네제곱의 합">
+    <svg class="bd"></svg>
+    <div class="ix"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i></div>
+    <button class="rs" aria-label="처음부터">↺</button>
+  </div></section>
+  <section class="reel"><div class="ph" data-stage="10" aria-label="나이르: 연속한 홀수">
+    <svg class="bd"></svg>
+    <div class="ix"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i></i><i></i></div>
+    <button class="rs" aria-label="처음부터">↺</button>
+  </div></section>
+  <section class="reel"><div class="ph" data-stage="11" aria-label="플로레스: 막대를 구부려 정사각형으로">
+    <svg class="bd"></svg>
+    <div class="ix"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i></i></div>
+    <button class="rs" aria-label="처음부터">↺</button>
+  </div></section>
+  <section class="reel"><div class="ph" data-stage="12" aria-label="RBN: 연속한 정수와 두 세제곱">
+    <svg class="bd"></svg>
+    <div class="ix"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="on"></i></div>
+    <button class="rs" aria-label="처음부터">↺</button>
+  </div></section>
+</main>
+<canvas class="conf" id="conf"></canvas>
+<script>
+{
+const $=q=>document.querySelector(q),PI=Math.PI,NS='http://www.w3.org/2000/svg';
+const ease=t=>t<.5?2*t*t:1-((-2*t+2)**2)/2;
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const f=v=>v.toFixed(2);
+const el=(tag,at={})=>{const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);return e};
+const loc=(svg,e)=>{const r=svg.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
+const GRID='<rect width="100%" height="100%" fill="url(#grid)"/>';
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const feed=$('#feed'),reels=[...document.querySelectorAll('.reel')];
+const goReel=k=>reels[Math.max(0,Math.min(k,reels.length-1))].scrollIntoView({behavior:reduce?'auto':'smooth'});
+document.addEventListener('keydown',e=>{const dn=e.key==='ArrowDown'||e.key==='PageDown',up=e.key==='ArrowUp'||e.key==='PageUp';if(!dn&&!up)return;
+  e.preventDefault();goReel(Math.round(feed.scrollTop/feed.clientHeight)+(dn?1:-1))});
+const hint=(x0,y0,x1,y1)=>`<g class="hint" style="--x0:${f(x0)}px;--y0:${f(y0)}px;--x1:${f(x1)}px;--y1:${f(y1)}px"><circle r="22" fill="#ffffff38" stroke="#fff" stroke-width="2.5"/><circle r="7" fill="#fff"/></g>`;
+const poly=(P,at='')=>`<path d="M${P.map(p=>f(p.x)+' '+f(p.y)).join('L')}Z" ${at}/>`;
+/* 미션 성공 → 공식을 잠깐 보여 준 뒤 다음 장으로 */
+const next=c=>setTimeout(()=>{if(Math.round(feed.scrollTop/feed.clientHeight)===c.i-1&&c.i<reels.length)goReel(c.i)},2800);
+function mk(i,fn){
+  const ph=document.querySelector(`.ph[data-stage="${i}"]`),svg=ph.querySelector('svg.bd');
+  const c={i,ph,svg,q:s=>ph.querySelector(s),cur:null};
+  c.start=()=>{svg.innerHTML=GRID;c.cur=fn(c);c.cur.resize()};
+  ph.querySelector('.rs').onclick=()=>c.start();
+  new ResizeObserver(()=>c.cur&&c.cur.resize()).observe(svg);
+  c.start();
+}
+/* 빈 곳을 위아래로 밀면 다음·이전 장면 (touch-action:none 인 장면용) */
+function vswipe(c,skip){
+  let sw=null;const svg=c.svg;
+  svg.addEventListener('pointerdown',e=>{if(skip(e))return;sw={y:e.clientY,x:e.clientX}});
+  svg.addEventListener('pointerup',e=>{if(!sw)return;const dy=e.clientY-sw.y,dx=e.clientX-sw.x;sw=null;
+    if(Math.abs(dy)>60&&Math.abs(dy)>Math.abs(dx))goReel(c.i-1+(dy<0?1:-1))});
+  svg.addEventListener('pointercancel',()=>sw=null);
+}
+
+const bead=(x,y,r,fill)=>`<circle cx="${f(x)}" cy="${f(y)}" r="${f(r)}" fill="url(#${fill})" stroke="#fff" stroke-opacity=".55" stroke-width="1.2"/>`;
+const stair=rows=>{/* rows: [[x0,x1,y]] 셀 경계, 위→아래. 계단 외곽선 */const R=[],L=[];
+  rows.forEach(([a,b,y])=>{R.push([b,y],[b,y+1]);L.unshift([a,y+1],[a,y])});return R.concat(L)};
+
+const T=k=>k*(k+1)/2;
+const fxl=(x,y,t,dl=0,fs='')=>`<text class="fx" style="animation-delay:${dl}s;${fs?'font-size:'+fs:''}" x="${f(x)}" y="${f(y)}" text-anchor="middle">${t}</text>`;
+const rct=(A,B,at)=>`<rect x="${f(Math.min(A.x,B.x))}" y="${f(Math.min(A.y,B.y))}" width="${f(Math.abs(B.x-A.x))}" height="${f(Math.abs(B.y-A.y))}" ${at}/>`;
+const DASH='fill="#ffffff08" stroke="var(--yel)" stroke-width="2.5" stroke-dasharray="8 6"';
+const knob=(x,y)=>`<circle class="hd" cx="${f(x)}" cy="${f(y)}" r="26" fill="transparent"/><circle cx="${f(x)}" cy="${f(y)}" r="11" fill="var(--yel)" stroke="#fff" stroke-width="2.5" pointer-events="none"/>`;
+
+/* 쌓기나무(등각 투영): +x 오른쪽 아래, +y 왼쪽 아래, +z 위. x+y+z 작은 것부터 칠함 */
+const CC={R:['#ffa58f','#e8503a','#b02e1c'],B:['#a3c8ff','#3f7fe6','#2453ad'],Y:['#ffeb94','#f5b800','#b98200'],O:['#ffcb9c','#f07a2a','#b85410'],G:['#a6f0cc','#28b07a','#18744f'],W:['#e6ebf5','#aab4cc','#7a86a3']};
+function isoFit(b,x0,y0,x1,y1){
+  const P=[];for(const X of[b[0],b[3]])for(const Y of[b[1],b[4]])for(const Z of[b[2],b[5]])P.push([(X-Y)*.866,(X+Y)*.5-Z]);
+  const mx=Math.min(...P.map(p=>p[0])),Mx=Math.max(...P.map(p=>p[0])),my=Math.min(...P.map(p=>p[1])),My=Math.max(...P.map(p=>p[1]));
+  const U=Math.min((x1-x0)/(Mx-mx),(y1-y0)/(My-my)),ox=(x0+x1)/2-U*(mx+Mx)/2,oy=(y0+y1)/2-U*(my+My)/2;
+  return{U,P:(x,y,z)=>({x:ox+(x-y)*.866*U,y:oy+((x+y)*.5-z)*U})};
+}
+function iso(cs,P){
+  const a=cs.slice().sort((p,q)=>(p.x+p.y+p.z)-(q.x+q.y+q.z)),at='stroke="#141e36" stroke-opacity=".6" stroke-width="1" stroke-linejoin="round"';let s='';
+  for(const q of a){const{x,y,z}=q,C=CC[q.c];
+    const Tp=[P(x,y,z+1),P(x+1,y,z+1),P(x+1,y+1,z+1),P(x,y+1,z+1)],X=[P(x+1,y,z),P(x+1,y+1,z),P(x+1,y+1,z+1),P(x+1,y,z+1)],Y=[P(x,y+1,z),P(x+1,y+1,z),P(x+1,y+1,z+1),P(x,y+1,z+1)];
+    s+=`<g${q.o!=null?` opacity="${f(q.o)}"`:''}>`+poly(Tp,`fill="${C[0]}" ${at}`)+poly(Y,`fill="${C[1]}" ${at}`)+poly(X,`fill="${C[2]}" ${at}`)+'</g>'}
+  return s}
+/* 가로 쓸기(빈 곳 아무 데나) */
+function hswipe(c,get,set){
+  const svg=c.svg;let d=null;
+  svg.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;d={x:e.clientX,y:e.clientY,t0:get(),go:false}});
+  svg.addEventListener('pointermove',e=>{if(!d)return;const dx=e.clientX-d.x;
+    if(!d.go){if(Math.abs(dx)<8)return;if(Math.abs(e.clientY-d.y)>Math.abs(dx)){d=null;return}d.go=true;svg.setPointerCapture(e.pointerId)}
+    set(cl(d.t0+dx/(svg.clientWidth*.7)))});
+  const end=()=>{d=null};svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);
+  vswipe(c,()=>false);
+}
+
+/* 1. 골롬: k×k 정사각형 k 장을 ㄱ자 띠에 끼우기. 짝수 띠는 겹친 칸 = 빈 칸 */
+function C1(c){
+  const n=4,pcs=[],slots=[],fills=['gY','gR','gB','gO'],base={1:[9.5,14.5],2:[8.4,11.1],3:[4.9,11.1],4:[0,11.1]};
+  for(let k=1;k<=n;k++){const t=T(k-1),S=[],ids=[];
+    if(k%2){S.push([t,t]);for(let i=0;i<(k-1)/2;i++)S.push([t,i*k],[i*k,t])}else for(let i=0;i<k/2;i++)S.push([t,i*k],[i*k,t]);
+    for(let j=0;j<k;j++){ids.push(pcs.length);const[bx,by]=base[k];pcs.push({pts:[[0,0],[k,0],[k,k],[0,k]],x:bx+j*.2,y:by+j*.2,rot:0,fill:fills[k-1],lab:[[k/2,k/2,k]]})}
+    S.forEach(([x,y])=>slots.push({x,y,rot:0,ok:ids}))}
+  return puzzle(c,{box:[-.3,-.3,10.8,16],pcs,slots,hint:[9,6],snap:1.1,foot:30,
+    under:({V})=>{const A=V(0,0),B=V(10,10);let s=rct(A,B,DASH);
+      for(let k=1;k<n;k++){const P=V(T(k),T(k));s+=`<path d="M${f(A.x)} ${f(P.y)}H${f(P.x)}V${f(A.y)}" stroke="#ffffff38" stroke-width="1.5" fill="none" stroke-dasharray="4 5"/>`}return s},
+    over:({V,done,W})=>{if(!done)return'';let s='';
+      [2,4].forEach(k=>{const P=V(T(k-1),T(k-1)),Q=V(k*k/2,k*k/2),R=V(T(k),T(k));
+        s+=rct(P,Q,'class="pop" fill="url(#hatch)" stroke="#fff" stroke-width="2"')+rct(Q,R,'class="pop" fill="#0b1020" fill-opacity=".7" stroke="#fff" stroke-width="2" stroke-dasharray="4 3"')});
+      const y=V(0,12.4).y;return s+fxl(W/2,y,'1³+2³+3³+4³ = 10²')+fxl(W/2,y+50,'= (1+2+3+4)²',.5)}});
+}
+
+/* 2. 러브: 모서리를 끌면 띠가 하나씩 — 띠 k 는 k×k 블록 k 개 (짝수는 반쪽 둘) */
+function C2(c){
+  const svg=c.svg,g=el('g');svg.append(g);const N=5,TN=T(N);let n=1,used=false,won=false,d=null,L={};
+  const cols=['gY','gR','gB','gO','gG'];
+  const blocks=k=>{const t=T(k-1),B=[[t,t,k,k]];
+    if(k%2)for(let i=0;i<(k-1)/2;i++)B.push([t,i*k,k,k],[i*k,t,k,k]);
+    else{for(let i=0;i<k/2-1;i++)B.push([t,i*k,k,k],[i*k,t,k,k]);B.push([t,(k/2-1)*k,k,k/2],[(k/2-1)*k,t,k/2,k])}return B};
+  svg.addEventListener('pointerdown',e=>{if(!e.target.closest('.hd'))return;e.preventDefault();svg.setPointerCapture(e.pointerId);d=1;used=true;draw()});
+  svg.addEventListener('pointermove',e=>{if(!d)return;const m=loc(svg,e),dd=Math.max(0,((m.x-L.ox)+(m.y-L.oy))/2/L.s),k=cl(Math.round((-1+Math.sqrt(1+8*dd))/2),1,N);if(k!==n){n=k;draw()}});
+  const up=()=>{if(!d)return;d=null;if(!won&&n===N){won=true;burst();next(c)}draw()};
+  svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+  vswipe(c,e=>e.target.closest('.hd'));
+  function draw(){
+    const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
+    const s=Math.min((W-56)/TN,(H-300)/TN),ox=(W-TN*s)/2,oy=84;L={ox,oy,s};const S=(x,y)=>({x:ox+x*s,y:oy+y*s});
+    let t=rct(S(0,0),S(TN,TN),DASH),gr='',ol='';
+    for(let k=1;k<=n;k++)blocks(k).forEach(([x,y,w,h])=>{t+=rct(S(x,y),S(x+w,y+h),`fill="url(#${cols[k-1]})"`);ol+=rct(S(x,y),S(x+w,y+h),'fill="none" stroke="#fff" stroke-width="2.5" stroke-opacity=".9"')});
+    const m=T(n);for(let i=1;i<m;i++){const a=S(i,0),b=S(i,m),p=S(0,i),q=S(m,i);gr+=`M${f(a.x)} ${f(a.y)}V${f(b.y)}M${f(p.x)} ${f(p.y)}H${f(q.x)}`}
+    t+=`<path d="${gr}" stroke="#141e36" stroke-opacity=".35" stroke-width="1"/>`+ol;
+    const E=S(m,m);t+=knob(E.x,E.y);
+    const ly=oy+TN*s+44;
+    t+=`<text class="lab" x="${f(W/2)}" y="${f(ly)}" text-anchor="middle">${[...Array(n)].map((_,i)=>(i+1)**3).join('+')} = ${m}²</text>`;
+    if(won)t+=fxl(W/2,Math.min(H-74,ly+58),'1³+2³+3³+4³+5³')+fxl(W/2,Math.min(H-24,ly+108),'= (1+2+3+4+5)²',.5);
+    if(!used){const B=S(T(4),T(4));t+=hint(E.x,E.y,B.x,B.y)}
+    g.innerHTML=t;
+  }
+  draw();return{resize:draw};
+}
+
+/* 3. 프라이: 쌓기나무 k³ 을 누르면 k×k 판 k 장으로 흩어져 벽에 붙음 */
+function C3(c){
+  const svg=c.svg,g=el('g');svg.append(g);const st=[0,0,0],t0=[0,0,0],X0=[-1,2,7],Y0=2.2,cc=['Y','B','R'];let won=false,raf3=0,L=null;
+  const cells=[];
+  for(let k=1;k<=3;k++)for(let s=0;s<k;s++)for(let i=0;i<k;i++)for(let l=0;l<k;l++){let u,v;
+    if(k===1){u=0;v=0}
+    else if(k===2){if(s===0){u=1+i;v=2-l}else if(l===1){u=1+i;v=0}else{u=0;v=1+i}}
+    else{if(s===0){u=3+i;v=5-l}else if(s===1){u=3+i;v=2-l}else{u=i;v=5-l}}
+    cells.push({k,s,a:[X0[k-1]+i,Y0+s,l],b:[u,0,5-v]})}
+  const ctr=k=>L.P(X0[k-1]+k/2,Y0+k/2,k/2);svg._pts=()=>[1,2,3].map(ctr);
+  const pick=e=>{if(!L)return-1;const m=loc(svg,e);let bi=-1,bd=1e9;for(let k=1;k<=3;k++){if(t0[k-1])continue;const C=ctr(k),dd=Math.hypot(C.x-m.x,C.y-m.y);if(dd<k*L.U*.95+16&&dd<bd){bd=dd;bi=k}}return bi};
+  svg.addEventListener('pointerdown',e=>{const k=pick(e);if(k<0)return;e.preventDefault();t0[k-1]=performance.now();if(!raf3)raf3=requestAnimationFrame(tick)});
+  vswipe(c,e=>pick(e)>=0);
+  function tick(n){let run=false;for(let k=0;k<3;k++)if(t0[k]){st[k]=reduce?1:cl((n-t0[k])/1500);if(st[k]<1)run=true}
+    draw();if(run)raf3=requestAnimationFrame(tick);else{raf3=0;if(!won&&st.every(v=>v>=1)){won=true;burst();next(c);draw()}}}
+  function draw(){
+    const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
+    L=isoFit([-1,0,0,10,Y0+3,6.6],20,76,W-20,H-190);const P=L.P;
+    let s=poly([P(0,1,0),P(6,1,0),P(6,1,6),P(0,1,6)],DASH);
+    const cs=cells.map(q=>{const e=ease(cl((st[q.k-1]-q.s*.2)/.6)),p=q.a.map((v,i)=>v+(q.b[i]-v)*e);return{x:p[0],y:p[1],z:p[2]+Math.sin(PI*e)*1.4,c:cc[q.k-1]}});
+    s+=iso(cs,P);
+    for(let k=1;k<=3;k++)if(!t0[k-1]){const B=P(X0[k-1]+k/2,Y0+k,0);s+=`<text class="lab" x="${f(B.x-k*L.U*.45)}" y="${f(B.y+28)}" text-anchor="middle">${k}³</text>`}
+    if(won){const y=H-140;s+=fxl(W/2,y,'1³+2³+3³ = 6²')+fxl(W/2,y+50,'= (1+2+3)²',.5)}
+    else{const k=[3,2,1].find(k=>!t0[k-1]);if(k&&!raf3){const C=ctr(k);s+=hint(C.x,C.y,C.x,C.y)}}
+    g.innerHTML=s;
+  }
+  draw();return{resize:draw};
+}
+
+/* 4. 쿠필라리·러시바: 네 개의 똑같은 1³+2³+3³ 조각을 바람개비로 → (n(n+1))² */
+function C4(c){
+  const n=3,bands=[];for(let k=n;k>=1;k--)bands.push([-T(k),T(k-1),-T(k),-T(k-1),k]);
+  const pts=[];bands.forEach(([l,r,y0,y1])=>pts.push([r,y0],[r,y1]));[...bands].reverse().forEach(([l,r,y0,y1])=>pts.push([l,y1],[l,y0]));
+  const deco=U=>bands.map(([l,r,y0,y1,k])=>{let s=`<rect x="${f(l*U)}" y="${f(y0*U)}" width="${f((r-l)*U)}" height="${f((y1-y0)*U)}" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="1.5"/>`;
+    for(let i=1;i<k;i++)s+=`<path d="M${f((l+i*k)*U)} ${f(y0*U)}V${f(y1*U)}" stroke="#fff" stroke-opacity=".45" stroke-width="1.2"/>`;return s}).join('');
+  const lab=bands.filter(b=>b[4]>1).map(([l,r,y0,y1,k])=>[(l+r)/2,(y0+y1)/2,k+'³']);
+  const grab=[(-T(n)+T(n-1))/2,(-T(n)-T(n-1))/2],fills=['gR','gB','gY','gO'],pcs=[],slots=[];
+  for(let q=0;q<4;q++){const a=q*PI/2,dx=Math.sin(a)*2.2,dy=-Math.cos(a)*2.2;
+    pcs.push({pts,deco,lab,grab,x:dx,y:dy,rot:90*q+(q%2?-24:24),fill:fills[q]});slots.push({x:0,y:0,rot:90*q,ok:[0,1,2,3]})}
+  return puzzle(c,{box:[-8.6,-8.6,8.6,8.6],pcs,slots,hint:[0,0],snap:1.3,foot:130,
+    under:({V})=>rct(V(-6,-6),V(6,6),DASH),
+    over:({V,done,W,H})=>{if(!done)return'';const y=Math.min(H-80,V(0,8.6).y+40);
+      return fxl(W/2,y,'4(1³+2³+3³) = (3·4)²')+fxl(W/2,y+50,'1³+…+n³ = ¼[n(n+1)]²',.5,'clamp(20px,6.4vw,28px)')}});
+}
+
+/* 5. RBN: tₙ² 바닥에서 바깥 띠를 들어 올려 쌓으면 n³ 정육면체 */
+function C5(c){
+  const svg=c.svg,g=el('g');svg.append(g);let t=0,used=false,won=false,d=null,L={};
+  const cells=[];
+  for(let u=0;u<6;u++)for(let v=0;v<6;v++){const m=Math.max(u,v);let b=[u,v,0],st=0,dl=0;const col=m>=3?'R':m>=1?'B':'Y';
+    if(m>=3){st=1;if(u>=3&&v<3)b=[u,v+3,1];else if(u<3&&v>=3){b=[u+3,v,2];dl=.35}}
+    else if(m>=1){st=2;if(v===0&&u>=1)b=[u,2,1];else if(u===0&&v>=1){b=[v,1,1];dl=.35}}
+    cells.push({a:[u,v,0],b,st,dl,col})}
+  svg.addEventListener('pointerdown',e=>{if(!e.target.closest('.hd'))return;e.preventDefault();svg.setPointerCapture(e.pointerId);d=1;used=true;draw()});
+  svg.addEventListener('pointermove',e=>{if(!d)return;const m=loc(svg,e);t=cl((L.yb-m.y)/(L.yb-L.yt));if(!won&&t>=.99){t=1;won=true;burst();next(c)}draw()});
+  const up=()=>{d=null};svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+  vswipe(c,e=>e.target.closest('.hd'));
+  function draw(){
+    const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
+    const F=isoFit([0,0,0,6,6,4.4],20,80,W-66,H-210),P=F.P;
+    const yt=110,yb=H-220,tx=W-34;L={yt,yb};
+    const cs=cells.map(q=>{const e=q.st===1?cl(t/.5):q.st===2?cl((t-.5)/.5):0,k=ease(cl((e-q.dl)/.65)),p=q.a.map((v,i)=>v+(q.b[i]-v)*k);
+      return{x:5-p[0],y:5-p[1],z:p[2]+Math.sin(PI*k)*1.6,c:q.col}});
+    let s=poly([P(0,0,0),P(6,0,0),P(6,6,0),P(0,6,0)],'fill="#ffffff08" stroke="#ffffff50" stroke-width="2" stroke-dasharray="6 6"')+iso(cs,P);
+    s+=`<path d="M${f(tx)} ${f(yt)}V${f(yb)}" stroke="#ffffff30" stroke-width="8" stroke-linecap="round"/>`+knob(tx,yb-t*(yb-yt));
+    const ly=H-178;
+    if(t>=.5){const A=P(1.5,1.5,3);s+=`<text class="lab" x="${f(A.x)}" y="${f(A.y-12)}" text-anchor="middle">3³</text><text class="lab" x="${f(W/2)}" y="${f(ly)}" text-anchor="middle">6² − 3² = 3³</text>`}
+    if(t>=1){const A=P(4,4,2),B=P(5.5,5.5,1);s+=`<text class="lab" x="${f(A.x)}" y="${f(A.y-10)}" text-anchor="middle">2³</text><text class="lab" x="${f(B.x)}" y="${f(B.y-8)}" text-anchor="middle">1³</text>`}
+    if(won)s+=fxl(W/2,H-120,'1³+2³+3³ = 6²')+fxl(W/2,H-70,'= (1+2+3)²',.5);
+    if(!used)s+=hint(tx,yb,tx,yt+40);
+    g.innerHTML=s;
+  }
+  draw();return{resize:draw};
+}
+
+/* 6. 푸르유세피: 곱셈표를 ㄱ자로 칠하면 띠마다 k³, 줄마다 i·(1+…+n) */
+function C6(c){
+  const svg=c.svg,g=el('g');svg.append(g);const n=5,lit=[...Array(n)].map(()=>Array(n).fill(0));let used=false,won=false,d=null,L={},prev=null;
+  const cols=['gY','gR','gB','gO','gG'],hex=['#ffd84d','#ff8a6e','#6aa8ff','#ffb46a','#7fe0b0'];
+  const full=k=>{for(let i=0;i<k;i++)if(!lit[k-1][i]||!lit[i][k-1])return false;return true};
+  const inT=m=>m.x>=L.x0&&m.y>=L.y0&&m.x<L.x0+n*L.cs&&m.y<L.y0+n*L.cs;
+  const mark=m=>{const i=Math.floor((m.y-L.y0)/L.cs),j=Math.floor((m.x-L.x0)/L.cs);if(i>=0&&j>=0&&i<n&&j<n)lit[i][j]=1};
+  svg.addEventListener('pointerdown',e=>{const m=loc(svg,e);if(won||!inT(m))return;e.preventDefault();svg.setPointerCapture(e.pointerId);d=1;used=true;prev=m;mark(m);draw()});
+  svg.addEventListener('pointermove',e=>{if(!d)return;const m=loc(svg,e),k=Math.ceil(Math.hypot(m.x-prev.x,m.y-prev.y)/(L.cs/4))||1;
+    for(let i=1;i<=k;i++)mark({x:prev.x+(m.x-prev.x)*i/k,y:prev.y+(m.y-prev.y)*i/k});prev=m;
+    if(!won&&[1,2,3,4,5].every(full)){won=true;burst();next(c)}draw()});
+  const up=()=>{d=null};svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+  vswipe(c,e=>inT(loc(svg,e)));
+  function draw(){
+    const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
+    const cs=Math.min((W-36)/6.3,(H-330)/6.4),x0=(W-6.3*cs)/2,y0=86;L={x0,y0,cs};svg._L=L;
+    let s='';
+    for(let i=0;i<n;i++)for(let j=0;j<n;j++){const k=Math.max(i,j),F=full(k+1),x=x0+j*cs,y=y0+i*cs;
+      s+=`<rect x="${f(x+2)}" y="${f(y+2)}" width="${f(cs-4)}" height="${f(cs-4)}" rx="7" fill="${F?`url(#${cols[k]})`:lit[i][j]?hex[k]:'#ffffff0c'}" fill-opacity="${F?1:lit[i][j]?.4:1}" stroke="#ffffff30"/>`;
+      s+=`<text class="tl" style="font-size:${f(cs*.36)}px" x="${f(x+cs/2)}" y="${f(y+cs/2)}">${(i+1)*(j+1)}</text>`}
+    for(let k=1;k<n;k++){const a=x0+k*cs,b=y0+k*cs;s+=`<path d="M${f(a)} ${f(y0)}V${f(b)}H${f(x0)}" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2.5"/>`}
+    s+=`<rect x="${f(x0)}" y="${f(y0)}" width="${f(n*cs)}" height="${f(n*cs)}" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2.5"/>`;
+    for(let i=0;i<n;i++)s+=`<text class="lab sm" x="${f(x0+n*cs+.65*cs)}" y="${f(y0+(i+.5)*cs+6)}" text-anchor="middle" style="fill:#cfd6e6">${15*(i+1)}</text>`;
+    for(let k=1;k<=n;k++)if(full(k))s+=`<text class="lab pop" x="${f(x0+(k-.5)*cs)}" y="${f(y0+n*cs+.6*cs)}" text-anchor="middle" style="fill:${hex[k-1]}">${k**3}</text>`;
+    if(won){const y=Math.min(H-74,y0+6.2*cs+44);s+=fxl(W/2,y,'1³+2³+3³+4³+5³')+fxl(W/2,y+50,'= (1+2+3+4+5)²',.5)}
+    if(!used)s+=hint(x0+.5*cs,y0+2.5*cs,x0+2.5*cs,y0+2.5*cs);
+    g.innerHTML=s;
+  }
+  draw();return{resize:draw};
+}
+
+/* 7. 슈라게: 계단 밖으로 튀어나온 삼각형을 180° 돌려 빈 곳에 → 넓이 = ½·n(n+1)·(1+…+n) */
+function C7(c){
+  const svg=c.svg,g=el('g');svg.append(g);const n=3,Tn=T(n),B=n*(n+1),rot=[0,0,0],lock=[0,0,0];let used=false,won=false,d=null,L={};
+  const piv=k=>({x:k*k,y:T(k-1)+k/2});
+  const tri=(k,r)=>{const a=r*PI/180,M=piv(k);return[[-k,-k/2],[0,-k/2],[0,0]].map(([x,y])=>L.S(M.x+x*Math.cos(a)-y*Math.sin(a),M.y+x*Math.sin(a)+y*Math.cos(a)))};
+  svg.addEventListener('pointerdown',e=>{const tg=e.target.closest('[data-k]');if(!tg||won)return;const k=+tg.dataset.k;if(lock[k-1])return;e.preventDefault();svg.setPointerCapture(e.pointerId);
+    const m=loc(svg,e),M=L.S(piv(k).x,piv(k).y);d={k,M,a:Math.atan2(m.y-M.y,m.x-M.x),r0:rot[k-1],acc:0};used=true;draw()});
+  svg.addEventListener('pointermove',e=>{if(!d)return;const m=loc(svg,e),a=Math.atan2(m.y-d.M.y,m.x-d.M.x);let da=a-d.a;while(da>PI)da-=2*PI;while(da<-PI)da+=2*PI;d.acc+=da;d.a=a;
+    const k=d.k;rot[k-1]=cl(d.r0+d.acc*180/PI,-180,180);if(Math.abs(rot[k-1])>=165){rot[k-1]=180*Math.sign(rot[k-1]);lock[k-1]=1;d=null;
+      if(!won&&lock.every(v=>v)){won=true;burst();next(c)}}draw()});
+  const up=()=>{d=null;draw()};svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+  vswipe(c,e=>e.target.closest('[data-k]'));
+  function draw(){
+    const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
+    const U=Math.min((W-64)/B,(H*.4)/Tn),ox=(W-B*U)/2+10,oy=120,S=(x,y)=>({x:ox+x*U,y:oy+y*U});L.S=S;svg._M=k=>S(piv(k).x,piv(k).y);
+    let s=poly([S(0,0),S(0,Tn),S(B,Tn)],'fill="#ffffff08" stroke="none"'),sq='',pc='',hit='';
+    for(let k=1;k<=n;k++){const y0=T(k-1),y1=T(k);
+      for(let i=0;i<k-1;i++)sq+=rct(S(i*k,y0),S(i*k+k,y1),'fill="url(#gB)" stroke="#fff" stroke-opacity=".7" stroke-width="1.5"');
+      sq+=poly([S(k*k-k,y0),S(k*k,y0+k/2),S(k*k,y1),S(k*k-k,y1)],'fill="url(#gB)" stroke="#fff" stroke-opacity=".7" stroke-width="1.5"');
+      if(!lock[k-1])sq+=poly([S(k*k,y0+k/2),S(k*k,y1),S(k*k+k,y1)],'fill="#0b1020" fill-opacity=".55" stroke="#fff" stroke-opacity=".7" stroke-width="1.5" stroke-dasharray="4 3"');
+      const Q=tri(k,rot[k-1]);pc+=poly(Q.map(q=>({x:q.x+2,y:q.y+4})),'fill="#00000050"')+poly(Q,`fill="url(#gO)" stroke="#fff" stroke-width="1.5"`);
+      const C={x:(Q[0].x+Q[1].x+Q[2].x)/3,y:(Q[0].y+Q[1].y+Q[2].y)/3};if(!lock[k-1])hit+=`<circle data-k="${k}" cx="${f(C.x)}" cy="${f(C.y)}" r="${f(Math.max(24,k*U*.55))}" fill="transparent" style="cursor:grab"/>`;
+      s+=`<text class="lab sm" x="${f(ox-12)}" y="${f(S(0,(y0+y1)/2).y+6)}" text-anchor="end">${k}</text>`}
+    s+=sq+pc+`<path d="M${f(S(0,0).x)} ${f(S(0,0).y)}L${f(S(B,Tn).x)} ${f(S(B,Tn).y)}" stroke="var(--yel)" stroke-width="2.5"/>`+hit;
+    s+=`<path d="M${f(S(0,Tn).x)} ${f(S(0,Tn).y+14)}h${f(B*U)}" stroke="#fff" stroke-opacity=".6" stroke-width="1.5"/><text class="lab sm" x="${f(S(B/2,0).x)}" y="${f(S(0,Tn).y+38)}" text-anchor="middle">n(n+1) = 12</text>`;
+    if(won){const y=Math.min(H-120,S(0,Tn).y+110);s+=fxl(W/2,y,'1³+2³+3³ = ½·12·6')+fxl(W/2,y+50,'= 6² = (1+2+3)²',.5)}
+    if(!used){const Q=tri(3,0),M=S(piv(3).x,piv(3).y),a={x:(Q[0].x+Q[1].x+Q[2].x)/3,y:(Q[0].y+Q[1].y+Q[2].y)/3};s+=hint(a.x,a.y,2*M.x-a.x,2*M.y-a.y)}
+    g.innerHTML=s;
+  }
+  draw();return{resize:draw};
+}
+
+/* 8. 제르거: 1³ 과 3³(=3·3²) 조각으로 계단 삼각형 1+2+…+7 채우기 */
+function C8(c){
+  const cells=P=>P.map(([x,y])=>[x+.5,y+.5]);
+  const sq3=[];for(let y=0;y<3;y++)for(let x=0;x<3;x++)sq3.push([x,y]);
+  const pcs=[{pts:[[0,0],[1,0],[1,1],[0,1]],beads:cells([[0,0]]),x:3.6,y:12.4,rot:0,fill:'gY'},
+    {pts:[[0,0],[3,0],[3,3],[0,3]],beads:cells(sq3),x:.2,y:8.3,rot:-8,fill:'gB'},
+    {pts:[[2,0],[3,0],[3,4],[0,4],[0,2],[1,2],[1,1],[2,1]],beads:cells([[2,0],[1,1],[2,1],[0,2],[1,2],[2,2],[0,3],[1,3],[2,3]]),x:4.3,y:8.3,rot:6,fill:'gB'},
+    {pts:[[2,0],[4,0],[4,3],[0,3],[0,2],[1,2],[1,1],[2,1]],beads:cells([[2,0],[3,0],[1,1],[2,1],[3,1],[0,2],[1,2],[2,2],[3,2]]),x:0,y:11.9,rot:-5,fill:'gB'}];
+  const slots=[{x:3,y:3,rot:0,ok:[0]},{x:4,y:4,rot:0,ok:[1]},{x:4,y:0,rot:0,ok:[2]},{x:0,y:4,rot:0,ok:[3]}];
+  const st=[];for(let r=0;r<7;r++)st.push([6-r,7,r]);
+  return puzzle(c,{box:[-.6,-.4,7.6,15.2],pcs,slots,hint:[1,1],snap:1,foot:40,
+    under:({V})=>{let s=poly(stair(st).map(p=>V(...p)),DASH);for(let r=0;r<7;r++){const p=V(6-r-.25,r+.5);s+=`<text class="lab sm" x="${f(p.x)}" y="${f(p.y+5)}" text-anchor="end">${r+1}</text>`}return s},
+    over:({V,done,W})=>{if(!done)return'';const y=V(0,9.4).y;
+      return fxl(W/2,y,'1³+3³ = 1+2+…+7')+fxl(W/2,y+46,'1³+3³+…+(2n−1)³',.5,'clamp(20px,6vw,26px)')+fxl(W/2,y+86,'= 1+2+…+(2n²−1)',.8,'clamp(20px,6vw,26px)')}});
+}
+
+/* 9. 마컴: (1²+2²+3²)² 정사각형에서 직사각형을 빼내면 대각선의 k⁴ 만 남음 */
+function C9(c){
+  const svg=c.svg,g=el('g');svg.append(g);let used=false,won=false,d=null,L={};
+  const R=[{x:1,y:0,w:4,h:1,fill:'gB',t:'2²·1²'},{x:0,y:1,w:1,h:4,fill:'gB',t:'2²·1²'},{x:5,y:0,w:9,h:5,fill:'gR',t:'3²(1²+2²)'},{x:0,y:5,w:5,h:9,fill:'gR',t:'3²(1²+2²)'}];
+  R.forEach(r=>{r.dx=0;r.dy=0;r.out=0});
+  svg.addEventListener('pointerdown',e=>{const tg=e.target.closest('[data-r]');if(!tg||won)return;e.preventDefault();svg.setPointerCapture(e.pointerId);
+    const r=R[+tg.dataset.r],m=loc(svg,e);d={r,mx:m.x,my:m.y,x0:r.dx,y0:r.dy};used=true;draw()});
+  svg.addEventListener('pointermove',e=>{if(!d)return;const m=loc(svg,e),r=d.r,U=L.U;
+    r.dx=d.x0+(m.x-d.mx)/U;r.dy=d.y0+(m.y-d.my)/U;
+    const cx=L.ox+(r.x+r.dx+r.w/2)*U,cy=L.oy+(r.y+r.dy+r.h/2)*U;r.dx+=(cl(cx,8,L.W-8)-cx)/U;r.dy+=(cl(cy,8,L.H-8)-cy)/U;draw()});
+  const up=()=>{if(!d)return;const r=d.r;d=null;const cx=r.x+r.dx+r.w/2,cy=r.y+r.dy+r.h/2;r.out=cx<0||cx>14||cy<0||cy>14;if(!r.out){r.dx=0;r.dy=0}
+    if(!won&&R.every(q=>q.out)){won=true;burst();next(c)}draw()};
+  svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+  vswipe(c,e=>e.target.closest('[data-r]'));
+  function draw(){
+    const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
+    const U=Math.min((W-48)/14,(H-330)/14),ox=(W-14*U)/2,oy=84,S=(x,y)=>({x:ox+x*U,y:oy+y*U});L={U,ox,oy,W,H};
+    let s=rct(S(0,0),S(14,14),DASH);
+    [[0,1],[1,4],[5,9]].forEach(([a,w],i)=>{s+=rct(S(a,a),S(a+w,a+w),'fill="url(#gY)" stroke="#fff" stroke-opacity=".8" stroke-width="1.5"');const C=S(a+w/2,a+w/2);s+=`<text class="${i?'big':'tl'}" x="${f(C.x)}" y="${f(C.y)}">${i+1}⁴</text>`});
+    [[0,1],[1,4],[5,9]].forEach(([a,w],i)=>{const C=S(a+w/2,0);s+=`<text class="lab sm" x="${f(C.x)}" y="${f(C.y-8)}" text-anchor="middle">${i+1}²</text>`});
+    R.forEach(r=>{if(r.out)s+=rct(S(r.x,r.y),S(r.x+r.w,r.y+r.h),'fill="#0b1020" fill-opacity=".4" stroke="#fff" stroke-opacity=".5" stroke-width="1.5" stroke-dasharray="5 4"')});
+    R.forEach((r,i)=>{const A=S(r.x+r.dx,r.y+r.dy),w=r.w*U,h=r.h*U,lift=d&&d.r===r;
+      s+=`<g data-r="${i}" opacity="${won?.08:1}" style="cursor:grab;transition:opacity .6s"><rect x="${f(A.x+3)}" y="${f(A.y+(lift?9:6))}" width="${f(w)}" height="${f(h)}" fill="#00000050"/><rect x="${f(A.x)}" y="${f(A.y)}" width="${f(w)}" height="${f(h)}" fill="url(#${r.fill})" stroke="#fff" stroke-opacity=".8" stroke-width="1.5"/>`+
+        `<text class="tl" style="font-size:${r.w>2&&r.h>2?17:13}px" transform="translate(${f(A.x+w/2)} ${f(A.y+h/2)}) rotate(${h>w?-90:0})">${r.t}</text></g>`});
+    if(won){const y=H-110;s+=fxl(W/2,y,'1⁴+2⁴+3⁴ = 14²')+fxl(W/2,y+48,'− 2[2²·1² + 3²(1²+2²)]',.5,'clamp(19px,5.6vw,25px)')}
+    if(!used){const A=S(9.5,2.5);s+=hint(A.x,A.y,A.x,S(0,17).y)}
+    g.innerHTML=s;
+  }
+  draw();return{resize:draw};
+}
+
+/* 10. 나이르: nᵏ = n줄 직사각형, 줄마다 ㄱ자 꼬리 → 연속한 홀수 n 개 */
+function C10(c){
+  const pcs=[];
+  for(let j=1;j<=3;j++){const L=6+j,beads=[];for(let x=0;x<L;x++)beads.push([x+.5,.5]);for(let y=1;y<j;y++)beads.push([L-.5,y+.5]);
+    pcs.push({pts:[[0,0],[L,0],[L,j],[L-1,j],[L-1,1],[0,1]],beads,grab:[3,.5],lab:[[3,.5,String(2*j+5)]],big:true,fill:['gY','gR','gB'][j-1],rot:[5,-4,7][j-1],x:[.3,0,.1][j-1],y:[6.8,4.3,8.3][j-1]})}
+  const slots=[1,2,3].map(j=>({x:0,y:3-j,rot:0,ok:[j-1]}));
+  return puzzle(c,{box:[-.4,-1.4,9.4,11.6],pcs,slots,hint:[2,2],snap:1,foot:40,
+    under:({V})=>{let s=rct(V(0,0),V(9,3),DASH);const a=V(6,0),b=V(6,3);s+=`<path d="M${f(a.x)} ${f(a.y)}V${f(b.y)}" stroke="#ffffff50" stroke-width="1.5" stroke-dasharray="4 4"/>`;
+      const y=V(0,-.55).y;s+=`<text class="lab sm" x="${f(V(3,0).x)}" y="${f(y)}" text-anchor="middle">3²−3</text><text class="lab sm" x="${f(V(7.5,0).x)}" y="${f(y)}" text-anchor="middle">3</text>`;return s},
+    over:({V,done,W})=>{if(!done)return'';const y=V(0,5).y;
+      return fxl(W/2,y,'3³ = 7 + 9 + 11')+fxl(W/2,y+50,'3⁴ = 25 + 27 + 29',.4)+fxl(W/2,y+100,'nᵏ = (nᵏ⁻¹−n+1)+…+(nᵏ⁻¹+n−1)',.8,'clamp(16px,4.6vw,21px)')}});
+}
+
+/* 11. 플로레스: n³ = 연속한 홀수 n 개 → 막대를 손잡이로 구부리면 ㄱ자로 겹쳐 (1+…+n)² */
+function C11(c){
+  const svg=c.svg,g=el('g');svg.append(g);let t=0,used=false,won=false,d=null,L={};
+  const n=3,bars=[];let j=1,row=0;for(let k=1;k<=n;k++){for(let q=0;q<k;q++){bars.push({j,k,row});j++;row++}row+=.5}
+  const cc=['gY','gB','gR'];
+  svg.addEventListener('pointerdown',e=>{if(!e.target.closest('.hd'))return;e.preventDefault();svg.setPointerCapture(e.pointerId);d=1;used=true;draw()});
+  svg.addEventListener('pointermove',e=>{if(!d)return;const m=loc(svg,e);t=cl((m.x-L.xa)/(L.xb-L.xa));if(!won&&t>=.99){t=1;won=true;burst();next(c)}draw()});
+  const up=()=>{d=null};svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+  vswipe(c,e=>e.target.closest('.hd'));
+  function draw(){
+    const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
+    const U=Math.min((W-40)/12.4,(H-290)/14),ox=(W-12.4*U)/2,oy=80,S=(x,y)=>({x:ox+x*U,y:oy+y*U}),cx=1.4+5.5,sx=cx-3,sy=7.6;
+    const xa=50,xb=W-50,ty=H-52;L={xa,xb};
+    let s=rct(S(sx,sy),S(sx+6,sy+6),DASH),cs='';
+    bars.forEach(b=>{const len=2*b.j-1,x0=cx-len/2,q=ease(cl((t-(b.j-1)*.08)/.55));
+      for(let i=0;i<len;i++){const A=[x0+i,b.row],Bp=i<b.j?[sx+b.j-1,sy+i]:[sx+2*b.j-2-i,sy+b.j-1],p=S(A[0]+(Bp[0]-A[0])*q,A[1]+(Bp[1]-A[1])*q);
+        cs+=`<rect x="${f(p.x+1.5)}" y="${f(p.y+1.5)}" width="${f(U-3)}" height="${f(U-3)}" rx="4" fill="url(#${cc[b.k-1]})" stroke="#fff" stroke-opacity=".5"/>`}
+      const o=cl(1-t*4);if(o>0){const e=S(cx+len/2+.25,b.row+.5);s+=`<text class="lab sm" opacity="${f(o)}" x="${f(e.x)}" y="${f(e.y+5)}">${len}</text>`}});
+    const o=cl(1-t*4);if(o>0)[[1,0],[2,1.5],[3,4]].forEach(([k,r])=>{const p=S(.6,r+k/2);s+=`<text class="lab" opacity="${f(o)}" x="${f(p.x)}" y="${f(p.y+7)}" text-anchor="middle">${k}³</text>`});
+    s+=cs;
+    if(won){const y=H-150;s+=fxl(W/2,y,'1+3+5+…+11 = 6²')+fxl(W/2,y+48,'1³+2³+3³ = (1+2+3)²',.5,'clamp(22px,6.6vw,30px)')}
+    else s+=`<path d="M${f(xa)} ${f(ty)}H${f(xb)}" stroke="#ffffff30" stroke-width="8" stroke-linecap="round"/>`+knob(xa+t*(xb-xa),ty);
+    if(!used)s+=hint(xa,ty,xb,ty);
+    g.innerHTML=s;
+  }
+  draw();return{resize:draw};
+}
+
+/* 12. RBN: 5+6+7+8+9 판을 밀어 붙이고 계단 셋을 옮기면 2³ 과 3³ */
+function C12(c){
+  const svg=c.svg,g=el('g');svg.append(g);let t=0,used=false,won=false;
+  const gp=[[2,0],[2,1],[2,2],[1,2],[0,2]],mv={'0,4':[0,2,2],'0,3':[0,1,2],'1,3':[1,2,2]},cells=[];let mi=0;
+  for(let j=1;j<=5;j++){const yf=5-j,ys=(5-j)*1.9;
+    for(let x=0;x<2;x++)for(let z=0;z<2;z++)cells.push({a:[x,ys,z],f:[x,yf,z],A:j<=2,c:j<=2?'Y':'B'});
+    for(let p=0;p<j;p++){const to=mv[p+','+yf];cells.push({a:[gp[p][0],ys,gp[p][1]],f:[gp[p][0],yf,gp[p][1]],to,mi:to?mi++:0,c:to?'O':'R'})}}
+  hswipe(c,()=>t,v=>{t=v;used=true;if(!won&&t>=1){won=true;burst();next(c)}draw()});
+  function draw(){
+    const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
+    const P=isoFit([-2.4,0,0,3,8.6,3.6],22,80,W-22,H-200).P;
+    const a=ease(cl(t/.33)),e3=ease(cl((t-.74)/.26));
+    const cs=cells.map(q=>{let x=q.a[0],y=q.a[1]+(q.f[1]-q.a[1])*a,z=q.a[2];
+      if(q.to){const k=ease(cl((t-.38-q.mi*.07)/.24));x+=(q.to[0]-x)*k;y+=(q.to[1]-y)*k;z+=(q.to[2]-z)*k+Math.sin(PI*k)*1.3}
+      if(q.A){x-=2.4*e3;y+=1.2*e3}
+      return{x,y,z,c:q.c}});
+    let s=iso(cs,P);
+    const o=cl(1-t*5);if(o>0)for(let j=1;j<=5;j++){const p=P(3.1,(5-j)*1.9+.5,0);s+=`<text class="lab" opacity="${f(o)}" x="${f(p.x+6)}" y="${f(p.y+18)}">${4+j}</text>`}
+    if(t>=1){const A=P(-1.4,4.2,2.2),B=P(1.5,1.5,3.3);s+=`<text class="lab pop" x="${f(A.x)}" y="${f(A.y)}" text-anchor="middle">2³</text><text class="lab pop" x="${f(B.x)}" y="${f(B.y)}" text-anchor="middle">3³</text>`}
+    if(won){const y=H-130;s+=fxl(W/2,y,'5+6+7+8+9 = 2³+3³')+fxl(W/2,y+48,'(n²+1)+…+(n+1)² = n³+(n+1)³',.5,'clamp(17px,5vw,23px)')}
+    if(!used){const y=H-150;s+=hint(W/2-110,y,W/2+110,y)}
+    g.innerHTML=s;
+  }
+  draw();return{resize:draw};
+}
+
+/* 조각 퍼즐 엔진: 단위 좌표, 조각은 끌어서 자리 가까이 놓으면 자리 방향으로 돌며 쏙 */
+const mean=P=>[P.reduce((s,v)=>s+v[0],0)/P.length,P.reduce((s,v)=>s+v[1],0)/P.length];
+const triLab=(a,b,la='a',lb='b',lc='c')=>{const c=Math.hypot(a,b);return[[a/2,.42,la],[.38,b/2,lb],[a/2-.48*b/c,b/2-.48*a/c,lc]]};
+function puzzle(c,cfg){
+  const svg=c.svg;let W=0,H=0,U=0,ox=0,oy=0,done=false,used=false;
+  const pcs=cfg.pcs.map((p,i)=>({...p,i,slot:-1}));
+  const slots=cfg.slots.map(s=>({...s,p:-1}));
+  const gU=el('g'),gP=el('g',{style:'filter:drop-shadow(3px 6px 0 rgba(0,0,0,.32))'}),gO=el('g',{'pointer-events':'none'});svg.append(gU,gP,gO);
+  pcs.forEach(p=>{p.e=el('g',{class:'pc','data-i':p.i});p.e.innerHTML=`<path fill="url(#${p.fill})" stroke="#fff" stroke-opacity=".6" stroke-width="1.5"/><g></g>`;gP.append(p.e)});
+  const V=(x,y)=>({x:ox+x*U,y:oy+y*U});
+  const cenU=(p,x,y,rot)=>{const m=mean(p.pts),r=rot*PI/180;return{x:x+m[0]*Math.cos(r)-m[1]*Math.sin(r),y:y+m[0]*Math.sin(r)+m[1]*Math.cos(r)}};
+  const grabU=(p,x,y,rot)=>{if(!p.grab)return cenU(p,x,y,rot);const r=rot*PI/180,[u,v]=p.grab;return{x:x+u*Math.cos(r)-v*Math.sin(r),y:y+u*Math.sin(r)+v*Math.cos(r)}};
+  const shape=(p,x,y,rot,at)=>{const q=V(x,y);return`<path d="M${p.pts.map(v=>f(v[0]*U)+' '+f(v[1]*U)).join('L')}Z" transform="translate(${f(q.x)} ${f(q.y)}) rotate(${f(rot)})" ${at}/>`};
+  const place=p=>{const q=V(p.x,p.y);p.e.style.transform=`translate(${f(q.x)}px,${f(q.y)}px) rotate(${f(p.rot)}deg)`;
+    if(p.beads){p.e.firstChild.setAttribute('fill-opacity','.22');}p.e.firstChild.setAttribute('d','M'+p.pts.map(v=>f(v[0]*U)+' '+f(v[1]*U)).join('L')+'Z');
+    p.e.lastChild.innerHTML=(p.deco?p.deco(U):'')+(p.beads||[]).map(([x,y])=>bead(x*U,y*U,.38*U,p.fill)).join('')+(p.lab||[]).map(([x,y,t])=>`<text class="${p.big?'big':'tl'}" transform="translate(${f(x*U)} ${f(y*U)}) rotate(${f(-p.rot)})">${t}</text>`).join('')};
+  const ctx={V,shape,pcs,slots,get U(){return U},get W(){return W},get H(){return H},get used(){return used},get done(){return done}};
+  function bg(){
+    let u=cfg.under(ctx);
+    if(used&&!done)slots.forEach(t=>{if(t.p<0)u+=shape(pcs[t.ok[0]],t.x,t.y,t.rot,'fill="#ffffff0d" stroke="#ffffff80" stroke-width="2" stroke-dasharray="6 6"')});
+    gU.innerHTML=u;let o=cfg.over(ctx);
+    if(!used&&cfg.hint){const[pi,si]=cfg.hint,p=pcs[pi],t=slots[si],a=grabU(p,p.x,p.y,p.rot),b=grabU(p,t.x,t.y,t.rot),A=V(a.x,a.y),B=V(b.x,b.y);o+=hint(A.x,A.y,B.x,B.y)}
+    gO.innerHTML=o;
+  }
+  function resize(){
+    W=svg.clientWidth;H=svg.clientHeight;if(!W||!H)return;const[x0,y0,x1,y1]=cfg.box,foot=cfg.foot||90;
+    U=Math.min((W-44)/(x1-x0),(H-foot-90)/(y1-y0));ox=W/2-U*(x0+x1)/2;oy=Math.max(64,(H-foot-(y1-y0)*U)/2)-y0*U;
+    pcs.forEach(place);bg();
+  }
+  let d=null;
+  gP.addEventListener('pointerdown',e=>{const g=e.target.closest('.pc');if(!g||done)return;e.preventDefault();
+    const p=pcs[+g.dataset.i],pt=loc(svg,e),q=V(p.x,p.y);gP.append(g);g.setPointerCapture(e.pointerId);g.classList.add('drag');
+    if(!used){used=true;bg()}
+    d={p,g,dx:q.x-pt.x,dy:q.y-pt.y,sx:pt.x,sy:pt.y,mv:false}});
+  gP.addEventListener('pointermove',e=>{if(!d)return;const pt=loc(svg,e);
+    if(!d.mv&&Math.hypot(pt.x-d.sx,pt.y-d.sy)>7){d.mv=true;if(d.p.slot>=0){slots[d.p.slot].p=-1;d.p.slot=-1;bg()}}
+    if(d.mv){d.p.x=(cl(pt.x+d.dx,0,W)-ox)/U;d.p.y=(cl(pt.y+d.dy,0,H)-oy)/U;place(d.p)}});
+  const up=()=>{if(!d)return;const{p,g,mv}=d;d=null;g.classList.remove('drag');if(!mv)return;
+    const m=cenU(p,p.x,p.y,p.rot);let bi=-1,bd=1e9;
+    slots.forEach((t,k)=>{if(t.p>=0||!t.ok.includes(p.i))return;const q=cenU(p,t.x,t.y,t.rot),dd=Math.hypot(q.x-m.x,q.y-m.y);if(dd<bd){bd=dd;bi=k}});
+    if(bi<0||bd>(cfg.snap||.8))return;const t=slots[bi];
+    p.slot=bi;t.p=p.i;p.x=t.x;p.y=t.y;gP.prepend(p.e);p.rot=t.rot+360*Math.round((p.rot-t.rot)/360);place(p);
+    setTimeout(()=>{if(p.slot!==bi)return;p.e.classList.add('drag');p.rot=t.rot;place(p);requestAnimationFrame(()=>requestAnimationFrame(()=>p.e.classList.remove('drag')))},320);
+    if(slots.every(s=>s.p>=0)){done=true;burst();next(c)}bg()};
+  gP.addEventListener('pointerup',up);gP.addEventListener('pointercancel',up);
+  vswipe(c,e=>e.target.closest('.pc'));
+  svg._pz={pcs,slots,V,cenU:grabU};
+  return{resize};
+}
+/* 성공 축하 종이 조각 */
+const cv=$('#conf'),g2=cv.getContext('2d');let parts=[],raf=0;
+function burst(){if(reduce)return;const dp=devicePixelRatio||1;cv.width=innerWidth*dp;cv.height=innerHeight*dp;g2.setTransform(dp,0,0,dp,0,0);
+  const cs=['#ef4b3f','#2f78ea','#ffc21a','#ff8a2a','#ffffff'];
+  for(let i=0;i<100;i++)parts.push({x:innerWidth/2,y:innerHeight*.45,vx:(Math.random()-.5)*13,vy:-Math.random()*12-3,r:Math.random()*PI,vr:(Math.random()-.5)*.4,c:cs[i%5],s:6+Math.random()*7,l:1});
+  if(!raf)raf=requestAnimationFrame(tick)}
+function tick(){g2.clearRect(0,0,innerWidth,innerHeight);parts=parts.filter(p=>p.l>0);
+  parts.forEach(p=>{p.vy+=.35;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;p.l-=.012;g2.save();g2.globalAlpha=Math.max(0,p.l);g2.translate(p.x,p.y);g2.rotate(p.r);g2.fillStyle=p.c;
+    g2.beginPath();g2.moveTo(0,0);g2.arc(0,0,p.s,-.4,.4);g2.closePath();g2.fill();g2.restore()});
+  raf=parts.length?requestAnimationFrame(tick):0}
+
+mk(1,C1);mk(2,C2);mk(3,C3);mk(4,C4);mk(5,C5);mk(6,C6);mk(7,C7);mk(8,C8);mk(9,C9);mk(10,C10);mk(11,C11);mk(12,C12);
+}
+</script>
+</body>
+</html>
