@@ -142,14 +142,14 @@ const AB2='<tspan fill="#ff8a6e">a²</tspan> + <tspan fill="#ffd84d">b²</tspan>
 const C2='<tspan fill="#fff">c²</tspan>';
 
 /* 미션 성공 → 공식을 잠깐 보여 준 뒤 다음 장으로 */
-const next=c=>setTimeout(()=>{if(Math.round(feed.scrollTop/feed.clientHeight)===c.i-1&&c.i<reels.length)goReel(c.i)},2800);
+const next=c=>c.nt=setTimeout(()=>{if(Math.round(feed.scrollTop/feed.clientHeight)===c.i-1&&c.i<reels.length)goReel(c.i)},2800);
 function mk(i,fn){
   const ph=document.querySelector(`.ph[data-stage="${i}"]`),svg=ph.querySelector('svg.bd');
   const c={i,ph,svg,q:s=>ph.querySelector(s),cur:null};
   /* ↺ 로 다시 시작하면 앞 판의 리스너를 모두 떼어 낸다 */
   let ac=null;const add=svg.addEventListener.bind(svg);
   svg.addEventListener=(t,h,o)=>add(t,h,{...(o&&typeof o==='object'?o:{}),signal:ac.signal});
-  c.start=()=>{if(ac)ac.abort();ac=new AbortController();svg.innerHTML=GRID;c.cur=fn(c);c.cur.resize()};
+  c.start=()=>{clearTimeout(c.nt);if(ac)ac.abort();ac=new AbortController();svg.innerHTML=GRID;c.cur=fn(c);c.cur.resize()};
   ph.querySelector('.rs').onclick=()=>c.start();
   new ResizeObserver(()=>c.cur&&c.cur.resize()).observe(svg);
   c.start();

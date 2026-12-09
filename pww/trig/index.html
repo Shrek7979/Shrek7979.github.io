@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>삼각함수 덧셈정리 탐험대</title>
-<meta name="claude:search" content="삼각함수 덧셈정리 sin(x±y), cos(x±y)를 글 없이 손으로 조작해 증명하는 세로 릴스 여덟 장. 손잡이로 각 x, y(α, β)를 바꾸면 그림 속 길이와 넓이가 따라 변한다. 원에 내접한 삼각형에 추 내리기, 직각삼각형 빼내기, 높이 따라 자르기, 두 삼각형 붙이기, 직사각형 속 네 삼각형 옮기기, 삼각형 접어 내리기, 수선의 발 찾기, 자 돌리기.">
+<meta name="claude:search" content="삼각함수 덧셈정리 sin(x±y), cos(x±y)를 글 없이 손으로 조작해 증명하는 세로 릴스 아홉 장(마지막은 반원으로 배각 공식 sin 2θ, cos 2θ). 손잡이로 각 x, y(α, β)를 바꾸면 그림 속 길이와 넓이가 따라 변한다. 원에 내접한 삼각형에 추 내리기, 직각삼각형 빼내기, 높이 따라 자르기, 두 삼각형 붙이기, 직사각형 속 네 삼각형 옮기기, 삼각형 접어 내리기, 수선의 발 찾기, 자 돌리기, 반원에 줄 걸고 추 내리기.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
 <style>
@@ -58,42 +58,47 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 <main class="feed" id="feed">
   <section class="reel"><div class="ph" data-stage="1" aria-label="원 속의 삼각형">
     <svg class="bd"></svg>
-    <div class="ix"><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="ix"><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <button class="rs" aria-label="처음부터">↺</button>
   </div></section>
   <section class="reel"><div class="ph" data-stage="2" aria-label="빼서 남는 넓이">
     <svg class="bd"></svg>
-    <div class="ix"><i></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="ix"><i></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <button class="rs" aria-label="처음부터">↺</button>
   </div></section>
   <section class="reel"><div class="ph" data-stage="3" aria-label="높이 따라 자르기">
     <svg class="bd"></svg>
-    <div class="ix"><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="ix"><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <button class="rs" aria-label="처음부터">↺</button>
   </div></section>
   <section class="reel"><div class="ph" data-stage="4" aria-label="두 삼각형 붙이기">
     <svg class="bd"></svg>
-    <div class="ix"><i></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i></div>
+    <div class="ix"><i></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i></div>
     <button class="rs" aria-label="처음부터">↺</button>
   </div></section>
   <section class="reel"><div class="ph" data-stage="5" aria-label="직사각형 속 네 삼각형">
     <svg class="bd"></svg>
-    <div class="ix"><i></i><i></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i></div>
+    <div class="ix"><i></i><i></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i></div>
     <button class="rs" aria-label="처음부터">↺</button>
   </div></section>
   <section class="reel"><div class="ph" data-stage="6" aria-label="접어 내리기">
     <svg class="bd"></svg>
-    <div class="ix"><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i></i><i></i></div>
+    <div class="ix"><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i></div>
     <button class="rs" aria-label="처음부터">↺</button>
   </div></section>
   <section class="reel"><div class="ph" data-stage="7" aria-label="수선의 발 찾기">
     <svg class="bd"></svg>
-    <div class="ix"><i></i><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i></i></div>
+    <div class="ix"><i></i><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i></i><i></i></div>
     <button class="rs" aria-label="처음부터">↺</button>
   </div></section>
   <section class="reel"><div class="ph" data-stage="8" aria-label="자 돌리기">
     <svg class="bd"></svg>
-    <div class="ix"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="on"></i></div>
+    <div class="ix"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i></i></div>
+    <button class="rs" aria-label="처음부터">↺</button>
+  </div></section>
+  <section class="reel"><div class="ph" data-stage="9" aria-label="반원에 줄 걸고 추 내리기">
+    <svg class="bd"></svg>
+    <div class="ix"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="on"></i></div>
     <button class="rs" aria-label="처음부터">↺</button>
   </div></section>
 </main>
@@ -126,11 +131,11 @@ const AB2='<tspan fill="#ff8a6e">a²</tspan> + <tspan fill="#ffd84d">b²</tspan>
 const C2='<tspan fill="#fff">c²</tspan>';
 
 /* 미션 성공 → 공식을 잠깐 보여 준 뒤 다음 장으로 */
-const next=c=>setTimeout(()=>{if(Math.round(feed.scrollTop/feed.clientHeight)===c.i-1&&c.i<reels.length)goReel(c.i)},2800);
+const next=c=>{clearTimeout(c.nt);c.nt=setTimeout(()=>{if(Math.round(feed.scrollTop/feed.clientHeight)===c.i-1&&c.i<reels.length)goReel(c.i)},2800)};
 function mk(i,fn){
   const ph=document.querySelector(`.ph[data-stage="${i}"]`),svg=ph.querySelector('svg.bd');
   const c={i,ph,svg,q:s=>ph.querySelector(s),cur:null};
-  c.start=()=>{svg.innerHTML=GRID;c.cur=fn(c);c.cur.resize()};
+  c.start=()=>{clearTimeout(c.nt);svg.innerHTML=GRID;c.cur=fn(c);c.cur.resize()};
   ph.querySelector('.rs').onclick=()=>c.start();
   new ResizeObserver(()=>c.cur&&c.cur.resize()).observe(svg);
   c.start();
@@ -183,7 +188,7 @@ function scene(c,o){
   S.draw=()=>{const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;g.innerHTML=o.draw(W,H);
     const s=S.won?o.fx(W,H):'';if(s!==fs){fs=s;gF.innerHTML=s;
       gF.querySelectorAll('text').forEach(t=>{const w=t.getComputedTextLength();if(w>W-20){t.setAttribute('textLength',W-20);t.setAttribute('lengthAdjust','spacingAndGlyphs')}})}};
-  S.win=()=>{if(S.won)return;S.won=true;burst();next(c)};
+  S.win=()=>{if(S.won||svg._S!==S)return;S.won=true;burst();next(c)};
   S.anim=(ms,fn,end)=>{const t0=performance.now();const st=n=>{const k=reduce?1:cl((n-t0)/ms);fn(ease(k));S.draw();if(k<1)requestAnimationFrame(st);else end&&end()};requestAnimationFrame(st)};
   svg._S=S;return S;
 }
@@ -422,6 +427,43 @@ function T8(c){
   S.L=L;S.draw();return{resize:S.draw};
 }
 
+/* 9. RBN: 단위 반원 위의 C(cos 2θ, sin 2θ)에서 A, B로 줄을 걸고 추를 내리면 △ACD ∼ △ABC → 배각 공식 */
+function T9(c){
+  let th=1.0,k=0,dr=null,drop=false,uB=false;const at={A:false,B:false},L={};
+  const lay=(W,H)=>{const U=Math.min((W-56)/2,(H-340)/1.1),ox=W/2,oy=100+1.05*U;return{U,ox,oy}};
+  const S=scene(c,{
+    move(d){const m=d.m;
+      if(d.h==='C')th=cl(Math.atan2(L.O.y-m.y,m.x-L.O.x),.9,1.15);
+      if(d.a==='kA'||d.a==='kB')dr={k:d.a,p:m};
+      if(d.a==='bob'&&!drop){uB=true;k=cl((m.y-L.k0)/(L.D.y-L.k0));if(k>.92){k=1;drop=true;S.win()}}},
+    up(d){if(d.a==='bob'&&!drop)S.anim(200,e=>k=k*(1-e));
+      if(d.a!=='kA'&&d.a!=='kB')return;const key=d.a.slice(1),t=L[key];if(Math.hypot(d.m.x-t.x,d.m.y-t.y)<36)at[key]=true;dr=null},
+    draw(W,H){const{U,ox,oy}=lay(W,H),V=(x,y)=>P2(ox+x*U,oy-y*U);
+      const cs=Math.cos(th),sn=Math.sin(th),O=V(0,0),A=V(-1,0),B=V(1,0),C=V(cs,sn),D=V(cs,0),both=at.A&&at.B;
+      const WL=(P,Q,w=2.5,col='#fff')=>LN(P,Q,`stroke="${col}" stroke-width="${w}" stroke-linecap="round" pointer-events="none"`);
+      const PT=(p,t,dx,dy)=>`<circle cx="${f(p.x)}" cy="${f(p.y)}" r="3.5" fill="#fff" pointer-events="none"/>`+TX(p.x+dx,p.y+dy,t,'al','style="font-size:14px;fill:#cfd8ff"');
+      const SM='style="font-size:13px"';
+      L.O=O;L.A=A;L.B=B;L.D=D;L.k0=C.y+Math.max(30,.3*(D.y-C.y));
+      let s=`<path d="M${f(A.x)} ${f(A.y)}A${f(U)} ${f(U)} 0 0 1 ${f(B.x)} ${f(B.y)}Z" fill="#ffffff08" stroke="#fff" stroke-opacity=".7" stroke-width="2" pointer-events="none"/>`;
+      if(drop)s+=SOL([A,D,C],'gB','fill-opacity=".6"')+SOL([D,B,C],'gO','fill-opacity=".75"')+RA(D,B,C,9);
+      else if(both)s+=PG([A,B,C],'fill="#fff" fill-opacity=".1" pointer-events="none"');
+      s+=WL(A,B,2)+WL(O,C,2.5,'#ffd84d');
+      const rope=(key,T,fr)=>{if(at[key])return WL(C,T,3);const K=dr&&dr.k==='k'+key?dr.p:lerp(C,T,fr);L['K'+key]=K;
+        return LN(C,K,'stroke="#fff" stroke-width="2.5" stroke-dasharray="6 5" pointer-events="none"')+KNOB(K,'k'+key)};
+      s+=ANG(O,B,C,20,'2θ','#fff',36);
+      if(at.A)s+=ANG(A,B,C,52,'θ','#7ad0ff',66);
+      if(both)s+=RA(C,A,B,10)+SL(A,C,'2 cos θ',15,B)+SL(B,C,'2 sin θ',32,A);
+      s+=SL(A,O,'1',16,C)+SL(O,C,'1',13,B);
+      if(drop)s+=WL(C,D,2.5)+VL(D,C,'sin 2θ',-12)+TX((O.x+D.x)/2,O.y+18,'cos 2θ','ll',SM)+PT(D,'D',0,18);
+      s+=PT(A,'A',-2,18)+PT(O,'O',0,18)+PT(B,'B',2,18)+TX(C.x+16,C.y-14,'C','al','style="font-size:14px;fill:#cfd8ff"');
+      s+=HD(C,'C')+rope('A',A,.3)+rope('B',B,.45);
+      if(both&&!drop){const Bp=P2(C.x,L.k0+k*(D.y-L.k0));s+=LN(C,Bp,DASH)+KNOB(Bp,'bob');if(!uB)s+=hint(C.x,L.k0,D.x,D.y)}
+      if(!S.used)s+=hint(L.KA.x,L.KA.y,A.x,A.y);
+      return s},
+    fx(W,H){const{oy}=lay(W,H);return FX(W,oy+74,['CD / AC = BC / AB','sin 2θ = 2 sin θ cos θ','AD / AC = AC / AB','cos 2θ = 2 cos²θ − 1'],38)}});
+  S.L=L;S.draw();return{resize:S.draw};
+}
+
 /* 성공 축하 종이 조각 */
 const cv=$('#conf'),g2=cv.getContext('2d');let parts=[],raf=0;
 function burst(){if(reduce)return;const dp=devicePixelRatio||1;cv.width=innerWidth*dp;cv.height=innerHeight*dp;g2.setTransform(dp,0,0,dp,0,0);
@@ -434,7 +476,7 @@ function tick(){g2.clearRect(0,0,innerWidth,innerHeight);parts=parts.filter(p=>p
   raf=parts.length?requestAnimationFrame(tick):0}
 
 
-mk(1,T1);mk(2,T2);mk(3,T3);mk(4,T4);mk(5,T5);mk(6,T6);mk(7,T7);mk(8,T8);
+mk(1,T1);mk(2,T2);mk(3,T3);mk(4,T4);mk(5,T5);mk(6,T6);mk(7,T7);mk(8,T8);mk(9,T9);
 }
 </script>
 </body>

@@ -141,11 +141,11 @@ const AB2='<tspan fill="#ff8a6e">a²</tspan> + <tspan fill="#ffd84d">b²</tspan>
 const C2='<tspan fill="#fff">c²</tspan>';
 
 /* 미션 성공 → 공식을 잠깐 보여 준 뒤 다음 장으로 */
-const next=c=>setTimeout(()=>{if(Math.round(feed.scrollTop/feed.clientHeight)===c.i-1&&c.i<reels.length)goReel(c.i)},2800);
+const next=c=>{clearTimeout(c.nt);c.nt=setTimeout(()=>{if(Math.round(feed.scrollTop/feed.clientHeight)===c.i-1&&c.i<reels.length)goReel(c.i)},2800)};
 function mk(i,fn){
   const ph=document.querySelector(`.ph[data-stage="${i}"]`),svg=ph.querySelector('svg.bd');
   const c={i,ph,svg,q:s=>ph.querySelector(s),cur:null};
-  c.start=()=>{svg.innerHTML=GRID;c.cur=fn(c);c.cur.resize()};
+  c.start=()=>{clearTimeout(c.nt);svg.innerHTML=GRID;c.cur=fn(c);c.cur.resize()};
   ph.querySelector('.rs').onclick=()=>c.start();
   new ResizeObserver(()=>c.cur&&c.cur.resize()).observe(svg);
   c.start();
@@ -191,14 +191,14 @@ function scene(c,o){
   const S={won:false,used:false,get d(){return d}};
   svg.addEventListener('pointerdown',e=>{const t=e.target.closest('[data-h],[data-a]');if(!t)return;
     e.preventDefault();svg.setPointerCapture(e.pointerId);const m=loc(svg,e);d={h:t.dataset.h,a:t.dataset.a,m0:m,m};S.used=true;o.down&&o.down(d);S.draw()},sig);
-  svg.addEventListener('pointermove',e=>{if(!d)return;d.m=loc(svg,e);o.move(d);S.draw()},sig);
+  svg.addEventListener('pointermove',e=>{if(!d)return;d.m=loc(svg,e);d.m.x=cl(d.m.x,20,svg.clientWidth-20);d.m.y=cl(d.m.y,20,svg.clientHeight-20);o.move(d);S.draw()},sig);
   const up=()=>{if(!d)return;const q=d;d=null;o.up&&o.up(q);S.draw()};
   svg.addEventListener('pointerup',up,sig);svg.addEventListener('pointercancel',up,sig);
   vswipe(c,e=>e.target.closest('[data-h],[data-a]'));
   S.draw=()=>{const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;g.innerHTML=o.draw(W,H);
     const s=(S.won||S.part)?o.fx(W,H):'';if(s!==fs){fs=s;gF.innerHTML=s;
       gF.querySelectorAll('text').forEach(t=>{const w=t.getComputedTextLength();if(w>W-20){t.setAttribute('textLength',W-20);t.setAttribute('lengthAdjust','spacingAndGlyphs')}})}};
-  S.win=()=>{if(S.won)return;S.won=true;burst();next(c)};
+  S.win=()=>{if(S.won||svg._S!==S)return;S.won=true;burst();next(c)};
   S.anim=(ms,fn,end)=>{const t0=performance.now();const st=n=>{const k=reduce?1:cl((n-t0)/ms);fn(ease(k));S.draw();if(k<1)requestAnimationFrame(st);else end&&end()};requestAnimationFrame(st)};
   svg._S=S;return S;
 }
@@ -269,7 +269,7 @@ function K2(c){
       s+=WL(A,P,2)+SOL([O,P,Q],'gY')+`<circle cx="${f(O.x)}" cy="${f(O.y)}" r="3.5" fill="#fff"/>`;
       if(d1)s+=WL(Q,R,3,'#7ad0ff')+WL(R,A,1.5,'#ffffff90')+RA(R,A,P,9)+SL(Q,R,'2a cos θ − b',15,O);
       else s+=LN(Q,K1,'stroke="#7ad0ff" stroke-width="3" stroke-dasharray="6 5" pointer-events="none"');
-      if(d2)s+=WL(Q,S1,3,'#ff8a6e')+WL(O,S2,3,'#ff8a6e')+SL(Q,S1,'a − c',14,P)+SL(O,S2,'a',14,P);
+      if(d2)s+=WL(Q,S1,3,'#ff8a6e')+WL(O,S2,3,'#ff8a6e')+SL(Q,S1,'a − c',14,A)+SL(O,S2,'a',14,P);
       else s+=LN(O,K2,'stroke="#ff8a6e" stroke-width="3" stroke-dasharray="6 5" pointer-events="none"');
       s+=SL(O,P,'a',14,Q)+SL(A,O,'a',14,Q)+SL(P,Q,'b',13,O)+SL(O,Q,'c',12,P)+ANG(P,O,Q,28,'θ');
       s+=HD(Q,'Q');
@@ -360,7 +360,7 @@ function K5(c){
       if(d1)s+=SOL([A,E,C],'gB','fill-opacity=".55"')+SOL([E,F,B],'gO','fill-opacity=".7"')+WL(A,F,2.5)+WL(B,F,2.5)+LN(C,M,DASH)+RA(M,E,C,8)+ANG(C,A,M,34,'γ/2','#fff',50)+
         ANG(A,B,E,70,'(α−β)/2','#ffd84d',96)+ANG(E,F,B,20,'','#ffd84d')+ANG(F,E,B,22,'','#ffd84d')+ANG(F,E,B,27,'','#ffd84d')+ANG(E,F,B,25,'','#ffd84d')+SL(B,F,'a − b',14,E)+ANG(E,A,C,24,'(α+β)/2','#ffd84d',52);
       else{const r=g.b*U,sw=dd>0?0:1;s+=`<path d="M${f(A.x)} ${f(A.y)}A${f(r)} ${f(r)} 0 0 ${sw} ${f(K1.x)} ${f(K1.y)}" fill="none" stroke="#7ad0ff" stroke-width="2.5" stroke-dasharray="6 5" pointer-events="none"/>`+LN(C,K1,'stroke="#7ad0ff" stroke-width="2" pointer-events="none"')}
-      if(d2)s+=WL(B,Hf,3,'#ffd84d')+RA(Hf,B,A,8)+SL(B,Hf,'h',12,A);
+      if(d2)s+=WL(B,Hf,3,'#ffd84d')+RA(Hf,B,A,8)+SL(B,Hf,'h',10,F);
       else if(d1)s+=LN(B,K2,DASH);
       s+=ANG(A,B,C,26,'α')+ANG(B,C,A,26,'β')+ANG(C,A,B,24,d1?'':'γ');
       s+=SL(B,C,'a',14,A)+SL(A,C,'b',14,B)+SL(A,B,'c',16,C);
@@ -423,7 +423,7 @@ function K7(c){
       if(d1)s+=RA(Q,O,R,9);
       s+=ANG(O,P,Q,50,'θ/2','#fff',70);if(d2)s+=ANG(O,Q,Rp,50,'θ/2','#fff',70);
       s+=VL(P,Q,'z',11);
-      if(d2)s+=TX((O.x+Hh.x)/2,O.y+18,'1 − z²')+TX((Hh.x+P.x)/2,O.y+18,'z²','ll',SM)+TX((P.x+R.x)/2,O.y+18,'z²','ll',SM)+SL(O,Rp,'1 + z²',14,R)+VL(Hh,Rp,'2z',-12)+SL(Q,Rp,'z',12,O);
+      if(d2)s+=TX((O.x+Hh.x)/2,O.y+18,'1 − z²')+TX((Hh.x+P.x)/2,O.y+18,'z²','ll',SM)+TX((P.x+R.x)/2,O.y+18,'z²','ll',SM)+SL(O,Rp,'1 + z²',26,R)+VL(Hh,Rp,'2z',-12)+TK(Q,Rp)+TK(Q,R);
       else{s+=TX((O.x+P.x)/2,O.y+18,'1');if(d1)s+=TX((P.x+R.x)/2,O.y+18,'z²','ll',SM)}
       s+=HD(Q,'Q');
       if(!d1)s+=KNOB(K,'k1');else if(!d2)s+=KNOB(Rs,'k2');
@@ -490,7 +490,7 @@ function K9(c){
       else s+=LN(dir(1.1),dir(-2.3),'stroke="#fff" stroke-opacity=".16" stroke-width="12" pointer-events="none"')+LN(dir(1.1),dir(-2.3),'stroke="#fff" stroke-opacity=".7" stroke-width="1.5" stroke-dasharray="5 5" pointer-events="none"');
       s+=WL(B,C,2.5)+WL(C,A,2.5)+WL(B,A,2.5)+WL(B,D,2)+RA(C,B,A,9);
       s+=ANG(B,C,D,34,'β','#7ad0ff',46)+ANG(B,D,A,58,'α−β','#ffd84d',82);
-      s+=TX((B.x+C.x)/2,B.y+18,'1')+VL(C,D,'tan β',13)+VL(D,A,'tan α − tan β',13);
+      s+=TX((B.x+C.x)/2,B.y+18,'1')+VL(C,D,'tan β',dn?-13:13)+VL(D,A,'tan α − tan β',13);
       s+=PTL(B,'B',-4,16)+PTL(C,'C',-10,14)+PTL(A,'A',12,-6)+PTL(D,'D',-12,-8);
       s+=HD(A,'A')+HD(D,'D');if(!dn)s+=KNOB(RK,'rk');
       if(!S.used)s+=hint(RK.x,RK.y,L.RT.x,L.RT.y);
@@ -517,7 +517,7 @@ function K10(c){
       let s=WL(O,V(1.3,0),1.5,'#ffffff80')+WL(O,V(0,g.ta+.15),1.5,'#ffffff80')+WL(A,V(1,g.ta+.12),2.5);
       s+=SOL([O,A,B],'gB','fill-opacity=".5"')+SOL([O,B,C],'gY','fill-opacity=".45"')+RA(A,O,B,9);
       s+=WL(O,C,2.5)+WL(O,B,2.5);
-      if(d1)s+=SOL([B,E,D],'gO','fill-opacity=".7"')+WL(B,E,2.5,'#ff8a6e')+RA(B,O,E,8)+ANG(B,C,E,14,'β','#fff',24)+SL(B,E,'sec β tan(α − β)',13,D);
+      if(d1)s+=SOL([B,E,D],'gO','fill-opacity=".7"')+WL(B,E,2.5,'#ff8a6e')+RA(B,O,E,8)+ANG(B,C,E,14,'β','#fff',24)+TX((B.x+E.x)/2-12,(B.y+E.y)/2+4,'sec β tan(α − β)','ll','style="text-anchor:end;font-size:13px"');
       else s+=LN(B,K1,'stroke="#ff8a6e" stroke-width="3" stroke-dasharray="6 5" pointer-events="none"');
       if(d2)s+=SOL([E,D,C],'gR','fill-opacity=".7"')+WL(E,D,2.5,'#ffd84d')+RA(D,E,A,8)+ANG(E,D,C,16,'α','#fff',26);
       else if(d1)s+=LN(E,K2,'stroke="#ffd84d" stroke-width="3" stroke-dasharray="6 5" pointer-events="none"');
@@ -566,10 +566,10 @@ function K11(c){
       s+=SOL([O,Ff,P],'gB')+RA(Ff,O,P,8);
       const O1=add(O,off),P1=add(P,off),T1=add(T,off);
       s+=SOL([O1,P1,T1],'gO',placed?'pointer-events="none"':'data-a="pc" class="sq"')+RA(P1,O1,T1,8);
-      if(show||!placed){s+=SL(O,P,one?'sec α':'cos β',12,T)+SL(P1,T1,one?'sec α tan β':'sin β',12,O1)+SL(O1,T1,one?'sec α sec β':'1',12,P1);
+      if(show||!placed){s+=SL(O,P,one?'sec α':'cos β',12,T)+(one?TX((P1.x+T1.x)/2-4,(P1.y+T1.y)/2+10,'sec α tan β','ll','style="text-anchor:end"'):SL(P1,T1,'sin β',12,O1))+SL(O1,T1,one?'sec α sec β':'1',12,one&&ph>.5?R3:P1);
         if(ph<.5)s+=ANG(O,Ff,P,40,'α','#fff',52)+ANG(O1,P1,T1,64,'β','#fff',78);else s+=ANG(O,P,R3,34,'α','#fff',46)+ANG(O,P,T,60,'β','#fff',74)}
       if(placed&&show){const Lb=LAB[key];
-        s+=TX((R3.x+T.x)/2,R3.y-13,Lb[0],'ll',SM)+TX((T.x+R2.x)/2,R3.y-13,Lb[1],'ll',SM)+VL(R1,P,Lb[2],14)+VL(P,R2,Lb[3],14)+TX((O.x+R1.x)/2,O.y+17,Lb[4],'ll',SM)+VL(O,R3,Lb[5],-14)}
+        s+=TX((R3.x+T.x)/2,R3.y-13,Lb[0],'ll',SM)+TX((T.x+R2.x)/2,R3.y-13,Lb[1],'ll',SM)+VL(R1,P,Lb[2],22)+VL(P,R2,Lb[3],22)+TX((O.x+R1.x)/2,O.y+17,Lb[4],'ll',SM)+VL(O,R3,Lb[5],-14)}
       if(placed)s+=HD(P,'P')+KNOB(R1,'ks');
       if(!S.used)s+=hint(L.pc.x,L.pc.y,L.slot.x,L.slot.y);
       else if(placed&&!uP)s+=hint(P.x,P.y,L.Pd.x,L.Pd.y);

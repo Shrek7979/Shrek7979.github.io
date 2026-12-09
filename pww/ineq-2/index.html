@@ -156,11 +156,11 @@ const hint=(x0,y0,x1,y1)=>`<g class="hint" style="--x0:${f(x0)}px;--y0:${f(y0)}p
 const poly=(P,at='')=>`<path d="M${P.map(p=>f(p.x)+' '+f(p.y)).join('L')}Z" ${at}/>`;
 
 /* 미션 성공 → 공식을 잠깐 보여 준 뒤 다음 장으로 */
-const next=c=>setTimeout(()=>{if(Math.round(feed.scrollTop/feed.clientHeight)===c.i-1&&c.i<reels.length)goReel(c.i)},2800);
+const next=c=>{clearTimeout(c.nt);c.nt=setTimeout(()=>{if(Math.round(feed.scrollTop/feed.clientHeight)===c.i-1&&c.i<reels.length)goReel(c.i)},2800)};
 function mk(i,fn){
   const ph=document.querySelector(`.ph[data-stage="${i}"]`),svg=ph.querySelector('svg.bd');
   const c={i,ph,svg,q:s=>ph.querySelector(s),cur:null};
-  c.start=()=>{if(c.ac)c.ac.abort();c.ac=new AbortController();c.sig={signal:c.ac.signal};svg.innerHTML=GRID;c.cur=fn(c);c.cur.resize()};
+  c.start=()=>{clearTimeout(c.nt);if(c.ac)c.ac.abort();c.ac=new AbortController();c.sig={signal:c.ac.signal};svg.innerHTML=GRID;c.cur=fn(c);c.cur.resize()};
   ph.querySelector('.rs').onclick=()=>c.start();
   new ResizeObserver(()=>c.cur&&c.cur.resize()).observe(svg);
   c.start();
@@ -351,7 +351,7 @@ function S4(c){const a=1,b=4,X0=.62,X1=4.38;
 function S5(c){const fn=x=>Math.log(x)/x,E=Math.E;
   return ctl(c,{init:{t:1.95},
   move(k,m,S){S.t=cl(S.g.ix(m.x),1.8,5.05)},
-  win(S){if(Math.abs(S.t-E)<.07){S.t=E;return true}},
+  win(S){if(Math.abs(S.t-E)<.13){S.t=E;return true}},
   draw(S){const{W,H}=S,G=PG(62,W-26,104,Math.min(H*.6,104+(W-88)*1.05),1.6,5.3,.30,.38);S.g=G;
     let s=AXP(G,1.6,.30);
     s+=TKX(G,2,'2','#fff',18,.30)+TKX(G,4,'4','#fff',18,.30)+TKX(G,5,'5','#fff',18,.30)+TKY(G,.32,'0.32','#fff',1.6)+TKY(G,.34,'0.34','#fff',1.6);
@@ -371,7 +371,7 @@ function S6(c){const A0=3.3,B0=6.4,mA=Math.log(A0)/A0,mB=Math.log(B0)/B0,XE=7.3;
   const root=m=>bis(x=>Math.log(x)-m*x,Math.E,60);
   return ctl(c,{init:{m:mA},
   move(k,m,S){S.m=cl(S.g.iy(m.y)/XE,mB-.05,1/Math.E-.004)},
-  win(S){if(Math.abs(S.m-mB)<.007){S.m=mB;return true}},
+  win(S){if(Math.abs(S.m-mB)<.018){S.m=mB;return true}},
   draw(S){const{W,H}=S,G=PG(34,W-20,100,Math.min(H*.6,470),-.4,7.7,-1.5,2.6);S.g=G;
     let s=AXP(G,0,0);
     s+=PATH(CV(G,x=>Math.log(x),.23,7.7),'#6aa8ff',3.5)+FL(G.px(1.1),G.py(-1.25),'y = ln x','#6aa8ff','l',16);
@@ -383,7 +383,7 @@ function S6(c){const A0=3.3,B0=6.4,mA=Math.log(A0)/A0,mB=Math.log(B0)/B0,XE=7.3;
     s+=`<circle cx="${f(pB.x)}" cy="${f(pB.y)}" r="9" fill="none" stroke="${C_AM}" stroke-width="2" stroke-dasharray="3 3"/>`;
     const xr=root(S.m),pr=G.P(xr,Math.log(xr));
     {s+=ray(S.m,C_AM,3.5)+LN(pr,G.P(xr,0),C_AM,1.6,'stroke-dasharray="4 4"')+DOT(pr,5,C_AM)}
-    if(S.won)s+=TKX(G,B0,'B',C_AM)+FL(G.px(XE)-4,G.py(mB*XE)+50,'y = m<sub>B</sub>x',C_AM,'r',15);
+    if(S.won)s+=TKX(G,B0,'B',C_AM)+FL(G.px(B0)-8,G.py(mB*4.3)+22,'y = m<sub>B</sub>x',C_AM,'r',15);
     const Hd=G.P(XE,S.m*XE);if(!S.won)s+=HD(Hd,'m');
     if(!S.used)s+=hint(Hd.x,Hd.y,Hd.x,G.py(mB*XE));
     if(S.won){const y=G.b+64;s+=FQ(W,y,'m<sub>A</sub> &gt; m<sub>B</sub>')+FQ(W,y+64,`${FR('ln A','A')} &gt; ${FR('ln B','B')}`,.4,76)+FQ(W,y+128,'A<sup>B</sup> &gt; B<sup>A</sup>',.8)}
@@ -410,7 +410,7 @@ function S7(c){const a=2,b=3,cc=3,d=2,Lm=(a+cc)/(b+d);
     else s+=FL((x0+x1)/2,bot-lL*K/2,'a + c','#fff','m',22);
     s+=DIM({x:x0,y:bot},{x:xw,y:bot},'b',20)+DIM({x:xw,y:bot},{x:x1,y:bot},'d',20);
     const hp={x:xw,y:top-10-lift};if(!S.won)s+=HD(hp,'w');
-    if(!S.used)s+=hint(hp.x,hp.y,hp.x,hp.y-Lmax);
+    if(!S.used)s+=hint(hp.x,hp.y,hp.x,Math.max(30,hp.y-Lmax));
     if(S.won)s+=FQ(W,bot+100,`${FR('a','b')} &lt; ${FR('a+c','b+d')} &lt; ${FR('c','d')}`,0,80)+FQ(W,bot+175,`${FR('2','3')} &lt; ${FR('5','5')} &lt; ${FR('3','2')}`,.5,80,'color:#fff');
     return s}})}
 
@@ -423,8 +423,8 @@ function S8(c){const be=.7,kS=Math.sin(be)/be,kT=Math.tan(be)/be,AT=1.12,YM=2.6;
     let s=AXP(G,0,0)+TKY(G,1,'1')+TKX(G,PI/2,FR('π','2'),'#fff',26);
     s+=PATH(CV(G,Math.sin,0,PI/2),'#7ad0ff',3.5)+PATH(CV(G,Math.tan,0,Math.atan(YM)),'#ff8a6e',3.5);
     s+=FL(G.px(1.5)+4,G.py(Math.sin(1.5))+18,'y = sin x','#7ad0ff','r',15)+FL(G.px(Math.atan(YM))+8,G.t+6,'y = tan x','#ff8a6e','l',15);
-    const XT=Math.min(1.6,YM/kT);s+=LN(G.P(0,0),G.P(1.6,kS*1.6),C_RM,2.5)+LN(G.P(0,0),G.P(XT,kT*XT),C_AM,2.5);
-    s+=FL(G.px(1.6),G.py(kS*1.6)-18,`y = ${FR('sin β','β')}x`,C_RM,'r',14,120,46)+FL(G.px(XT)-4,G.py(kT*XT)-22,`y = ${FR('tan β','β')}x`,C_AM,'r',14,120,46);
+    const XT=Math.min(1.6,YM/kT);s+=LN(G.P(0,0),G.P(1.22,kS*1.22),C_RM,2.5)+LN(G.P(0,0),G.P(XT,kT*XT),C_AM,2.5);
+    s+=FL(G.px(1.22)+6,G.py(kS*1.22)-7,`y = ${FR('sin β','β')}x`,C_RM,'l',14,120,46)+FL(G.px(XT)-4,G.py(kT*XT)-22,`y = ${FR('tan β','β')}x`,C_AM,'r',14,120,46);
     const vd=X=>LN(G.P(X,0),G.P(X,Math.min(YM,Math.tan(X))),'#ffffff80',1.5,'stroke-dasharray="4 5"');
     s+=vd(be)+DOT(G.P(be,Math.sin(be)),4.5)+DOT(G.P(be,Math.tan(be)),4.5)+TKX(G,be,'β');
     const al=S.al;s+=vd(al);
@@ -498,7 +498,7 @@ function S11(c){const a=1,b=3,hs=Math.log(b/a)/(b-a);
   const parts=h=>{const x0=cl(1/h,a,b);return[Math.log(x0/a)-h*(x0-a),h*(b-x0)-Math.log(b/x0)]};
   return ctl(c,{init:{h:.9},
   move(k,m,S){S.h=cl(S.g.iy(m.y),.3,1.02)},
-  win(S){if(Math.abs(S.h-hs)<.025){S.h=hs;return true}},
+  win(S){if(Math.abs(S.h-hs)<.042){S.h=hs;return true}},
   draw(S){const{W,H}=S,G=PG(52,W-26,100,Math.min(H*.58,440),0,3.6,0,1.25);S.g=G;const h=S.h,x0=cl(1/h,a,b);
     let s=AXP(G,0,0);
     s+=FILL(AR(G,x=>1/x,a,b),'#ffffff',.08);
@@ -521,8 +521,8 @@ function S11(c){const a=1,b=3,hs=Math.log(b/a)/(b-a);
 function S12(c){const a=1,b=3,mm=(a+b)/2,g=Math.sqrt(a*b),inv=x=>1/x,XH=3.3;
   return ctl(c,{init:{sl:0,sp:2.65,w1:false,w2:false},
   move(k,m,S){if(k==='l'){S.sl=cl((S.g.G1.iy(m.y)-1/mm)/(XH-mm),-.42,.1)}else S.sp=cl(S.g.G2.ix(m.x),1.12,2.88)},
-  up(k,S){if(k==='l'&&Math.abs(S.sl+1/(mm*mm))<.03){S.sl=-1/(mm*mm);S.w1=true}
-    if(k==='s'){const t1=(S.sp*S.sp-a*a)/(2*a*S.sp),t2=(b*b-S.sp*S.sp)/(2*b*S.sp);if(Math.abs(t1-t2)<.03){S.sp=g;S.w2=true}}},
+  up(k,S){if(k==='l'&&Math.abs(S.sl+1/(mm*mm))<.045){S.sl=-1/(mm*mm);S.w1=true}
+    if(k==='s'){const t1=(S.sp*S.sp-a*a)/(2*a*S.sp),t2=(b*b-S.sp*S.sp)/(2*b*S.sp);if(Math.abs(t1-t2)<.14){S.sp=g;S.w2=true}}},
   win(S){return S.w1&&S.w2},
   draw(S){const{W,H}=S,h1=Math.min(190,H*.26),G1=PG(46,W-26,84,84+h1,0,3.55,0,1.15),G2=PG(46,W-26,G1.b+52,G1.b+52+h1,0,3.55,0,1.15);S.g={G1,G2};
     let s=AXP(G1,0,0)+AXP(G2,0,0);
@@ -607,14 +607,14 @@ function S14(c){return ctl(c,{init:{x:.72},
 function S15(c){const ph=x=>.5+4*(x-.5)**3,ps=y=>bis(x=>ph(x)-y,0,1.3);
   return ctl(c,{init:{a:.86,b:1.12},
   move(k,m,S){const G=S.g;if(k==='a')S.a=cl(G.ix(m.x),.3,1.06);else S.b=cl(G.iy(m.y),.12,1.2)},
-  win(S){if(Math.abs(S.b-ph(S.a))<.022){S.b=ph(S.a);return true}},
+  win(S){if(Math.abs(S.b-ph(S.a))<.04){S.b=ph(S.a);return true}},
   draw(S){const{W,H}=S,G=PG(52,W-34,100,Math.min(H*.6,470),0,1.12,0,1.26);S.g=G;const a=S.a,b=S.b;
     let s=AXP(G,0,0);
     s+=FILL(AR(G,ph,0,a),'url(#gB)',.7);
     let d2=`M${f(G.px(0))} ${f(G.py(0))}`;for(let i=0;i<=60;i++){const yy=b*i/60;d2+=`L${f(G.px(ps(yy)))} ${f(G.py(yy))}`}d2+=`L${f(G.px(0))} ${f(G.py(b))}Z`;
     s+=FILL(d2,'url(#gR)',.7);
     const r0=G.P(0,b),r1=G.P(a,0);s+=`<rect x="${f(r0.x)}" y="${f(r0.y)}" width="${f(r1.x-r0.x)}" height="${f(r1.y-r0.y)}" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="7 5"/>`;
-    s+=PATH(CV(G,ph,0,1.1),'#ffd84d',3.5)+FL(G.px(1.1)+6,G.py(ph(1.1))+30,'y = φ(x)','#ffd84d','r',15)+FL(G.px(1.1)+6,G.py(ph(1.1))+52,'x = ψ(y)','#ffd84d','r',15);
+    s+=PATH(CV(G,ph,0,1.1),'#ffd84d',3.5)+FL(G.px(.95),G.py(.74),'y = φ(x)','#ffd84d','l',15)+FL(G.px(.95),G.py(.74)+22,'x = ψ(y)','#ffd84d','l',15);
     const ha=G.P(a,0),hb=G.P(0,b);
     s+=FL(ha.x,ha.y+20,'a','#fff','m',17,40,30)+FL(hb.x-14,hb.y,'b','#fff','r',17,40,30);
     s+=FL(G.px(a*.62),G.py(ph(a*.62)*.4),`${INT('0','a')}φ(x)dx`,'#fff','m',14,110,46)+FL(G.px(Math.min(ps(b*.75),a)*.35)+4,G.py(b*.78),`${INT('0','b')}ψ(y)dy`,'#fff','l',14,110,46);
@@ -660,7 +660,7 @@ function puzzle(c,cfg){
     d={p,g,dx:q.x-pt.x,dy:q.y-pt.y,sx:pt.x,sy:pt.y,mv:false}});
   gP.addEventListener('pointermove',e=>{if(!d)return;const pt=loc(svg,e);
     if(!d.mv&&Math.hypot(pt.x-d.sx,pt.y-d.sy)>7){d.mv=true;if(d.p.slot>=0){slots[d.p.slot].p=-1;d.p.slot=-1;bg()}}
-    if(d.mv){d.p.x=(cl(pt.x+d.dx,0,W)-ox)/U;d.p.y=(cl(pt.y+d.dy,0,H)-oy)/U;place(d.p)}});
+    if(d.mv){const m=cenU(d.p,0,0,d.p.rot);d.p.x=(cl(pt.x+d.dx+m.x*U,14,W-14)-m.x*U-ox)/U;d.p.y=(cl(pt.y+d.dy+m.y*U,14,H-14)-m.y*U-oy)/U;place(d.p)}});
   const up=()=>{if(!d)return;const{p,g,mv}=d;d=null;g.classList.remove('drag');if(!mv)return;
     const m=cenU(p,p.x,p.y,p.rot);let bi=-1,bd=1e9;
     slots.forEach((t,k)=>{if(t.p>=0||!t.ok.includes(p.i))return;const q=cenU(p,t.x,t.y,t.rot),dd=Math.hypot(q.x-m.x,q.y-m.y);if(dd<bd){bd=dd;bi=k}});

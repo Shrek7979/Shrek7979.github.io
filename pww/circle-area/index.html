@@ -91,13 +91,13 @@ document.addEventListener('keydown',e=>{const dn=e.key==='ArrowDown'||e.key==='P
 const hint=(x0,y0,x1,y1)=>`<g class="hint" style="--x0:${f(x0)}px;--y0:${f(y0)}px;--x1:${f(x1)}px;--y1:${f(y1)}px"><circle r="22" fill="#ffffff38" stroke="#fff" stroke-width="2.5"/><circle r="7" fill="#fff"/></g>`;
 
 /* 미션 성공 → 공식을 잠깐 보여 준 뒤 다음 장으로 */
-const next=c=>setTimeout(()=>{if(Math.round(feed.scrollTop/feed.clientHeight)===c.i-1&&c.i<reels.length)goReel(c.i)},2800);
+const next=c=>c.nt=setTimeout(()=>{if(Math.round(feed.scrollTop/feed.clientHeight)===c.i-1&&c.i<reels.length)goReel(c.i)},2800);
 function mk(i,fn){
   const ph=document.querySelector(`.ph[data-stage="${i}"]`),svg=ph.querySelector('svg.bd');
   const c={i,ph,svg,q:s=>ph.querySelector(s),cur:null};
   /* 다시 하기: 앞 판이 svg 에 건 리스너를 걷어 내고 새로 시작 */
   const add=svg.addEventListener.bind(svg),L=[];svg.addEventListener=(...a)=>{L.push(a);add(...a)};
-  c.start=()=>{L.splice(0).forEach(a=>svg.removeEventListener(...a));svg.innerHTML=GRID;c.cur=fn(c);c.cur.resize()};
+  c.start=()=>{clearTimeout(c.nt);L.splice(0).forEach(a=>svg.removeEventListener(...a));svg.innerHTML=GRID;c.cur=fn(c);c.cur.resize()};
   ph.querySelector('.rs').onclick=()=>c.start();
   const ro=new ResizeObserver(()=>c.cur&&c.cur.resize());ro.observe(svg);
   c.start();

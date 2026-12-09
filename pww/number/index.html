@@ -152,11 +152,13 @@ const AB2='<tspan fill="#ff8a6e">a²</tspan> + <tspan fill="#ffd84d">b²</tspan>
 const C2='<tspan fill="#fff">c²</tspan>';
 
 /* 미션 성공 → 공식을 잠깐 보여 준 뒤 다음 장으로 */
-const next=c=>setTimeout(()=>{if(Math.round(feed.scrollTop/feed.clientHeight)===c.i-1&&c.i<reels.length)goReel(c.i)},2800);
+const next=c=>{clearTimeout(c.tm);c.tm=setTimeout(()=>{if(Math.round(feed.scrollTop/feed.clientHeight)===c.i-1&&c.i<reels.length)goReel(c.i)},2800)};
 function mk(i,fn){
   const ph=document.querySelector(`.ph[data-stage="${i}"]`),svg=ph.querySelector('svg.bd');
-  const c={i,ph,svg,q:s=>ph.querySelector(s),cur:null};
-  c.start=()=>{svg.innerHTML=GRID;c.cur=fn(c);c.cur.resize()};
+  const c={i,ph,svg,q:s=>ph.querySelector(s),cur:null,ac:null,tm:0};
+  /* 다시 시작할 때 앞 판의 리스너와 예약된 넘김을 끊는다 */
+  c.on=(t,h)=>svg.addEventListener(t,h,{signal:c.ac.signal});
+  c.start=()=>{if(c.ac)c.ac.abort();c.ac=new AbortController();clearTimeout(c.tm);svg.innerHTML=GRID;c.cur=fn(c);c.cur.resize()};
   ph.querySelector('.rs').onclick=()=>c.start();
   new ResizeObserver(()=>c.cur&&c.cur.resize()).observe(svg);
   c.start();
@@ -164,10 +166,10 @@ function mk(i,fn){
 /* 빈 곳을 위아래로 밀면 다음·이전 장면 (touch-action:none 인 장면용) */
 function vswipe(c,skip){
   let sw=null;const svg=c.svg;
-  svg.addEventListener('pointerdown',e=>{if(skip(e))return;sw={y:e.clientY,x:e.clientX}});
-  svg.addEventListener('pointerup',e=>{if(!sw)return;const dy=e.clientY-sw.y,dx=e.clientX-sw.x;sw=null;
+  c.on('pointerdown',e=>{if(skip(e))return;sw={y:e.clientY,x:e.clientX}});
+  c.on('pointerup',e=>{if(!sw)return;const dy=e.clientY-sw.y,dx=e.clientX-sw.x;sw=null;
     if(Math.abs(dy)>60&&Math.abs(dy)>Math.abs(dx))goReel(c.i-1+(dy<0?1:-1))});
-  svg.addEventListener('pointercancel',()=>sw=null);
+  c.on('pointercancel',()=>sw=null);
 }
 
 const bead=(x,y,r,fill)=>`<circle cx="${f(x)}" cy="${f(y)}" r="${f(r)}" fill="url(#${fill})" stroke="#fff" stroke-opacity=".55" stroke-width="1.2"/>`;
@@ -180,9 +182,9 @@ const pth=(P,at)=>`<path d="M${P.map(p=>f(p.x)+' '+f(p.y)).join('L')}Z" ${at}/>`
 const T=(x,y,s,cls='tl',at='')=>`<text class="${cls}" x="${f(x)}" y="${f(y)}" ${at}>${s}</text>`;
 /* 손잡이(.hd) 끌기 공통 */
 function knobDrag(c,on){const svg=c.svg;let d=null;
-  svg.addEventListener('pointerdown',e=>{const h=e.target.closest('.hd');if(!h)return;e.preventDefault();svg.setPointerCapture(e.pointerId);d=h;on.down&&on.down(loc(svg,e),h)});
-  svg.addEventListener('pointermove',e=>{if(d)on.move(loc(svg,e),d)});
-  const up=()=>{if(!d)return;d=null;on.up&&on.up()};svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+  c.on('pointerdown',e=>{const h=e.target.closest('.hd');if(!h)return;e.preventDefault();svg.setPointerCapture(e.pointerId);d=h;on.down&&on.down(loc(svg,e),h)});
+  c.on('pointermove',e=>{if(d)on.move(loc(svg,e),d)});
+  const up=()=>{if(!d)return;d=null;on.up&&on.up()};c.on('pointerup',up);c.on('pointercancel',up);
   vswipe(c,e=>e.target.closest('.hd'))}
 /* 칸 모음 → 외곽 다각형 */
 function cellsPoly(cells){
@@ -256,7 +258,7 @@ function N3(c){
   for(let j=1;j<n;j++){const cc=n+j-1;
     let r=n-1-j,cells=[];for(let x=0;x<=cc;x++)cells.push([x,r]);for(let y=r+1;y<=n-2;y++)cells.push([cc,y]);P.push(cpiece(cells,{fill:'gB'}));
     const R=n-1+j;cells=[];for(let x=0;x<=cc;x++)cells.push([x,R]);for(let y=n-1;y<R;y++)cells.push([cc,y]);P.push(cpiece(cells,{fill:'gR'}))}
-  const init=[[0,12.4,0],[6.6,6,90],[8.3,6,90],[0,9.7,0],[0,6,0]];
+  const init=[[0,12.4,0],[6.3,6,90],[8.4,6,90],[0,9.7,0],[0,6,0]];
   const pcs=P.map((p,i)=>({pts:p.pts,cells:p.cells,fill:p.fill,x:init[i][0],y:init[i][1],rot:init[i][2],lab:[[p.cells[0][0]+.5,p.cells[0][1]+.5,n+i]],grab:[p.cells[0][0]+.5,p.cells[0][1]+.5]}));
   const slots=P.map((p,i)=>({x:X0+p.ox,y:p.oy,rot:0,ok:[i]}));
   return puzzle(c,{box:[-.2,-.3,8.5,13.7],pcs,slots,hint:[0,0],snap:.9,
@@ -309,11 +311,11 @@ function N6(c){
       corners.push({s,f:[q,[ap,q[0],q[1]],[ap,q[1],q[2]],[ap,q[2],q[3]],[ap,q[3],q[0]]].map(F=>F.map(p=>rz(p,s)))})}}
   const B4=[[-n/2,-n/2,0],[n/2,-n/2,0],[n/2,n/2,0],[-n/2,n/2,0]],pyr=[B4,...[0,1,2,3].map(i=>[[0,0,n],B4[i],B4[(i+1)%4]])];
   let d=null;
-  svg.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;d={x:e.clientX,y:e.clientY,t0:t,go:false}});
-  svg.addEventListener('pointermove',e=>{if(!d)return;const dx=e.clientX-d.x;
+  c.on('pointerdown',e=>{if(e.target.closest('button'))return;d={x:e.clientX,y:e.clientY,t0:t,go:false}});
+  c.on('pointermove',e=>{if(!d)return;const dx=e.clientX-d.x;
     if(!d.go){if(Math.abs(dx)<8)return;if(Math.abs(e.clientY-d.y)>Math.abs(dx)){d=null;return}d.go=true;svg.setPointerCapture(e.pointerId)}
-    t=cl(d.t0+dx/(svg.clientWidth*.7));used=true;if(!won&&t>=1){won=true;burst();next(c)}draw()});
-  const end=()=>d=null;svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);
+    t=cl(d.t0+dx/(svg.clientWidth*.55));used=true;if(!won&&t>=1){won=true;burst();next(c)}draw()});
+  const end=()=>d=null;c.on('pointerup',end);c.on('pointercancel',end);
   vswipe(c,()=>false);
   const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],crs=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
   const cen=P=>{const s=[0,0,0];P.forEach(p=>{s[0]+=p[0];s[1]+=p[1];s[2]+=p[2]});return s.map(v=>v/P.length)};
@@ -346,8 +348,8 @@ function N6(c){
     let s='';
     F.forEach(k=>{s+=pth(k.P,`fill="rgb(${k.col.join(',')})" fill-opacity="${f(k.al)}" stroke="#fff" stroke-opacity="${f(.55*k.al)}" stroke-width="1.2" stroke-linejoin="round"`)});
     const lo=1-cl(t/.2);
-    if(lo>0){const a=pr([n/2,n/2,0]),b=pr([n/2,-n/2,0]);s+=T((a.x+b.x)/2+26,(a.y+b.y)/2+30,'n','lab',`opacity="${f(lo)}"`);
-      const p=pr([-n/2,n/2,0]),k=pr([-n/2,n/2,n]);s+=T(Math.min(p.x,k.x)-30,(p.y+k.y)/2,'n','lab',`opacity="${f(lo)}" text-anchor="end"`)}
+    if(lo>0){const a=pr([n/2,n/2,0]),b=pr([-n/2,n/2,0]);s+=T((a.x+b.x)/2+12,(a.y+b.y)/2+28,'n','lab',`opacity="${f(lo)}"`);
+      const p=pr([-n/2,-n/2,0]),k=pr([-n/2,-n/2,n]);s+=T(p.x-14,(p.y+k.y)/2,'n','lab',`opacity="${f(lo)}" text-anchor="end"`)}
     const le=cl((e-.8)/.2);
     if(le>0){s+=T(W*.09,yR+8,'+ 4 ×','lab',`opacity="${f(le)}" fill="#ffb46a" font-size="22"`)+T(W*.66,yR+8,'− 4 ×','lab',`opacity="${f(le)}" fill="#ff7a5c" font-size="22"`)}
     if(won){const y=H*.7;
@@ -414,7 +416,7 @@ function N9(c){
     o+=pth([O,Mx,Pp],'fill="url(#gB)" stroke="#fff" stroke-opacity=".7" stroke-width="1.5"');
     o+=`<path d="M${f(Mx.x-10)} ${f(Mx.y)}v-10h10" fill="none" stroke="#fff" stroke-width="1.5"/>`+arc(O.x,O.y,26,0,th,'#ffd84d');
     o+=T((O.x+Mx.x)/2,O.y+22,m,'lab sm','text-anchor="middle"')+T(Mx.x+10,(Mx.y+Pp.y)/2+6,n,'lab sm')+T(O.x+34,O.y-6,'θ','lab sm');
-    for(let i=0;i<3;i++)o+=`<circle cx="${f(W-28-i*18)}" cy="${f(78)}" r="6" fill="${i<seen.size-1?'var(--yel)':'#ffffff30'}"/>`;
+    for(let i=0;i<3;i++)o+=`<circle cx="${f(W-28-i*18)}" cy="${f(66)}" r="6" fill="${i<seen.size-1?'var(--yel)':'#ffffff30'}"/>`;
     /* 두 배 각 삼각형 */
     const X=m*m-n*n,Y=2*m*n,Z=m*m+n*n,by=H*.79,top=oy+42,sc=Math.min((W-120)/X,(by-top)/Y),bx=W/2-X*sc/2;
     const A=({x:bx,y:by}),Bq={x:bx+X*sc,y:by},C={x:bx+X*sc,y:by-Y*sc};
@@ -434,8 +436,8 @@ function N9(c){
 
 /* 10. 컴퍼스로 빗변을 눕히면 (c+b)/a, (c−b)/a */
 function N10(c){
-  const svg=c.svg,a=12,b=5,cc=13;let ph=Math.atan2(a,-b),used=false,won=false,hL=false,hR=false,L={};const g=el('g');svg.append(g);
-  knobDrag(c,{down(){used=true;draw()},move(p){let q=Math.atan2(L.by-p.y,p.x-L.bx);if(q<-PI/2)q=PI;else if(q<0)q=0;ph=q;
+  const svg=c.svg,a=12,b=5,cc=13;let ph=Math.atan2(a,-b),used=false,won=false,hL=false,hR=false,dg=false,L={};const g=el('g');svg.append(g);
+  knobDrag(c,{down(){used=true;dg=true;draw()},up(){dg=false;draw()},move(p){let q=Math.atan2(L.by-p.y,p.x-L.bx);if(q<-PI/2)q=PI;else if(q<0)q=0;ph=q;
     if(ph<.05){ph=0;hR=true}if(ph>PI-.05){ph=PI;hL=true}if(!won&&hL&&hR){won=true;burst();next(c)}draw()}});
   function draw(){
     const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
@@ -449,13 +451,13 @@ function N10(c){
     o+=`<path d="M${f(C0.x+10)} ${f(y0)}v-10h-10" fill="none" stroke="#fff" stroke-width="1.5"/>`;
     const P=V(b+cc*Math.cos(ph),cc*Math.sin(ph));
     o+=`<line x1="${f(Bp.x)}" y1="${f(y0)}" x2="${f(P.x)}" y2="${f(P.y)}" stroke="var(--yel)" stroke-width="3.5" stroke-linecap="round"/>`;
-    o+=T(C0.x-10,(C0.y+A.y)/2,'a','lab','text-anchor="end"')+T((C0.x+Bp.x)/2,y0-8,'b','lab sm','text-anchor="middle"')+T((Bp.x+P.x)/2+8*Math.sin(ph)+6,(y0+P.y)/2-4,'c','lab');
+    o+=T(C0.x-10,(C0.y+A.y)/2,'a','lab','text-anchor="end"')+T((C0.x+Bp.x)/2,y0-8,'b','lab sm','text-anchor="middle"')+T((Bp.x+P.x)/2+8*Math.sin(ph)+6,(y0+P.y)/2-4-10*Math.abs(Math.cos(ph)),'c','lab');
     const br=(x0,x1,yy,s,col)=>`<path d="M${f(x0)} ${f(yy-6)}v6H${f(x1)}v-6" fill="none" stroke="${col}" stroke-width="2"/>`+T((x0+x1)/2,yy+22,s,'lab sm','text-anchor="middle"');
     if(hL)o+=br(Lp.x,C0.x,y0+14,'c−b','#ff8a6e');
     if(hR)o+=br(C0.x,Rp.x,y0+(hL?58:14),'c+b','#ffb46a');
     o+=knob(P.x,P.y);
     if(won){const y=Math.min(H-110,y0+150);o+=fxT(W/2,y,'(c+b)/a = 18/12 = n/m',{fs:22})+fxT(W/2,y+40,'(c−b)/a = 8/12 = m/n',{fs:22,dl:.3})+fxT(W/2,y+86,'(a, b, c) = (2mn, n²−m², n²+m²)',{fs:19,dl:.7})}
-    if(!used)o+=hint(A.x,A.y,Lp.x,Lp.y);
+    if(!used)o+=hint(A.x,A.y,Lp.x,Lp.y);else if(!dg&&!won&&hL!==hR){const E=hL?Rp:Lp;o+=hint(P.x,P.y,E.x,E.y)}
     g.innerHTML=o;
   }
   draw();return{resize:draw};
@@ -479,7 +481,7 @@ function N12(c){
   const svg=c.svg,n=3;let H0=[[3,2,1],[2,1,0],[1,0,0]],h=H0.map(r=>[...r]),mv=0,won=false,used=false;const g=el('g');svg.append(g);
   const canAdd=(i,j)=>h[i][j]<n&&(i===0||h[i-1][j]>h[i][j])&&(j===0||h[i][j-1]>h[i][j]);
   const canRem=(i,j)=>h[i][j]>0&&(i===n-1||h[i+1][j]<h[i][j])&&(j===n-1||h[i][j+1]<h[i][j]);
-  svg.addEventListener('click',e=>{const q=e.target.closest('[data-c]');if(!q||won)return;const[a,i,j]=q.dataset.c.split(',');const I=+i,J=+j;let ok=false;
+  c.on('click',e=>{const q=e.target.closest('[data-c]');if(!q||won)return;const[a,i,j]=q.dataset.c.split(',');const I=+i,J=+j;let ok=false;
     if(a==='t'){if(canAdd(I,J)){h[I][J]++;ok=true}else if(canRem(I,J)){h[I][J]--;ok=true}}
     else{if(canRem(I,J)){h[I][J]--;ok=true}else if(canAdd(I,J)){h[I][J]++;ok=true}}
     if(ok){used=true;mv++;if(mv>=4){won=true;burst();next(c)}draw()}});
@@ -515,12 +517,12 @@ function N13(c){
   const key=(a,b)=>Math.min(a,b)+'-'+Math.max(a,b),GS=new Set(GE.map(([a,b])=>key(a,b)));
   const CE=[];for(let a=0;a<5;a++)for(let b=a+1;b<5;b++)if(!GS.has(key(a,b)))CE.push([a,b]);
   let at=[0,1,2,3,4],used=false,won=false,L={},d=null;const g=el('g');svg.append(g);
-  svg.addEventListener('pointerdown',e=>{const q=e.target.closest('.vx');if(!q||won)return;e.preventDefault();svg.setPointerCapture(e.pointerId);used=true;d={v:+q.dataset.v,p:loc(svg,e)};draw()});
-  svg.addEventListener('pointermove',e=>{if(!d)return;d.p=loc(svg,e);draw()});
+  c.on('pointerdown',e=>{const q=e.target.closest('.vx');if(!q||won)return;e.preventDefault();svg.setPointerCapture(e.pointerId);used=true;d={v:+q.dataset.v,p:loc(svg,e)};draw()});
+  c.on('pointermove',e=>{if(!d)return;d.p=loc(svg,e);draw()});
   const up=()=>{if(!d)return;const v=d.v,p=d.p;d=null;let bs=0,bd=1e9;SL.forEach((s,k)=>{const q=L.B(k),dd=Math.hypot(q.x-p.x,q.y-p.y);if(dd<bd){bd=dd;bs=k}});
     const u=at.indexOf(bs);at[u]=at[v];at[v]=bs;
     if(CE.every(([a,b])=>GS.has(key(at[a],at[b])))){won=true;burst();next(c)}draw()};
-  svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+  c.on('pointerup',up);c.on('pointercancel',up);
   vswipe(c,e=>e.target.closest('.vx'));
   function draw(){
     const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
@@ -556,9 +558,9 @@ function N14(c){
     if(Math.hypot(p.x-L.x0-vx*L.s,p.y-L.y0-vy*L.s)>thr*L.s)return;const r=valid(vx,vy);if(!r)return;
     const id=pcs.length+1;r.cells.forEach(([x,y])=>occ[y][x]=id);pcs.push({...r,v:[vx,vy]});used=true;
     if(!won&&pcs.length===21){won=true;burst();next(c)}draw()};
-  svg.addEventListener('pointerdown',e=>{if(!e.target.closest('.brd')||won)return;e.preventDefault();svg.setPointerCapture(e.pointerId);dn=true;tryAt(loc(svg,e),.72)});
-  svg.addEventListener('pointermove',e=>{if(dn)tryAt(loc(svg,e),.38)});
-  const up=()=>dn=false;svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+  c.on('pointerdown',e=>{if(!e.target.closest('.brd')||won)return;e.preventDefault();svg.setPointerCapture(e.pointerId);dn=true;tryAt(loc(svg,e),.72)});
+  c.on('pointermove',e=>{if(dn)tryAt(loc(svg,e),.38)});
+  const up=()=>dn=false;c.on('pointerup',up);c.on('pointercancel',up);
   vswipe(c,e=>e.target.closest('.brd'));
   const cols={8:'gR',4:'gO',2:'gB'};
   function draw(){
@@ -596,7 +598,7 @@ function puzzle(c,cfg){
   const shape=(p,x,y,rot,at)=>{const q=V(x,y);return`<path d="M${p.pts.map(v=>f(v[0]*U)+' '+f(v[1]*U)).join('L')}Z" transform="translate(${f(q.x)} ${f(q.y)}) rotate(${f(rot)})" ${at}/>`};
   const place=p=>{const q=V(p.x,p.y);p.e.style.transform=`translate(${f(q.x)}px,${f(q.y)}px) rotate(${f(p.rot)}deg)`;
     if(p.beads){p.e.firstChild.setAttribute('fill-opacity','.22');}p.e.firstChild.setAttribute('d','M'+p.pts.map(v=>f(v[0]*U)+' '+f(v[1]*U)).join('L')+'Z');
-    p.e.lastChild.innerHTML=(p.beads||[]).map(([x,y])=>bead(x*U,y*U,.38*U,p.fill)).join('')+(p.cells?`<path d="${p.cells.map(([x,y])=>`M${f(x*U)} ${f(y*U)}h${f(U)}v${f(U)}h${f(-U)}Z`).join('')}" fill="none" stroke="#fff" stroke-opacity="${p.thin?.18:.32}" stroke-width="1"${p.thin?'':' stroke-dasharray="3 3"'}/>`:'')+(p.lab||[]).map(([x,y,t])=>`<text class="${p.big?'big':'tl'}" transform="translate(${f(x*U)} ${f(y*U)}) rotate(${f(-p.rot)})">${t}</text>`).join('')};
+    p.e.lastChild.innerHTML=(p.beads||[]).map(([x,y])=>bead(x*U,y*U,.38*U,p.fill)).join('')+(p.cells?`<path d="${p.cells.map(([x,y])=>`M${f(x*U)} ${f(y*U)}h${f(U)}v${f(U)}h${f(-U)}Z`).join('')}" fill="none" stroke="#fff" stroke-opacity="${p.thin?.18:.32}" stroke-width="1"${p.thin?'':' stroke-dasharray="3 3"'}/>`:'')+(p.lab||[]).map(([x,y,t])=>`<text class="${p.big?'big':'tl'}" transform="translate(${f(x*U)} ${f(y*U)}) rotate(${f(p.thin&&Math.round(p.rot/90)%2?-90-p.rot:-p.rot)})">${t}</text>`).join('')};
   const ctx={V,shape,pcs,slots,get U(){return U},get W(){return W},get H(){return H},get used(){return used},get done(){return done}};
   function bg(){
     let u=cfg.under(ctx);

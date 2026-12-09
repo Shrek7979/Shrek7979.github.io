@@ -137,11 +137,13 @@ const AB2='<tspan fill="#ff8a6e">a²</tspan> + <tspan fill="#ffd84d">b²</tspan>
 const C2='<tspan fill="#fff">c²</tspan>';
 
 /* 미션 성공 → 공식을 잠깐 보여 준 뒤 다음 장으로 */
-const next=c=>setTimeout(()=>{if(Math.round(feed.scrollTop/feed.clientHeight)===c.i-1&&c.i<reels.length)goReel(c.i)},2800);
+const NT={};
+const next=c=>{clearTimeout(NT[c.i]);NT[c.i]=setTimeout(()=>{if(Math.round(feed.scrollTop/feed.clientHeight)===c.i-1&&c.i<reels.length)goReel(c.i)},2800)};
 function mk(i,fn){
   const ph=document.querySelector(`.ph[data-stage="${i}"]`),svg=ph.querySelector('svg.bd');
   const c={i,ph,svg,q:s=>ph.querySelector(s),cur:null};
-  c.start=()=>{svg.innerHTML=GRID;c.cur=fn(c);c.cur.resize()};
+  /* 다시 시작: 앞 판의 리스너·예약된 넘김을 끊는다 */
+  c.start=()=>{if(c.b){c.b.dead=1;c.b.ac.abort()}clearTimeout(NT[i]);svg.innerHTML=GRID;const b=c.b=Object.create(c);b.ac=new AbortController();b.sg={signal:b.ac.signal};c.cur=fn(b);c.cur.resize()};
   ph.querySelector('.rs').onclick=()=>c.start();
   new ResizeObserver(()=>c.cur&&c.cur.resize()).observe(svg);
   c.start();
@@ -149,10 +151,10 @@ function mk(i,fn){
 /* 빈 곳을 위아래로 밀면 다음·이전 장면 (touch-action:none 인 장면용) */
 function vswipe(c,skip){
   let sw=null;const svg=c.svg;
-  svg.addEventListener('pointerdown',e=>{if(skip(e))return;sw={y:e.clientY,x:e.clientX}});
+  svg.addEventListener('pointerdown',e=>{if(skip(e))return;sw={y:e.clientY,x:e.clientX}},c.sg);
   svg.addEventListener('pointerup',e=>{if(!sw)return;const dy=e.clientY-sw.y,dx=e.clientX-sw.x;sw=null;
-    if(Math.abs(dy)>60&&Math.abs(dy)>Math.abs(dx))goReel(c.i-1+(dy<0?1:-1))});
-  svg.addEventListener('pointercancel',()=>sw=null);
+    if(Math.abs(dy)>60&&Math.abs(dy)>Math.abs(dx))goReel(c.i-1+(dy<0?1:-1))},c.sg);
+  svg.addEventListener('pointercancel',()=>sw=null,c.sg);
 }
 
 const bead=(x,y,r,fill)=>`<circle cx="${f(x)}" cy="${f(y)}" r="${f(r)}" fill="url(#${fill})" stroke="#fff" stroke-opacity=".55" stroke-width="1.2"/>`;
@@ -182,15 +184,15 @@ const arcM=(v,p,q,r,at)=>{const a1=Math.atan2(p.y-v.y,p.x-v.x),a2=Math.atan2(q.y
 const wedgeM=(v,p,q,r,at)=>{const a1=Math.atan2(p.y-v.y,p.x-v.x),a2=Math.atan2(q.y-v.y,q.x-v.x);let d=a2-a1;while(d<=-PI)d+=2*PI;while(d>PI)d-=2*PI;
   const s=P_(v.x+r*Math.cos(a1),v.y+r*Math.sin(a1)),e=P_(v.x+r*Math.cos(a2),v.y+r*Math.sin(a2));
   return`<path d="M${f(v.x)} ${f(v.y)}L${f(s.x)} ${f(s.y)}A${f(r)} ${f(r)} 0 0 ${d>0?1:0} ${f(e.x)} ${f(e.y)}Z" ${at}/>`};
-const win=c=>{burst();next(c)};
+const win=c=>{if(c.dead)return;burst();next(c)};
 const tween=(ms,fn,done)=>{if(reduce){fn(1);done&&done();return}const t0=performance.now();const st=n=>{const k=cl((n-t0)/ms);fn(ease(k));if(k<1)requestAnimationFrame(st);else done&&done()};requestAnimationFrame(st)};
 /* 손잡이(.hd) 끌기 + 빈 곳 세로 쓸기 */
 function handles(c,h){
   const svg=c.svg;let d=null;
-  svg.addEventListener('pointerdown',e=>{const t=e.target.closest('.hd');if(!t)return;e.preventDefault();svg.setPointerCapture(e.pointerId);d=t.dataset.k||'1';h.down&&h.down(d,loc(svg,e))});
-  svg.addEventListener('pointermove',e=>{if(d)h.move(d,loc(svg,e))});
+  svg.addEventListener('pointerdown',e=>{const t=e.target.closest('.hd');if(!t)return;e.preventDefault();svg.setPointerCapture(e.pointerId);d=t.dataset.k||'1';h.down&&h.down(d,loc(svg,e))},c.sg);
+  svg.addEventListener('pointermove',e=>{if(d)h.move(d,loc(svg,e))},c.sg);
   const up=()=>{if(!d)return;const k=d;d=null;h.up&&h.up(k)};
-  svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+  svg.addEventListener('pointerup',up,c.sg);svg.addEventListener('pointercancel',up,c.sg);
   vswipe(c,e=>e.target.closest('.hd'));
 }
 
@@ -215,13 +217,13 @@ function G1(c){
     /* 바닥에 펼쳐진 둘레 */
     t+=`<line x1="${f(x0)}" y1="${f(ly)}" x2="${f(cx)}" y2="${f(ly)}" stroke="#ff6a50" stroke-width="5" stroke-linecap="round"/>`;
     if(ph>=1){t+=`<line x1="${f(M)}" y1="${f(ly)}" x2="${f(E)}" y2="${f(ly)}" stroke="var(--yel)" stroke-width="5" stroke-linecap="round"/>`;
-      t+=tx(P_((x0+M)/2,ly-14),'πr','style="font-size:18px;fill:#ff8a6e"')+tx(P_((M+E)/2-6,ly+16),'r','style="font-size:18px;fill:#ffd84d"')}
+      t+=tx(P_((x0+M)/2,ly-14),'πr','style="font-size:18px;fill:#ff8a6e"')+tx(P_((M+E)/2-6,ly+16),'r',`style="font-size:18px;fill:${ph===2?'#fff':'#ffd84d'}"`)}
     /* 원 */
     t+=`<circle cx="${f(cx+3)}" cy="${f(cy+6)}" r="${f(R)}" fill="#00000050"/><circle cx="${f(cx)}" cy="${f(cy)}" r="${f(R)}" fill="url(#gB)" stroke="#fff" stroke-opacity=".7" stroke-width="2"/>`;
     const a1=PI+th,a2=1.5*PI+th,q1=pp(a1),q2=pp(a2);
     t+=`<path d="M${f(cx)} ${f(cy)}L${f(q1.x)} ${f(q1.y)}A${f(R)} ${f(R)} 0 0 1 ${f(q2.x)} ${f(q2.y)}Z" fill="#ffffff30" stroke="#fff" stroke-width="2" stroke-dasharray="5 4"/>`;
     if(th>.001){const b0=pp(PI/2+th),b1=pp(PI/2);t+=`<path d="M${f(b0.x)} ${f(b0.y)}A${f(R)} ${f(R)} 0 0 0 ${f(b1.x)} ${f(b1.y)}" fill="none" stroke="#ff6a50" stroke-width="5" stroke-linecap="round"/>`}
-    t+=dot(q2,5,'var(--yel)')+tx(lerp(P_(cx,cy),q1,.5),'r','dy="-11" style="font-size:16px;transform-box:fill-box"')+`<text class="tl" style="font-size:18px" x="${f(cx)}" y="${f(cy+R*.35)}">${ph===2?'πr²':''}</text>`;
+    t+=dot(q2,5,'var(--yel)')+tx(lerp(P_(cx,cy),q1,.5),'r','dy="-11" style="font-size:16px;transform-box:fill-box"')+`<text class="tl" style="font-size:18px" x="${f(cx-R*.42)}" y="${f(cy+R*.4)}">${ph===2?'πr²':''}</text>`;
     t+=`<circle class="hd" data-k="c" cx="${f(cx)}" cy="${f(cy)}" r="${f(R)}" fill="transparent"/>`;
     if(ph>=1){const y=ly+dep*S;t+=`<line x1="${f(M)}" y1="${f(ly)}" x2="${f(M)}" y2="${f(y)}" stroke="#fff" stroke-width="3"/>`;
       if(ph===1)t+=knob(P_(M,y),'m');}
@@ -282,7 +284,7 @@ function G3(c){
   let n=0,fa=0,used=0,auto=0,won=0,L={};
   handles(c,{down(){used=1;draw()},move(k,m){if(n>=4)return;let a=Math.atan2(L.O.y-m.y,m.x-L.O.x)*180/PI;if(a<-60)a+=360;fa=cl(a,0,A);draw()},
     up(){if(n>=4)return;const tg=A*S[n+2];if(Math.abs(fa-tg)<3){fa=tg;n++;if(n===4)cascade();else fa=A*S[n+1]}draw()}});
-  function cascade(){let k=0;const it=setInterval(()=>{auto++;k++;draw();if(k>=7){clearInterval(it);won=1;draw();win(c)}},reduce?10:260)}
+  function cascade(){let k=0;const it=setInterval(()=>{if(c.dead){clearInterval(it);return}auto++;k++;draw();if(k>=7){clearInterval(it);won=1;draw();win(c)}},reduce?10:260)}
   function draw(){
     const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
     const rho=Math.min((W-50)/1.5,H*.42),O=P_(25+.5*rho,Math.max(90+rho*.87,H*.56));L.O=O;
@@ -376,13 +378,13 @@ function G6(c){
   let d=null;
   svg.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;
     if(e.target.closest('.hd')){e.preventDefault();svg.setPointerCapture(e.pointerId);d={p:1};usedP=1;return}
-    d={x:e.clientX,y:e.clientY,t0:t,go:false}});
+    d={x:e.clientX,y:e.clientY,t0:t,go:false}},c.sg);
   svg.addEventListener('pointermove',e=>{if(!d)return;
     if(d.p){const m=loc(svg,e);let x=(m.x-L.ax)/L.s,y=(L.by-m.y)/L.s;
       y=cl(y,.03,h-.08);const lo=y/Math.sqrt(3)+.03,hi=1-y/Math.sqrt(3)-.03;x=cl(x,lo,hi);P=P_(x,y);draw();return}
     const dx=e.clientX-d.x;if(!d.go){if(Math.abs(dx)<8)return;if(Math.abs(e.clientY-d.y)>Math.abs(dx)){d=null;return}d.go=true;svg.setPointerCapture(e.pointerId)}
-    t=cl(d.t0+dx/(svg.clientWidth*.75));used=1;if(!won&&t>=1){won=1;win(c)}draw()});
-  const end=()=>{d=null;draw()};svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);
+    t=cl(d.t0+dx/(svg.clientWidth*.75));used=1;if(!won&&t>=1){won=1;win(c)}draw()},c.sg);
+  const end=()=>{d=null;draw()};svg.addEventListener('pointerup',end,c.sg);svg.addEventListener('pointercancel',end,c.sg);
   vswipe(c,e=>e.target.closest('.hd'));
   const segL=(p0,p1,q0,q1,e)=>{const m=lerp(lerp(p0,p1,.5),lerp(q0,q1,.5),e),a0=Math.atan2(p1.y-p0.y,p1.x-p0.x),a1=Math.atan2(q1.y-q0.y,q1.x-q0.x);
     let da=a1-a0;while(da>PI)da-=2*PI;while(da<-PI)da+=2*PI;const a=a0+da*e,l=dist(p0,p1)+(dist(q0,q1)-dist(p0,p1))*e,u=P_(Math.cos(a)*l/2,Math.sin(a)*l/2);return[sub(m,u),add(m,u)]};
@@ -414,7 +416,7 @@ function G6(c){
     const XP=X(P);o+=lp(P,'P',14,10)+knob(XP,'p','#fff');
     if(won)o+=fxT(W,Math.min(H-30,by+70),'PD + PF + PG = h',0,'font-size:clamp(22px,7vw,30px)');
     if(!usedP&&!used)o+=hint(XP.x,XP.y,XP.x-40,XP.y-30);
-    else if(!used)o+=hint(W*.2,by+40,W*.8,by+40);
+    else if(!used)o+=hint(W*.1,by+40,W*.9,by+40);
     g.innerHTML=o;
   }
   draw();return{resize:draw};
@@ -427,7 +429,7 @@ function G7(c){
   const K=[[0,0],[s*dr[0],s*dr[1]],[s*(dr[0]+dl[0]),s*(dr[1]+dl[1])],[s*dl[0],s*dl[1]]];
   const M=K.map((k,i)=>{const n=K[(i+1)%4];return[k[0]+(n[0]-k[0])*a/s,k[1]+(n[1]-k[1])*a/s]});
   const pts=[[0,0],[a,0],[0,b]],labs=triLab(a,b).map(([x,y,l])=>[x,y,l]);
-  const start=[[-2.6,10.4,-20],[.6,11.6,70],[3.2,10,150]];
+  const start=[[-4,8.3,-20],[.6,11.6,70],[3.2,10,150]];
   const pcs=start.map(([x,y,r],i)=>({pts,x,y,rot:r,fill:'gB',lab:labs}));
   const slots=[1,2,3].map(i=>({x:K[i][0],y:K[i][1],rot:45+90*i,ok:[0,1,2]}));
   const clip=(P,sg)=>{const o=[];for(let i=0;i<P.length;i++){const p=P[i],q=P[(i+1)%P.length],ip=sg*p[0]>=0,iq=sg*q[0]>=0;if(ip)o.push(p);if(ip!==iq){const t=p[0]/(p[0]-q[0]);o.push([0,p[1]+(q[1]-p[1])*t])}}return o};
@@ -456,13 +458,13 @@ function G8(c){
   const svg=c.svg,g=el('g');svg.append(g);const p=4,q=1.8,cc=Math.sqrt(p*q);
   let ph=0,pos=P_(1.2,5.2),rot=0,u=0,used=0,used1=0,L={};
   handles(c,{down(k,m){if(k==='t'){L.dx=m.x-L.V(pos.x,pos.y).x;L.dy=m.y-L.V(pos.x,pos.y).y;used=1}else used1=1;draw()},
-    move(k,m){if(k==='t'&&ph===0){pos=P_((m.x-L.dx-L.ox)/L.U,(m.y-L.dy-L.oy)/L.U)}else if(k==='x'&&ph===1){u=proj(m,L.V(cc,0),L.V(0,q))}draw()},
+    move(k,m){if(k==='t'&&ph===0){const gx=q*L.U/3,gy=-cc*L.U/3;/* 조각 중심이 화면 안(위쪽 버튼 아래)에 남게 */pos=P_((cl(m.x-L.dx+gx,20,L.W-20)-gx-L.ox)/L.U,(cl(m.y-L.dy+gy,70,L.H-20)-gy-L.oy)/L.U)}else if(k==='x'&&ph===1){u=proj(m,L.V(cc,0),L.V(0,q))}draw()},
     up(k){if(k==='t'&&ph===0&&Math.hypot(pos.x,pos.y)<.9){ph=.5;const p0=pos,r0=rot;tween(450,e=>{pos=lerp(p0,P_(0,0),e);rot=r0+(90-r0)*e;draw()},()=>{ph=1;draw()})}
       else if(k==='x'&&ph===1&&u>.88){const u0=u;tween(200,e=>{u=u0+(1-u0)*e;draw()},()=>{ph=2;win(c);draw()})}draw()}});
   function draw(){
     const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
     const U=Math.min((W-50)/(p+cc),H*.075),ox=W/2-U*(cc-p)/2,oy=Math.max(80+cc*U,H*.3);
-    const V=(x,y)=>P_(ox+x*U,oy+y*U);Object.assign(L,{U,ox,oy,V});
+    const V=(x,y)=>P_(ox+x*U,oy+y*U);Object.assign(L,{U,ox,oy,V,W,H});
     const A=V(-p,0),B=V(q,0),C=V(0,-cc),D=V(0,0),E=V(cc,0),F=V(0,q);
     let t='';const col='stroke="#fff" stroke-opacity=".7" stroke-width="1.5"';
     const angA='stroke="#7be0a0" stroke-width="2.5"';
@@ -474,7 +476,7 @@ function G8(c){
       const X=lerp(E,F,u);
       if(ph===1){t+=ln(sub(E,mul(sub(F,E),.15)),add(F,mul(sub(F,E),.15)),'stroke="#fff" stroke-opacity=".5" stroke-width="1.5" stroke-dasharray="5 5"');
         t+=poly([A,C,X],'fill="url(#gO)" fill-opacity=".85" stroke="#fff" stroke-opacity=".8" stroke-width="2"');
-        const fh=foot(X,A,C);t+=ln(X,fh,'stroke="#fff" stroke-width="2" stroke-dasharray="4 4"')+rmark(fh,X,C,8)+tx(add(lerp(X,fh,.5),P_(12,6)),'h');
+        const fh=foot(X,A,C);t+=ln(X,fh,'stroke="#fff" stroke-width="2" stroke-dasharray="4 4"')+rmark(fh,X,C,8)+tx(add(lerp(X,fh,.5),P_(14,-6)),'h');
         t+=arcM(A,B,C,U*.7,angA)+arcM(E,A,F,U*.55,angA)}
       else{t+=poly([A,D,C],'fill="#ffffff22" stroke="#fff" stroke-opacity=".5" stroke-width="1.5"')+poly([C,D,E],'fill="url(#gR)" stroke="#fff" stroke-opacity=".8" stroke-width="2"')+poly([A,D,F],'fill="url(#gB)" stroke="#fff" stroke-opacity=".8" stroke-width="2"');
         t+=tk(C,D,2)+tk(D,E,2)+tk(D,F,1)+rmark(D,E,C)+rmark(D,A,F)}
@@ -484,8 +486,8 @@ function G8(c){
     if(ph<2){const Pp=V(pos.x,pos.y),tf=`translate(${f(Pp.x)} ${f(Pp.y)}) rotate(${f(rot)})`;
       const loc3=[P_(0,0),P_(0,-cc*U),P_(q*U,0)];
       t+=`<g transform="translate(3 6) ${tf}">${poly(loc3,'fill="#00000050"')}</g><g transform="${tf}">${poly(loc3,`${ph===0?'class="hd" data-k="t"':'pointer-events="none"'} fill="url(#gR)" fill-opacity="${ph>=1?.5:1}" ${col}`)}<g pointer-events="none">${tk(loc3[0],loc3[1],2)+tk(loc3[0],loc3[2],1)+rmark(loc3[0],loc3[1],loc3[2],9)}</g></g>`}
-    const nm=[[A,'A',-12,-10],[B,'B',4,-12],[C,'C',0,-16],[D,'D',-12,12]];
-    if(ph>=1)nm.push([E,'E',12,-10],[F,'F',0,16]);
+    const nm=[[A,'A',-12,-10],[B,'B',4,-12],[C,'C',0,-16],[D,'D',ph===2?12:-12,12]];
+    if(ph>=1)nm.push([E,'E',14,-18],[F,'F',0,16]);
     for(const[pq,s,dx,dy]of nm)t+=tx(P_(pq.x+dx,pq.y+dy),s);
     if(ph===2){const y=Math.min(H-90,F.y+60);t+=fxT(W,y,'½·CD·DE = ½·AD·DF',0,'font-size:clamp(20px,6vw,28px)')+fxT(W,y+50,'CD² = AD · DB',.5)}
     if(ph===0&&!used){const a=V(pos.x+.4,pos.y-.6),b=V(.4,-.6);t+=hint(a.x,a.y,b.x,b.y)}
@@ -517,7 +519,7 @@ function G9(c){
     t+=tk(O,P,1)+tk(O,Q,1)+tk(O,R,1);
     const Y='stroke="var(--yel)" stroke-width="5" stroke-linecap="round"';
     t+=ln(P,Q,won?Y:'stroke="#fff" stroke-width="2.5"');if(won)t+=ln(P,R,Y)+tk(P,Q,2)+tk(P,R,2);
-    for(const[p,s,dx,dy]of [[P,'P',4,-16],[Q,'Q',-6,18],[O,'O',14,-4],[R,'R',14,6]])t+=dot(p,4)+tx(P_(p.x+dx,p.y+dy),s);
+    for(const[p,s,dx,dy]of [[P,'P',4,-16],[Q,'Q',-6,18],[O,'O',14,-4],[R,'R',3,18]])t+=dot(p,4)+tx(P_(p.x+dx,p.y+dy),s);
     if(!won)t+=`<circle cx="${f(R.x)}" cy="${f(R.y)}" r="12" fill="none" stroke="#fff" stroke-opacity=".6" stroke-dasharray="4 4" stroke-width="2"/>`+knob(Qx,'q');
     if(won)t+=fxT(W,Math.min(H-30,O.y+r*1.3+70),'PQ = PR');
     if(!used)t+=hint(Q.x,Q.y,R.x,R.y);
@@ -544,7 +546,7 @@ function G10(c){
       s+=poly(P,`fill="hsl(${hue} 80% ${lt}%)" stroke="#fff" stroke-opacity=".55" stroke-width="1.3" stroke-linejoin="round" ${at}`)});
     return s};
   handles(c,{down(k,m){if(k==='t')used=1;else{used2=1;const i=+k[1];L.d={i,x:m.x-off[i].x,y:m.y-off[i].y}}draw()},
-    move(k,m){if(k==='t'&&ph===0){t=proj(m,L.h0,L.h1)}else if(k[0]==='p'&&ph===2){const i=+k[1];off[i]=P_(m.x-L.d.x,m.y-L.d.y)}draw()},
+    move(k,m){if(k==='t'&&ph===0){t=proj(m,L.h0,L.h1)}else if(k[0]==='p'&&ph===2){const i=+k[1];off[i]=P_(cl(m.x-L.d.x,30-L.o2.x,L.W-30-L.o2.x),cl(m.y-L.d.y,60-L.o2.y,L.H-40-L.o2.y))}draw()},
     up(k){if(k==='t'&&ph===0&&t>.86){const t0=t;tween(200,e=>{t=t0+(1-t0)*e;draw()},()=>{ph=1;draw();setTimeout(()=>tween(700,e=>{tr=e;draw()},()=>{ph=2;draw()}),900)})}
       else if(k[0]==='p'&&ph===2){const i=+k[1];if(Math.hypot(off[i].x,off[i].y)<L.k2*1.1){const o0=off[i];tween(200,e=>{off[i]=mul(o0,1-e);draw()},()=>{off[i]=P_(0,0);
         if(off.every(o=>Math.hypot(o.x,o.y)<.01)&&ph===2){ph=3;win(c)}draw()})}}draw()}});
@@ -552,7 +554,7 @@ function G10(c){
     const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
     const k1=Math.min(W/6.6,H*.085),o1a=P_(W/2,Math.max(70+k1*(h0+.5),H*.38)),k2=Math.min((W-24)/(2*.866*b*(1+e0)+.3),H*.075);
     const ks=k1*(1-.55*tr),o1=lerp(o1a,P_(W*.26,70+k1*.45*(h0)+10),tr);
-    const o2=P_(W/2,Math.max(H*.58,o1.y+k1*.45*b+k2*b*1.6));L.k2=k2;
+    const o2=P_(W/2,Math.max(H*.58,o1.y+k1*.45*b+k2*b*1.6));L.k2=k2;Object.assign(L,{o2,W,H});
     if(!off[0])for(let i=0;i<3;i++){const d=dirs[i].map(x=>x*e0*b),p=iso(d,P_(0,0),1);off[i]=mul(p,k2)}
     if(L.k2o&&L.k2o!==k2)for(let i=0;i<3;i++)off[i]=mul(off[i],k2/L.k2o);L.k2o=k2;
     const o=(b-a)/2*(1+t),z=h0+t*(b-a-h0);
@@ -571,8 +573,8 @@ function G10(c){
       if(ph<3)s+=draw3({v:[[0,0,0],[b,0,0],[b,b,0],[0,b,0],[0,0,b],[b,0,b],[b,b,b],[0,b,b]],f:[[4,5,6,7],[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7],[0,3,2,1]]},o2,k2,220,'fill-opacity=".0" stroke-dasharray="5 5"');
       const hues=[6,215,45];
       for(let i=0;i<3;i++){const oo=add(o2,off[i]);s+=`<g class="hd" data-k="p${i}" style="cursor:grab">${draw3(perm(fr(b-a,b-a),i),oo,k2,hues[i])}</g>`}
-      if(ph===3){s+=lab(iso([b,0,0],o2,k2),iso([b,b,0],o2,k2),'b',14)+lab(iso([0,b,0],o2,k2),iso([b,b,0],o2,k2),'b',-14)+lab(iso([b,b,0],o2,k2),iso([b,b,b],o2,k2),'b',12);
-        const ia=iso([b-a,b-a,b-a],o2,k2);s+=tx(P_(ia.x,ia.y+4),'a³','style="font-size:15px"')}
+      if(ph===3){s+=lab(iso([b,0,0],o2,k2),iso([b,b,0],o2,k2),'b',14)+lab(iso([0,b,0],o2,k2),iso([b,b,0],o2,k2),'b',-14)+lab(iso([b,0,0],o2,k2),iso([b,0,b],o2,k2),'b',12);
+        const ia=iso([b-a/2,b-a/2,b-a],o2,k2);s+=tx(P_(ia.x,ia.y),'a³','style="font-size:15px"')}
       s+='</g>';
       if(ph===2&&!used2){const p=add(o2,off[0]),q=o2;s+=hint(p.x,p.y+k2*.4,q.x,q.y+k2*.4)}}
     if(ph===3){const y=Math.min(H-86,o2.y+k2*b*1.2+46);s+=fxT(W,y,'3·V(P₂) = b³ − a³',0,'font-size:clamp(22px,6.6vw,30px)')+fxT(W,y+48,'V(P₁) = ⅓h(a²+ab+b²)',.5,'font-size:clamp(20px,6vw,28px)')}
@@ -586,7 +588,7 @@ function G11(c){
   const svg=c.svg,g=el('g');svg.append(g);let z=.35,used=0,lo=1,hi=0,won=0,L={};
   const al=24*PI/180,sa=Math.sin(al),ca=Math.cos(al),be=-14*PI/180;
   handles(c,{down(){used=1},move(k,m){z=cl((L.yb-m.y)/(ca*L.r),0,.97);lo=Math.min(lo,z);hi=Math.max(hi,z);draw()},
-    up(){if(!won&&lo<.1&&hi>.85){won=1;win(c)}draw()}});
+    up(){if(!won&&hi>.85&&hi-lo>.4){won=1;win(c)}draw()}});
   function draw(){
     const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
     const r=Math.min((W-40)/(2*PI*Math.cos(be)+.4),H*.075),cx=W*.3,yb=Math.max(74+r*1.1,H*.2);Object.assign(L,{r,yb});
@@ -664,14 +666,15 @@ function puzzle(c,cfg){
     d={p,g,dx:q.x-pt.x,dy:q.y-pt.y,sx:pt.x,sy:pt.y,mv:false}});
   gP.addEventListener('pointermove',e=>{if(!d)return;const pt=loc(svg,e);
     if(!d.mv&&Math.hypot(pt.x-d.sx,pt.y-d.sy)>7){d.mv=true;if(d.p.slot>=0){slots[d.p.slot].p=-1;d.p.slot=-1;bg()}}
-    if(d.mv){d.p.x=(cl(pt.x+d.dx,0,W)-ox)/U;d.p.y=(cl(pt.y+d.dy,0,H)-oy)/U;place(d.p)}});
+    if(d.mv){let nx=(pt.x+d.dx-ox)/U,ny=(pt.y+d.dy-oy)/U;const m=cenU(d.p,nx,ny,d.p.rot),q=V(m.x,m.y);/* 조각 중심이 화면 안에 남게 */
+      d.p.x=nx+(cl(q.x,18,W-18)-q.x)/U;d.p.y=ny+(cl(q.y,66,H-18)-q.y)/U;place(d.p)}});
   const up=()=>{if(!d)return;const{p,g,mv}=d;d=null;g.classList.remove('drag');if(!mv)return;
     const m=cenU(p,p.x,p.y,p.rot);let bi=-1,bd=1e9;
     slots.forEach((t,k)=>{if(t.p>=0||!t.ok.includes(p.i))return;const q=cenU(p,t.x,t.y,t.rot),dd=Math.hypot(q.x-m.x,q.y-m.y);if(dd<bd){bd=dd;bi=k}});
     if(bi<0||bd>(cfg.snap||.8))return;const t=slots[bi];
     p.slot=bi;t.p=p.i;p.x=t.x;p.y=t.y;gP.prepend(p.e);p.rot=t.rot+360*Math.round((p.rot-t.rot)/360);place(p);
     setTimeout(()=>{if(p.slot!==bi)return;p.e.classList.add('drag');p.rot=t.rot;place(p);requestAnimationFrame(()=>requestAnimationFrame(()=>p.e.classList.remove('drag')))},320);
-    if(slots.every(s=>s.p>=0)){done=true;burst();next(c)}bg()};
+    if(slots.every(s=>s.p>=0)){done=true;win(c)}bg()};
   gP.addEventListener('pointerup',up);gP.addEventListener('pointercancel',up);
   vswipe(c,e=>e.target.closest('.pc'));
   svg._pz={pcs,slots,V,cenU:grabU};
