@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>코사인법칙과 삼각 항등식</title>
+<meta name="claude:search" content="코사인법칙 c²=a²+b²−2ab cos θ 와 삼각 항등식(반각 탄젠트, 몰바이데 공식, (tanθ+1)²+(cotθ+1)²=(secθ+cscθ)², 유리 치환 z=tan(θ/2), 아크탄젠트의 합, 탄젠트 뺄셈정리, 한 그림 여섯 항등식)을 글 없이 손으로 조작해 증명하는 세로 릴스 열한 장. 높이 내리기, 현 늘이기, 거울 삼각형 붙이기, 줄 걸기, 컴퍼스 돌리기, 지름 뻗기, 접어 올리기, 모눈 끌기, 자 대기, 늘이기.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<style>
+/* circle-area 와 같은 결: 글 없이 손과 그림만, 커팅 매트, 손가락 힌트, 완성 시 공식+색종이 */
+:root{color-scheme:dark;--out:#05070c;--mat:#141e36;--mat2:#1d2c4e;--ink:#f2f4f9;--line:#2d3954;--yel:#ffc21a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--out);color:var(--ink);font:16px/1.4 Jua,system-ui,sans-serif;overflow:hidden}
+.feed{height:100%;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none}
+.feed::-webkit-scrollbar{display:none}
+.reel{height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;justify-content:center}
+.ph{position:relative;height:100%;width:min(100%,56.25vh);background:radial-gradient(120% 70% at 30% 0%,var(--mat2),var(--mat) 60%);overflow:hidden;user-select:none;-webkit-user-select:none}
+@media(min-aspect-ratio:10/16){.ph{box-shadow:0 0 0 1px #ffffff14,0 30px 80px #000}}
+.ph>svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.hd{cursor:grab}
+.pc{transform-box:view-box;transform-origin:0 0;transition:transform .28s cubic-bezier(.3,1.4,.5,1);cursor:grab}
+.pc.drag{transition:none;cursor:grabbing}
+.sq{cursor:grab}
+.ix{position:absolute;top:14px;left:16px;display:flex;gap:5px}
+.ix i{width:16px;height:6px;border-radius:3px;background:#ffffff30}
+.ix i.on{background:var(--yel)}
+.rs{position:absolute;top:8px;right:12px;width:48px;height:48px;border-radius:50%;border:2px solid #ffffff40;background:#0b1020cc;color:var(--ink);font:400 24px/1 Jua,sans-serif;cursor:pointer;display:grid;place-items:center;padding:0}
+button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.lab{font:400 19px Jua,sans-serif;fill:#ffd84d;paint-order:stroke;stroke:var(--mat);stroke-width:5px}
+.sm{font-size:15px}
+.tl{font:400 14px Jua,sans-serif;fill:#fff;fill-opacity:.9;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.big{font:400 26px Jua,sans-serif;fill:#fff;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:#00000040;stroke-width:4px;pointer-events:none}
+.fx{font:400 clamp(26px,8vw,34px) Jua,sans-serif;fill:#ffd84d;paint-order:stroke;stroke:var(--mat);stroke-width:6px;animation:rise .6s cubic-bezier(.3,1.4,.5,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+.pop{animation:pop .5s cubic-bezier(.3,1.4,.5,1) both}
+@keyframes pop{from{opacity:0;transform:scale(.6)}}
+.hint{pointer-events:none;animation:hint 2.4s ease-in-out infinite}
+@keyframes hint{0%,12%{transform:translate(var(--x0),var(--y0));opacity:0}20%{opacity:1}30%{transform:translate(var(--x0),var(--y0))}75%{transform:translate(var(--x1),var(--y1));opacity:1}90%,100%{transform:translate(var(--x1),var(--y1));opacity:0}}
+.conf{position:fixed;inset:0;pointer-events:none;width:100%;height:100%}
+.defs{position:absolute;width:0;height:0}
+@media(prefers-reduced-motion:reduce){.pc{transition:none}.fx,.pop{animation:none}.hint{animation:none;transform:translate(var(--x0),var(--y0))}}
+.ll{font:400 15px Jua,sans-serif;fill:#ffd84d;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:var(--mat);stroke-width:4px;pointer-events:none}
+.al{font:400 16px Jua,sans-serif;fill:#fff;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:var(--mat);stroke-width:4px;pointer-events:none}
+.dk{font:400 17px Jua,sans-serif;fill:#141e36;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.fx.fs{font-size:21px;stroke-width:5px}
+</style>
+</head>
+<body>
+<svg class="defs" aria-hidden="true"><defs>
+<radialGradient id="gR" cx="0" cy="0" r="1" gradientUnits="objectBoundingBox" fx=".1" fy=".5"><stop offset="0" stop-color="#ff8a6e"/><stop offset="1" stop-color="#d63426"/></radialGradient>
+<radialGradient id="gB" cx="0" cy="0" r="1" gradientUnits="objectBoundingBox" fx=".1" fy=".5"><stop offset="0" stop-color="#6aa8ff"/><stop offset="1" stop-color="#1d5ccc"/></radialGradient>
+<radialGradient id="gY" cx="0" cy="0" r="1" gradientUnits="objectBoundingBox" fx=".1" fy=".5"><stop offset="0" stop-color="#ffe680"/><stop offset="1" stop-color="#f0a800"/></radialGradient>
+<radialGradient id="gO" cx="0" cy="0" r="1" gradientUnits="objectBoundingBox" fx=".1" fy=".5"><stop offset="0" stop-color="#ffb46a"/><stop offset="1" stop-color="#e8661a"/></radialGradient>
+<pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="#ffffff10" stroke-width="1"/></pattern>
+</defs></svg>
+<main class="feed" id="feed">
+  <section class="reel"><div class="ph" data-stage="1" aria-label="높이를 내려 정사각형 바꾸기">
+    <svg class="bd"></svg>
+    <div class="ix"><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <button class="rs" aria-label="처음부터">↺</button>
+  </div></section>
+  <section class="reel"><div class="ph" data-stage="2" aria-label="원 속 두 현">
+    <svg class="bd"></svg>
+    <div class="ix"><i></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <button class="rs" aria-label="처음부터">↺</button>
+  </div></section>
+  <section class="reel"><div class="ph" data-stage="3" aria-label="거울 삼각형으로 사다리꼴">
+    <svg class="bd"></svg>
+    <div class="ix"><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <button class="rs" aria-label="처음부터">↺</button>
+  </div></section>
+  <section class="reel"><div class="ph" data-stage="4" aria-label="반원에 줄 걸기">
+    <svg class="bd"></svg>
+    <div class="ix"><i></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <button class="rs" aria-label="처음부터">↺</button>
+  </div></section>
+  <section class="reel"><div class="ph" data-stage="5" aria-label="컴퍼스로 b 옮기기">
+    <svg class="bd"></svg>
+    <div class="ix"><i></i><i></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <button class="rs" aria-label="처음부터">↺</button>
+  </div></section>
+  <section class="reel"><div class="ph" data-stage="6" aria-label="원과 큰 직각삼각형">
+    <svg class="bd"></svg>
+    <div class="ix"><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i></div>
+    <button class="rs" aria-label="처음부터">↺</button>
+  </div></section>
+  <section class="reel"><div class="ph" data-stage="7" aria-label="z² 덧대고 접어 올리기">
+    <svg class="bd"></svg>
+    <div class="ix"><i></i><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i></div>
+    <button class="rs" aria-label="처음부터">↺</button>
+  </div></section>
+  <section class="reel"><div class="ph" data-stage="8" aria-label="모눈 위 아크탄젠트">
+    <svg class="bd"></svg>
+    <div class="ix"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i></div>
+    <button class="rs" aria-label="처음부터">↺</button>
+  </div></section>
+  <section class="reel"><div class="ph" data-stage="9" aria-label="자를 수직으로 대기">
+    <svg class="bd"></svg>
+    <div class="ix"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i></i><i></i></div>
+    <button class="rs" aria-label="처음부터">↺</button>
+  </div></section>
+  <section class="reel"><div class="ph" data-stage="10" aria-label="수직선 두 번 긋기">
+    <svg class="bd"></svg>
+    <div class="ix"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i></i></div>
+    <button class="rs" aria-label="처음부터">↺</button>
+  </div></section>
+  <section class="reel"><div class="ph" data-stage="11" aria-label="한 그림 여섯 항등식">
+    <svg class="bd"></svg>
+    <div class="ix"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="on"></i></div>
+    <button class="rs" aria-label="처음부터">↺</button>
+  </div></section>
+</main>
+<canvas class="conf" id="conf"></canvas>
+<script>
+{
+const $=q=>document.querySelector(q),PI=Math.PI,NS='http://www.w3.org/2000/svg';
+const ease=t=>t<.5?2*t*t:1-((-2*t+2)**2)/2;
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const f=v=>v.toFixed(2);
+const el=(tag,at={})=>{const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);return e};
+const loc=(svg,e)=>{const r=svg.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
+const GRID='<rect width="100%" height="100%" fill="url(#grid)"/>';
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const feed=$('#feed'),reels=[...document.querySelectorAll('.reel')];
+const goReel=k=>reels[Math.max(0,Math.min(k,reels.length-1))].scrollIntoView({behavior:reduce?'auto':'smooth'});
+document.addEventListener('keydown',e=>{const dn=e.key==='ArrowDown'||e.key==='PageDown',up=e.key==='ArrowUp'||e.key==='PageUp';if(!dn&&!up)return;
+  e.preventDefault();goReel(Math.round(feed.scrollTop/feed.clientHeight)+(dn?1:-1))});
+const hint=(x0,y0,x1,y1)=>`<g class="hint" style="--x0:${f(x0)}px;--y0:${f(y0)}px;--x1:${f(x1)}px;--y1:${f(y1)}px"><circle r="22" fill="#ffffff38" stroke="#fff" stroke-width="2.5"/><circle r="7" fill="#fff"/></g>`;
+const poly=(P,at='')=>`<path d="M${P.map(p=>f(p.x)+' '+f(p.y)).join('L')}Z" ${at}/>`;
+/* 직각삼각형: 직각 꼭짓점이 원점, a 변은 θ 방향, b 변은 θ+90° 방향 */
+const triD=(a,b)=>`M0 0L${f(a)} 0L0 ${f(b)}Z`;
+const tlab=(a,b,rot)=>{const c=Math.hypot(a,b),t=(x,y,s)=>`<text class="tl" transform="translate(${f(x)} ${f(y)}) rotate(${f(-rot)})">${s}</text>`;
+  return t(a/2,13,'a')+t(12,b/2,'b')+t(a/2-15*b/c,b/2-15*a/c,'c')};
+const tri=(x,y,rot,a,b,fill='gB',sh=true)=>{const tf=`translate(${f(x)} ${f(y)}) rotate(${f(rot)})`;
+  return (sh?`<path d="${triD(a,b)}" transform="translate(3 6) ${tf}" fill="#00000050"/>`:'')+
+  `<g transform="${tf}"><path d="${triD(a,b)}" fill="url(#${fill})" stroke="#fff" stroke-opacity=".6" stroke-width="1.5"/>${tlab(a,b,rot)}</g>`};
+const fml=(lhs,rhs)=>`${lhs} = ${rhs}`;
+const AB2='<tspan fill="#ff8a6e">a²</tspan> + <tspan fill="#ffd84d">b²</tspan>';
+const C2='<tspan fill="#fff">c²</tspan>';
+
+/* 미션 성공 → 공식을 잠깐 보여 준 뒤 다음 장으로 */
+const next=c=>setTimeout(()=>{if(Math.round(feed.scrollTop/feed.clientHeight)===c.i-1&&c.i<reels.length)goReel(c.i)},2800);
+function mk(i,fn){
+  const ph=document.querySelector(`.ph[data-stage="${i}"]`),svg=ph.querySelector('svg.bd');
+  const c={i,ph,svg,q:s=>ph.querySelector(s),cur:null};
+  c.start=()=>{svg.innerHTML=GRID;c.cur=fn(c);c.cur.resize()};
+  ph.querySelector('.rs').onclick=()=>c.start();
+  new ResizeObserver(()=>c.cur&&c.cur.resize()).observe(svg);
+  c.start();
+}
+/* 빈 곳을 위아래로 밀면 다음·이전 장면 (touch-action:none 인 장면용) */
+function vswipe(c,skip){
+  let sw=null;const svg=c.svg,o=c.ac?{signal:c.ac.signal}:undefined;
+  svg.addEventListener('pointerdown',e=>{if(skip(e))return;sw={y:e.clientY,x:e.clientX}},o);
+  svg.addEventListener('pointerup',e=>{if(!sw)return;const dy=e.clientY-sw.y,dx=e.clientX-sw.x;sw=null;
+    if(Math.abs(dy)>60&&Math.abs(dy)>Math.abs(dx))goReel(c.i-1+(dy<0?1:-1))},o);
+  svg.addEventListener('pointercancel',()=>sw=null,o);
+}
+
+
+/* ── 삼각함수 공통 도구: 점, 선, 각, 손잡이 ── */
+const P2=(x,y)=>({x,y}),mid=(A,B)=>P2((A.x+B.x)/2,(A.y+B.y)/2),lerp=(A,B,t)=>P2(A.x+(B.x-A.x)*t,A.y+(B.y-A.y)*t),add=(A,v)=>P2(A.x+v.x,A.y+v.y);
+const rotP=(p,O,t)=>{const c=Math.cos(t),s=Math.sin(t),x=p.x-O.x,y=p.y-O.y;return P2(O.x+x*c-y*s,O.y+x*s+y*c)};
+const LN=(A,B,at='')=>`<line x1="${f(A.x)}" y1="${f(A.y)}" x2="${f(B.x)}" y2="${f(B.y)}" ${at}/>`;
+const PG=(Q,at='')=>`<path d="M${Q.map(p=>f(p.x)+' '+f(p.y)).join('L')}Z" ${at}/>`;
+const SOL=(Q,fill,at='')=>PG(Q.map(p=>P2(p.x+3,p.y+6)),'fill="#00000048" pointer-events="none"')+PG(Q,`fill="url(#${fill})" stroke="#fff" stroke-opacity=".75" stroke-width="1.5" stroke-linejoin="round" ${at}`);
+const HOLE=Q=>PG(Q,'fill="#070b16" fill-opacity=".7" stroke="#ffffff90" stroke-width="1.5" stroke-dasharray="5 5" pointer-events="none"');
+const TX=(x,y,t,cls='ll',at='')=>`<text class="${cls}" x="${f(x)}" y="${f(y)}" ${at}>${t}</text>`;
+/* 변 이름: G(안쪽 점) 반대편으로 o 만큼 */
+const SL=(A,B,t,o,G,cls='ll')=>{const L=Math.hypot(B.x-A.x,B.y-A.y)||1,M=mid(A,B);let nx=-(B.y-A.y)/L,ny=(B.x-A.x)/L;
+  if(G&&nx*(G.x-M.x)+ny*(G.y-M.y)>0){nx=-nx;ny=-ny}return TX(M.x+nx*o,M.y+ny*o,t,cls)};
+const ANG=(A,B,C,r,t,col='#fff',lr)=>{const a1=Math.atan2(B.y-A.y,B.x-A.x);let d=Math.atan2(C.y-A.y,C.x-A.x)-a1;while(d>PI)d-=2*PI;while(d<-PI)d+=2*PI;
+  const a2=a1+d,am=a1+d/2,q=lr||r+13;
+  return`<path d="M${f(A.x+r*Math.cos(a1))} ${f(A.y+r*Math.sin(a1))}A${f(r)} ${f(r)} 0 0 ${d>0?1:0} ${f(A.x+r*Math.cos(a2))} ${f(A.y+r*Math.sin(a2))}" fill="none" stroke="${col}" stroke-width="2" pointer-events="none"/>`+
+    (t?TX(A.x+q*Math.cos(am),A.y+q*Math.sin(am),t,'al',`style="fill:${col}"`):'')};
+const RA=(A,B,C,s=10)=>{const u=Math.hypot(B.x-A.x,B.y-A.y)||1,v=Math.hypot(C.x-A.x,C.y-A.y)||1,ux=(B.x-A.x)/u*s,uy=(B.y-A.y)/u*s,vx=(C.x-A.x)/v*s,vy=(C.y-A.y)/v*s;
+  return`<path d="M${f(A.x+ux)} ${f(A.y+uy)}l${f(vx)} ${f(vy)}l${f(-ux)} ${f(-uy)}" fill="none" stroke="#fff" stroke-width="1.5" pointer-events="none"/>`};
+/* 세로 변 이름: 변 옆 o 만큼(+ 오른쪽), 세워 씀 */
+const VL=(A,B,t,o)=>{const x=(A.x+B.x)/2+o,y=(A.y+B.y)/2;return TX(x,y,t,'ll',`transform="rotate(-90 ${f(x)} ${f(y)})"`)};
+const HD=(p,n)=>`<circle data-h="${n}" class="hd" cx="${f(p.x)}" cy="${f(p.y)}" r="21" fill="transparent"/><circle cx="${f(p.x)}" cy="${f(p.y)}" r="9" fill="var(--yel)" stroke="#fff" stroke-width="2.5" pointer-events="none"/>`;
+const KNOB=(p,n)=>`<circle data-a="${n}" class="hd" cx="${f(p.x)}" cy="${f(p.y)}" r="21" fill="transparent"/><circle cx="${f(p.x)}" cy="${f(p.y)}" r="11" fill="#fff" stroke="#ff8a6e" stroke-width="3" pointer-events="none"/>`;
+const DASH='stroke="#fff" stroke-width="2" stroke-dasharray="6 5" pointer-events="none"';
+const FX=(W,y,L,gap=42)=>L.map((s,i)=>`<text class="fx fs" style="animation-delay:${f(i*.45)}s" x="${f(W/2)}" y="${f(y+i*gap)}" text-anchor="middle">${s}</text>`).join('');
+
+/* 공통 장면 틀: data-h(각 손잡이) · data-a(미션 조작) 끌기, 공식은 바뀔 때만 다시 그림 */
+function scene(c,o){
+  const svg=c.svg,g=el('g'),gF=el('g',{'pointer-events':'none'});svg.append(g,gF);let d=null,fs='';
+  if(c.ac)c.ac.abort();c.ac=new AbortController();const sig={signal:c.ac.signal};
+  const S={won:false,used:false,get d(){return d}};
+  svg.addEventListener('pointerdown',e=>{const t=e.target.closest('[data-h],[data-a]');if(!t)return;
+    e.preventDefault();svg.setPointerCapture(e.pointerId);const m=loc(svg,e);d={h:t.dataset.h,a:t.dataset.a,m0:m,m};S.used=true;o.down&&o.down(d);S.draw()},sig);
+  svg.addEventListener('pointermove',e=>{if(!d)return;d.m=loc(svg,e);o.move(d);S.draw()},sig);
+  const up=()=>{if(!d)return;const q=d;d=null;o.up&&o.up(q);S.draw()};
+  svg.addEventListener('pointerup',up,sig);svg.addEventListener('pointercancel',up,sig);
+  vswipe(c,e=>e.target.closest('[data-h],[data-a]'));
+  S.draw=()=>{const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;g.innerHTML=o.draw(W,H);
+    const s=(S.won||S.part)?o.fx(W,H):'';if(s!==fs){fs=s;gF.innerHTML=s;
+      gF.querySelectorAll('text').forEach(t=>{const w=t.getComputedTextLength();if(w>W-20){t.setAttribute('textLength',W-20);t.setAttribute('lengthAdjust','spacingAndGlyphs')}})}};
+  S.win=()=>{if(S.won)return;S.won=true;burst();next(c)};
+  S.anim=(ms,fn,end)=>{const t0=performance.now();const st=n=>{const k=reduce?1:cl((n-t0)/ms);fn(ease(k));S.draw();if(k<1)requestAnimationFrame(st);else end&&end()};requestAnimationFrame(st)};
+  svg._S=S;return S;
+}
+
+
+/* ── 이 묶음 공통: 수학 좌표(y 위로) ↔ 화면 ── */
+const MP=(ox,oy,U)=>({V:(x,y)=>P2(ox+x*U,oy-y*U),inv:p=>P2((p.x-ox)/U,(oy-p.y)/U)});
+const nrm=a=>{while(a>PI)a-=2*PI;while(a<=-PI)a+=2*PI;return a};
+const SQ=(Q,fill,op)=>PG(Q,`fill="url(#${fill})" fill-opacity="${f(op)}" stroke="#fff" stroke-opacity="${f(Math.min(1,op+.2))}" stroke-width="1.5" stroke-linejoin="round" pointer-events="none"`);
+const LT=(Q,op=.1)=>PG(Q,`fill="#fff" fill-opacity="${op}" stroke="#fff" stroke-width="2.5" stroke-linejoin="round" pointer-events="none"`);
+const WL=(A,B,w=2.5,col='#fff')=>LN(A,B,`stroke="${col}" stroke-width="${w}" stroke-linecap="round" pointer-events="none"`);
+const cen=Q=>P2(Q.reduce((s,p)=>s+p.x,0)/Q.length,Q.reduce((s,p)=>s+p.y,0)/Q.length);
+const PTL=(p,t,dx,dy)=>`<circle cx="${f(p.x)}" cy="${f(p.y)}" r="3.5" fill="#fff" pointer-events="none"/>`+TX(p.x+dx,p.y+dy,t,'al','style="font-size:14px;fill:#cfd8ff"');
+const TK=(A,B,t=.5,n=1)=>{const L=Math.hypot(B.x-A.x,B.y-A.y)||1,nx=-(B.y-A.y)/L*7,ny=(B.x-A.x)/L*7;let s='';
+  for(let i=0;i<n;i++){const M=lerp(A,B,n>1?(i+.5)/n:t);s+=LN(P2(M.x-nx,M.y-ny),P2(M.x+nx,M.y+ny),'stroke="#ffd84d" stroke-width="2.5" pointer-events="none"')}return s};
+const SM='style="font-size:13px"';
+const backTo=(S,get,set)=>{const a=get();S.anim(200,e=>set(a*(1-e)))};
+
+/* 1. 십카: 높이를 내리면 a², b² 가 (b sin θ)², (a − b cos θ)² 로 */
+function K1(c){
+  let th=1.0,b=.64,k=0,m=0,drop=false;const L={};
+  const lay=(W,H)=>{const U=Math.min((W-40)/2.5,(H-250)/2.65),ox=W/2-U*.5,oy=Math.max(78,(H-2.6*U-150)/2)+1.6*U;return{U,ox,oy,...MP(ox,oy,U)}};
+  const S=scene(c,{
+    move(d){const q=L.inv(d.m);
+      if(d.h==='N'){const nb=cl(Math.hypot(q.x,q.y),.5,.75),nt=cl(Math.atan2(q.y,q.x)-PI/2,.6,1.35);if(nb*Math.cos(nt)<=.8){b=nb;th=nt}}
+      if(d.a==='bob'&&!drop){k=cl((d.m.y-L.k0)/(L.k1-L.k0));if(k>.92){k=1;drop=true;S.win();S.anim(1000,e=>m=e)}}},
+    up(d){if(d.a==='bob'&&!drop)backTo(S,()=>k,v=>k=v)},
+    draw(W,H){const{V,inv}=lay(W,H);L.inv=inv;
+      const bc=b*Math.cos(th),bs=b*Math.sin(th);
+      const O=V(0,0),C=V(1,0),T=V(bc,bs),F=V(bc,0),N=V(-bs,bc);
+      const qa=[O,C,V(1,-1),V(0,-1)],qb=[O,T,V(bc-bs,bs+bc),N],qc=[T,C,V(1+bs,1-bc),V(bc+bs,bs+1-bc)];
+      const q1=[F,T,V(bc-bs*m,bs),V(bc-bs*m,0)],q2=[F,C,V(1,-(1-bc)*m),V(bc,-(1-bc)*m)];
+      let s=SQ(qa,'gB',.62-.5*m)+SQ(qb,'gO',.62-.5*m)+SQ(qc,'gR',.62);
+      if(m>0)s+=SQ(q1,'gO',.75)+SQ(q2,'gB',.75);
+      s+=LT([O,C,T],.08);
+      if(drop)s+=SOL([F,C,T],'gY','fill-opacity=".85"')+RA(F,C,T)+WL(F,T,2.5);
+      const cc=cen(qc);s+=TX(cc.x,cc.y,'c²','big');
+      if(m<.5){const ca=cen(qa),cb=cen(qb);s+=TX(ca.x,ca.y+10,'a²','big')+TX(cb.x,cb.y,'b²','big')+TX(ca.x,V(0,-1).y+18,'a')+SL(O,T,'b',14,C)}
+      else{const c1=cen(q1),c2=cen(q2);s+=TX(c1.x,c1.y,'(b sin θ)²','al',SM)+TX(c2.x,c2.y,'(a − b cos θ)²','al')+TX((O.x+F.x)/2,O.y+16,'b cos θ','ll',SM)}
+      s+=SL(T,C,'c',14,O)+ANG(O,C,T,24,'θ');
+      if(drop)s+=VL(F,T,'b sin θ',12);
+      else{const off=Math.max(22,.45*(F.y-T.y));L.k0=T.y+off;L.k1=F.y;const Kp=P2(T.x,L.k0+k*(L.k1-L.k0));s+=LN(T,Kp,DASH)+KNOB(Kp,'bob');
+        if(!S.used)s+=hint(T.x,L.k0,F.x,F.y)}
+      s+=HD(N,'N');
+      return s},
+    fx(W,H){const{U,oy}=lay(W,H);return FX(W,oy+U+50,['c² = (b sin θ)² + (a − b cos θ)²','= a² + b² − 2ab cos θ'])}});
+  S.L=L;S.draw();return{resize:S.draw};
+}
+
+/* 2. 쿵: 반지름 a인 원, 두 현이 Q에서 만나면 (2a cos θ − b)b = (a − c)(a + c) */
+function K2(c){
+  let th=.62,b=.95,k1=0,k2=0,d1=false,d2=false;const L={};
+  const lay=(W,H)=>{const U=Math.min((W-40)/2,(H-270)/2),ox=W/2,oy=86+U;return{U,ox,oy,...MP(ox,oy,U)}};
+  const geo=()=>{const cs=Math.cos(th),sn=Math.sin(th),Q=P2(1-b*cs,b*sn),cc=Math.hypot(Q.x,Q.y);return{Q,cc,u1:P2(-cs,sn),L1:2*cs-b,u2:P2(Q.x/cc,Q.y/cc)}};
+  const S=scene(c,{
+    move(d){const q=L.inv(d.m);
+      if(d.h==='Q'){const vx=q.x-1,vy=q.y,nb=Math.hypot(vx,vy),nt=Math.atan2(vy,-vx),c2=1+nb*nb-2*nb*Math.cos(nt);
+        if(nt>.3&&nt<1.1&&nb>.35&&2*Math.cos(nt)-nb>.45&&c2<.56&&c2>.06){th=nt;b=nb}}
+      const g=geo();
+      if(d.a==='k1'&&!d1){k1=cl(((q.x-g.Q.x)*g.u1.x+(q.y-g.Q.y)*g.u1.y)/g.L1);if(k1>.93){k1=1;d1=true;if(d2)S.win()}}
+      if(d.a==='k2'&&!d2){k2=cl(-(q.x*g.u2.x+q.y*g.u2.y));if(k2>.93){k2=1;d2=true;if(d1)S.win()}}},
+    up(d){if(d.a==='k1'&&!d1)backTo(S,()=>k1,v=>k1=v);if(d.a==='k2'&&!d2)backTo(S,()=>k2,v=>k2=v)},
+    draw(W,H){const{U,ox,oy,V,inv}=lay(W,H);L.inv=inv;const g=geo();
+      const O=V(0,0),P=V(1,0),A=V(-1,0),Q=V(g.Q.x,g.Q.y),R=V(g.Q.x+g.L1*g.u1.x,g.Q.y+g.L1*g.u1.y),S1=V(g.u2.x,g.u2.y),S2=V(-g.u2.x,-g.u2.y);
+      const r1=Math.max(k1,.4)*g.L1,K1=V(g.Q.x+r1*g.u1.x,g.Q.y+r1*g.u1.y),r2=Math.max(k2,.3),K2=V(-r2*g.u2.x,-r2*g.u2.y);
+      Object.assign(L,{R,S2,K1,K2});
+      let s=`<circle cx="${f(ox)}" cy="${f(oy)}" r="${f(U)}" fill="#ffffff08" stroke="#fff" stroke-opacity=".7" stroke-width="2"/>`;
+      s+=WL(A,P,2)+SOL([O,P,Q],'gY')+`<circle cx="${f(O.x)}" cy="${f(O.y)}" r="3.5" fill="#fff"/>`;
+      if(d1)s+=WL(Q,R,3,'#7ad0ff')+WL(R,A,1.5,'#ffffff90')+RA(R,A,P,9)+SL(Q,R,'2a cos θ − b',15,O);
+      else s+=LN(Q,K1,'stroke="#7ad0ff" stroke-width="3" stroke-dasharray="6 5" pointer-events="none"');
+      if(d2)s+=WL(Q,S1,3,'#ff8a6e')+WL(O,S2,3,'#ff8a6e')+SL(Q,S1,'a − c',14,P)+SL(O,S2,'a',14,P);
+      else s+=LN(O,K2,'stroke="#ff8a6e" stroke-width="3" stroke-dasharray="6 5" pointer-events="none"');
+      s+=SL(O,P,'a',14,Q)+SL(A,O,'a',14,Q)+SL(P,Q,'b',13,O)+SL(O,Q,'c',12,P)+ANG(P,O,Q,28,'θ');
+      s+=HD(Q,'Q');
+      if(!d1)s+=KNOB(K1,'k1');if(!d2)s+=KNOB(K2,'k2');
+      if(!S.used)s+=hint(K1.x,K1.y,R.x,R.y);
+      return s},
+    fx(W,H){const{U,oy}=lay(W,H);return FX(W,oy+U+46,['(2a cos θ − b) b = (a − c)(a + c)','c² = a² + b² − 2ab cos θ'])}});
+  S.L=L;S.draw();return{resize:S.draw};
+}
+
+/* 3. 쿵: 거울 삼각형을 붙여 원에 내접한 등변사다리꼴 → 프톨레마이오스 */
+function K3(c){
+  let th=1.95,off=null,join=false,cir=0;const b=.62,L={};
+  const lay=(W,H)=>{const U=Math.min((W-40)/2.3,(H-270)/2.6),ox=W/2,oy=96+2.15*U;return{U,ox,oy,...MP(ox,oy,U)}};
+  const S=scene(c,{
+    down(d){if(d.a)d.o0={...off}},
+    move(d){const q=L.inv(d.m);
+      if(d.h==='R')th=cl(Math.atan2(q.y,-(q.x-.5)),1.25,2.4);
+      if(d.a==='pc'&&!join)off=P2(d.o0.x+d.m.x-d.m0.x,d.o0.y+d.m.y-d.m0.y)},
+    up(d){if(d.a!=='pc'||join)return;const a={...off};
+      if(Math.hypot(off.x,off.y)<L.U*.35){join=true;S.win();S.anim(800,e=>{off=P2(a.x*(1-Math.min(1,e*3)),a.y*(1-Math.min(1,e*3)));cir=e})}},
+    draw(W,H){const{U,ox,oy,V,inv}=lay(W,H);L.inv=inv;L.U=U;if(!off)off=P2(0,.8*U);
+      const cs=Math.cos(th),sn=Math.sin(th),tr=P2(.5-b*cs,b*sn),BL=V(-.5,0),BR=V(.5,0),TR=V(tr.x,tr.y),TL=V(-tr.x,tr.y);
+      const kk=(tr.x*tr.x+tr.y*tr.y-.25)/(2*tr.y),rr=Math.hypot(.5,kk),Z=V(0,kk);
+      const BLo=add(BL,off),BRo=add(BR,off),TLo=add(TL,off);L.pc=cen([BLo,BRo,TLo]);L.slot=cen([BL,BR,TL]);
+      let s='';
+      if(cir>0){const cc=2*PI*rr*U;s+=`<circle cx="${f(Z.x)}" cy="${f(Z.y)}" r="${f(rr*U)}" fill="#ffffff08" stroke="#fff" stroke-width="2" stroke-dasharray="${f(cc*cir)} ${f(cc)}" transform="rotate(90 ${f(Z.x)} ${f(Z.y)})" pointer-events="none"/>`}
+      if(S.used&&!join)s+=PG([BL,BR,TL],'fill="#ffffff0d" stroke="#ffffff80" stroke-width="2" stroke-dasharray="6 6" pointer-events="none"');
+      s+=SOL([BL,BR,TR],'gB','fill-opacity=".8"');
+      s+=SOL([BLo,BRo,TLo],'gO',`fill-opacity="${join?.55:.9}" data-a="pc" class="sq"`);
+      s+=ANG(BR,BL,TR,22,'θ')+ANG(BLo,BRo,TLo,22,'θ');
+      s+=TX((BL.x+BR.x)/2,BL.y+(join?18:-14),'a');
+      s+=SL(BR,TR,'b',13,BL)+SL(BL,TR,'c',13,BR)+SL(BLo,TLo,'b',13,BRo)+SL(BRo,TLo,'c',13,BLo);
+      if(join&&cir>.5)s+=WL(TL,TR,2.5,'#ffd84d')+SL(TL,TR,'a + 2b cos(π − θ)',14,BL);
+      s+=HD(TR,'R');
+      if(!S.used){const g=cen([BLo,BRo,TLo]);s+=hint(g.x,g.y,g.x-off.x,g.y-off.y)}
+      return s},
+    fx(W,H){const{U,oy}=lay(W,H);return FX(W,oy+.42*U+52,['c · c = b · b + (a + 2b cos(π − θ)) · a','c² = a² + b² − 2ab cos θ'])}});
+  S.L=L;S.draw();return{resize:S.draw};
+}
+
+/* 4. 워커: 반원 위의 점에서 두 끝으로 줄을 걸면 θ/2 가 두 번 */
+function K4(c){
+  let th=1.0,dr=null;const at={A:false,B:false},L={};
+  const lay=(W,H)=>{const U=Math.min((W-40)/2,(H-300)/1.15),ox=W/2,oy=100+1.05*U;return{U,ox,oy,...MP(ox,oy,U)}};
+  const S=scene(c,{
+    move(d){const q=L.inv(d.m);if(d.h==='P')th=cl(Math.atan2(q.y,q.x),.7,1.35);if(d.a)dr={k:d.a,p:d.m}},
+    up(d){if(!d.a)return;const key=d.a.slice(1),t=L[key];if(Math.hypot(d.m.x-t.x,d.m.y-t.y)<36)at[key]=true;dr=null;if(at.A&&at.B)S.win()},
+    draw(W,H){const{U,V,inv}=lay(W,H);L.inv=inv;
+      const cs=Math.cos(th),sn=Math.sin(th),O=V(0,0),A=V(-1,0),B=V(1,0),P=V(cs,sn),D=V(cs,0);L.A=A;L.B=B;
+      let s=`<path d="M${f(A.x)} ${f(A.y)}A${f(U)} ${f(U)} 0 0 1 ${f(B.x)} ${f(B.y)}Z" fill="#ffffff08" stroke="#fff" stroke-opacity=".7" stroke-width="2" pointer-events="none"/>`;
+      if(at.A)s+=SOL([A,D,P],'gB','fill-opacity=".6"');
+      if(at.B)s+=SOL([D,B,P],'gO','fill-opacity=".75"');
+      s+=WL(A,B,2)+WL(O,P,2.5,'#ffd84d')+LN(P,D,DASH)+RA(D,B,P,9);
+      const rope=(key,T,fr)=>{if(at[key])return WL(P,T,3);const K=dr&&dr.k==='k'+key?dr.p:lerp(P,T,fr);L['K'+key]=K;
+        return LN(P,K,'stroke="#fff" stroke-width="2.5" stroke-dasharray="6 5" pointer-events="none"')+KNOB(K,'k'+key)};
+      s+=ANG(O,B,P,22,'θ');
+      if(at.A)s+=ANG(A,B,P,52,'θ/2','#7ad0ff',70);
+      if(at.B)s+=ANG(P,D,B,34,'θ/2','#ffb46a',52);
+      if(at.A&&at.B)s+=RA(P,A,B,10);
+      s+=SL(A,O,'1',16,P)+SL(O,P,'1',13,B)+TX((O.x+D.x)/2,O.y+18,'cos θ','ll',SM)+TX((D.x+B.x)/2,O.y+38,'1 − cos θ','ll',SM)+VL(D,P,'sin θ',-12);
+      s+=HD(P,'P')+rope('A',A,.3)+rope('B',B,.45);
+      if(!S.used)s+=hint(L.KA.x,L.KA.y,A.x,A.y);
+      return s},
+    fx(W,H){const{oy}=lay(W,H);return FX(W,oy+78,['tan(θ/2) = sin θ / (1 + cos θ)','= (1 − cos θ) / sin θ'])}});
+  S.L=L;S.draw();return{resize:S.draw};
+}
+
+/* 5. 데클라인: b를 a 위로 돌려 옮기고, B에서 수선 → 몰바이데 */
+function K5(c){
+  let C0=P2(.15,.75),k1=0,k2=0,d1=false,d2=false,u2=false;const L={};
+  const lay=(W,H)=>{const U=Math.min((W-50)/1.5,(H-340)/1.02),ox=(W-1.45*U)/2+.1*U,oy=92+.97*U;return{U,ox,oy,...MP(ox,oy,U)}};
+  const geo=()=>{const C=C0,B=P2(1,0),b=Math.hypot(C.x,C.y),a=Math.hypot(1-C.x,C.y),E=P2(C.x+(1-C.x)*b/a,C.y-C.y*b/a),e=Math.hypot(E.x,E.y),u=P2(E.x/e,E.y/e),
+    w=2*((B.x-E.x)*u.x+(B.y-E.y)*u.y),F=P2(E.x+w*u.x,E.y+w*u.y),h=B.x*u.x+B.y*u.y,Hf=P2(h*u.x,h*u.y);return{C,B,a,b,E,F,Hf,M:P2(E.x/2,E.y/2)}};
+  const S=scene(c,{
+    move(d){const q=L.inv(d.m);
+      if(d.h==='C'){const n=P2(cl(q.x,-.1,.42),cl(q.y,.45,.95));if(Math.hypot(1-n.x,n.y)-Math.hypot(n.x,n.y)>.18)C0=n}
+      const g=geo();
+      if(d.a==='k1'&&!d1){const fa=Math.atan2(-g.C.y,-g.C.x),dd=nrm(Math.atan2(-g.C.y,1-g.C.x)-fa),dp=nrm(Math.atan2(q.y-g.C.y,q.x-g.C.x)-fa);
+        k1=cl(dp/dd);if(k1>.93){k1=1;d1=true}}
+      if(d.a==='k2'&&d1&&!d2){u2=true;const vx=g.Hf.x-1,vy=g.Hf.y;k2=cl(((q.x-1)*vx+q.y*vy)/(vx*vx+vy*vy));if(k2>.93){k2=1;d2=true;S.win()}}},
+    up(d){if(d.a==='k1'&&!d1)backTo(S,()=>k1,v=>k1=v);if(d.a==='k2'&&!d2)backTo(S,()=>k2,v=>k2=v)},
+    draw(W,H){const{U,V,inv}=lay(W,H);L.inv=inv;const g=geo();
+      const A=V(0,0),B=V(1,0),C=V(g.C.x,g.C.y),E=V(g.E.x,g.E.y),F=V(g.F.x,g.F.y),Hf=V(g.Hf.x,g.Hf.y),M=V(g.M.x,g.M.y);
+      const fa=Math.atan2(-g.C.y,-g.C.x),dd=nrm(Math.atan2(-g.C.y,1-g.C.x)-fa),K1=V(g.C.x+g.b*Math.cos(fa+k1*dd),g.C.y+g.b*Math.sin(fa+k1*dd)),K2=lerp(B,Hf,k2);
+      Object.assign(L,{E,Hf,K1,K2,A,B});
+      let s=LT([A,B,C],.08);
+      if(d1)s+=SOL([A,E,C],'gB','fill-opacity=".55"')+SOL([E,F,B],'gO','fill-opacity=".7"')+WL(A,F,2.5)+WL(B,F,2.5)+LN(C,M,DASH)+RA(M,E,C,8)+ANG(C,A,M,34,'γ/2','#fff',50)+
+        ANG(A,B,E,70,'(α−β)/2','#ffd84d',96)+ANG(E,F,B,20,'','#ffd84d')+ANG(F,E,B,22,'','#ffd84d')+ANG(F,E,B,27,'','#ffd84d')+ANG(E,F,B,25,'','#ffd84d')+SL(B,F,'a − b',14,E)+ANG(E,A,C,24,'(α+β)/2','#ffd84d',52);
+      else{const r=g.b*U,sw=dd>0?0:1;s+=`<path d="M${f(A.x)} ${f(A.y)}A${f(r)} ${f(r)} 0 0 ${sw} ${f(K1.x)} ${f(K1.y)}" fill="none" stroke="#7ad0ff" stroke-width="2.5" stroke-dasharray="6 5" pointer-events="none"/>`+LN(C,K1,'stroke="#7ad0ff" stroke-width="2" pointer-events="none"')}
+      if(d2)s+=WL(B,Hf,3,'#ffd84d')+RA(Hf,B,A,8)+SL(B,Hf,'h',12,A);
+      else if(d1)s+=LN(B,K2,DASH);
+      s+=ANG(A,B,C,26,'α')+ANG(B,C,A,26,'β')+ANG(C,A,B,24,d1?'':'γ');
+      s+=SL(B,C,'a',14,A)+SL(A,C,'b',14,B)+SL(A,B,'c',16,C);
+      s+=HD(C,'C');
+      if(!d1)s+=KNOB(K1,'k1');else if(!d2)s+=KNOB(K2,'k2');
+      if(!S.used)s+=hint(A.x,A.y,E.x,E.y);else if(d1&&!u2)s+=hint(B.x,B.y,Hf.x,Hf.y);
+      return s},
+    fx(W,H){const{oy}=lay(W,H);return FX(W,oy+72,['h = c sin((α−β)/2)','h = (a − b) sin((α+β)/2) = (a − b) cos(γ/2)','(a − b) cos(γ/2) = c sin((α−β)/2)'])}});
+  S.L=L;S.draw();return{resize:S.draw};
+}
+
+/* 6. 로메인: 원과 단위 정사각형, 지름을 양쪽으로 뻗으면 큰 직각삼각형 */
+function K6(c){
+  let th=.8,k1=0,k2=0,d1=false,d2=false;const L={};
+  const lay=(W,H)=>{const U=Math.min((W-60)/2.85,(H-310)/2.75),ox=W-30-U,oy=80+1.75*U;return{U,ox,oy,...MP(ox,oy,U)}};
+  const S=scene(c,{
+    move(d){const q=L.inv(d.m),cs=Math.cos(th),sn=Math.sin(th);
+      if(d.h==='T')th=cl(Math.atan2(q.y,q.x),.5,1.05);
+      if(d.a==='k1'&&!d1){k1=cl((q.x*cs+q.y*sn)*cs);if(k1>.95){k1=1;d1=true;if(d2)S.win()}}
+      if(d.a==='k2'&&!d2){k2=cl(-(q.x*cs+q.y*sn)*sn);if(k2>.95){k2=1;d2=true;if(d1)S.win()}}},
+    up(d){if(d.a==='k1'&&!d1)backTo(S,()=>k1,v=>k1=v);if(d.a==='k2'&&!d2)backTo(S,()=>k2,v=>k2=v)},
+    draw(W,H){const{U,ox,oy,V,inv}=lay(W,H);L.inv=inv;
+      const cs=Math.cos(th),sn=Math.sin(th),tn=sn/cs,ct=cs/sn,se=1/cs,cc=1/sn;
+      const O=V(0,0),X=V(1,0),Y=V(0,-1),Cr=V(1,-1),Wt=V(1,tn),Fl=V(-ct,-1),Cp=V(cs,sn),Cf=V(cs,0);
+      const r1=Math.max(k1*se,.55),r2=Math.max(k2*cc,.55),K1=V(r1*cs,r1*sn),K2=V(-r2*cs,-r2*sn);Object.assign(L,{K1,K2,Wt,Fl});
+      let s=WL(V(-1.95,-1),Cr,2,'#ffffff90')+WL(Cr,V(1,1.85),2,'#ffffff90');
+      if(d1&&d2)s+=SOL([Fl,Cr,Wt],'gB','fill-opacity=".45"');
+      s+=`<circle cx="${f(ox)}" cy="${f(oy)}" r="${f(U)}" fill="#ffffff08" stroke="#fff" stroke-opacity=".75" stroke-width="2" pointer-events="none"/>`;
+      s+=PG([O,X,Cr,Y],'fill="#ffd84d" fill-opacity=".12" stroke="#fff" stroke-width="2" pointer-events="none"')+RA(Y,O,Cr,9)+RA(X,O,Cr,9);
+      s+=SOL([O,Cf,Cp],'gY')+RA(Cf,O,Cp,7);
+      s+=d1?WL(O,Wt,3,'#ff8a6e')+WL(X,Wt,3,'#ff8a6e'):LN(O,K1,'stroke="#ff8a6e" stroke-width="3" stroke-dasharray="6 5" pointer-events="none"');
+      s+=d2?WL(O,Fl,3,'#7ad0ff')+WL(Fl,Y,3,'#7ad0ff'):LN(O,K2,'stroke="#7ad0ff" stroke-width="3" stroke-dasharray="6 5" pointer-events="none"');
+      s+=ANG(O,X,Cp,30,'θ','#fff',42)+VL(O,Y,'1',-12)+VL(Cr,X,'1',14)+TX((Y.x+Cr.x)/2,Y.y+18,'1')+TX((O.x+Cf.x)/2,O.y+13,'cos θ','ll','style="font-size:12px"')+VL(Cf,Cp,'sin θ',10);
+      if(d1)s+=VL(X,Wt,'tan θ',14)+SL(O,Wt,'sec θ',14,X);
+      if(d2)s+=TX((Fl.x+Y.x)/2,Y.y+18,'cot θ')+SL(Fl,O,'csc θ',14,Y)+ANG(Fl,Cr,O,44,'θ','#fff',58);
+      s+=HD(Cp,'T');if(!d1)s+=KNOB(K1,'k1');if(!d2)s+=KNOB(K2,'k2');
+      if(!S.used)s+=hint(K1.x,K1.y,Wt.x,Wt.y);
+      return s},
+    fx(W,H){const{U,oy}=lay(W,H);return FX(W,oy+U+52,['tan²θ + 1 = sec²θ','cot²θ + 1 = csc²θ','(tan θ + 1)² + (cot θ + 1)² = (sec θ + csc θ)²'])}});
+  S.L=L;S.draw();return{resize:S.draw};
+}
+
+/* 7. 유리 치환: z² 를 덧대어 직각을 만들고, 접어 올리면 θ */
+function K7(c){
+  let z=.5,kx=1.14,s2=0,d1=false,d2=false,u2=false;const L={};
+  const lay=(W,H)=>{const U=Math.min((W-60)/1.6,(H-340)/1.5),ox=(W-1.56*U)/2,oy=84+1.48*U;return{U,ox,oy,...MP(ox,oy,U)}};
+  const geo=()=>{const t=2*Math.atan(z),r=1+z*z;return{R:P2(r,0),Rp:P2(r*Math.cos(t),r*Math.sin(t))}};
+  const S=scene(c,{
+    move(d){const q=L.inv(d.m);
+      if(d.h==='Q')z=cl(q.y,.3,.72);
+      if(d.a==='k1'&&!d1){kx=cl(q.x,1.06,1.8);if(Math.abs(kx-1-z*z)<.025){kx=1+z*z;d1=true}}
+      if(d.a==='k2'&&d1&&!d2){u2=true;const g=geo(),vx=g.Rp.x-g.R.x,vy=g.Rp.y;s2=cl(((q.x-g.R.x)*vx+q.y*vy)/(vx*vx+vy*vy));if(s2>.93){s2=1;d2=true;S.win()}}},
+    up(d){if(d.a==='k1'&&!d1&&Math.abs(kx-1-z*z)<.08){kx=1+z*z;d1=true}if(d.a==='k2'&&!d2)backTo(S,()=>s2,v=>s2=v)},
+    draw(W,H){const{V,inv}=lay(W,H);L.inv=inv;const g=geo();
+      const O=V(0,0),P=V(1,0),Q=V(1,z),R=V(g.R.x,0),Rp=V(g.Rp.x,g.Rp.y),Hh=V(1-z*z,0),K=d1?R:V(kx,0),Rs=lerp(R,Rp,s2);Object.assign(L,{K,R,Rp,Rs});
+      let s=WL(V(-.05,0),V(1.85,0),1.5,'#ffffff60');
+      s+=SOL([O,P,Q],'gB')+SOL([Q,P,K],'gO')+RA(P,O,Q,9);
+      if(d1&&!d2)s+=SOL([O,Q,Rs],'gY','fill-opacity=".7"');
+      if(d2)s+=SOL([O,Q,Rp],'gY','fill-opacity=".72"')+LN(Rp,Hh,DASH)+RA(Hh,R,Rp,8)+WL(O,Rp,2.5)+WL(Rp,R,2,'#ffffffa0');
+      if(d1)s+=RA(Q,O,R,9);
+      s+=ANG(O,P,Q,50,'θ/2','#fff',70);if(d2)s+=ANG(O,Q,Rp,50,'θ/2','#fff',70);
+      s+=VL(P,Q,'z',11);
+      if(d2)s+=TX((O.x+Hh.x)/2,O.y+18,'1 − z²')+TX((Hh.x+P.x)/2,O.y+18,'z²','ll',SM)+TX((P.x+R.x)/2,O.y+18,'z²','ll',SM)+SL(O,Rp,'1 + z²',14,R)+VL(Hh,Rp,'2z',-12)+SL(Q,Rp,'z',12,O);
+      else{s+=TX((O.x+P.x)/2,O.y+18,'1');if(d1)s+=TX((P.x+R.x)/2,O.y+18,'z²','ll',SM)}
+      s+=HD(Q,'Q');
+      if(!d1)s+=KNOB(K,'k1');else if(!d2)s+=KNOB(Rs,'k2');
+      if(!S.used)s+=hint(K.x,K.y,R.x,R.y);else if(d1&&!u2)s+=hint(R.x,R.y,Rp.x,Rp.y);
+      return s},
+    fx(W,H){const{oy}=lay(W,H);return FX(W,oy+66,['z = tan(θ/2)','sin θ = 2z / (1 + z²)','cos θ = (1 − z²) / (1 + z²)'])}});
+  S.L=L;S.draw();return{resize:S.draw};
+}
+
+/* 8. 해리스: 모눈 위 직각이등변삼각형 → 아크탄젠트의 합 */
+function K8(c){
+  let ka=P2(2,2),kb=P2(0,3),dA=false,dB=false,uB=false;const L={};
+  const rowsB=[[0,0,2],[1,0,2],[2,0,3],[3,0,4],[4,2,6],[5,4,6]];
+  const lay=(W,H)=>{const u=Math.min((W-60)/6.6,(H-330)/8.3),xA=W/2-1.5*u,yA=80,xB=W/2-3*u,yB=yA+2*u+78;
+    return{u,xA,yA,xB,yB,VA:(x,y)=>P2(xA+x*u,yA+(2-y)*u),VB:(x,y)=>P2(xB+x*u,yB+(6-y)*u)}};
+  const S=scene(c,{
+    move(d){const{u,xA,yA,xB,yB}=L.l;
+      if(d.a==='ka'&&!dA){ka=P2(cl(Math.round((d.m.x-xA)/u),0,3),cl(2-Math.round((d.m.y-yA)/u),0,2));if(ka.x===3&&ka.y===0){dA=true;S.part=true;if(dB)S.win()}}
+      if(d.a==='kb'&&!dB){uB=true;kb=P2(cl(Math.round((d.m.x-xB)/u),0,6),cl(6-Math.round((d.m.y-yB)/u),0,6));if(kb.x===6&&kb.y===6){dB=true;if(dA)S.win()}}},
+    draw(W,H){const l=lay(W,H),{u,VA,VB}=l;L.l=l;
+      const cell=(V,x,y)=>PG([V(x,y),V(x+1,y),V(x+1,y+1),V(x,y+1)],'fill="#ffffff06" stroke="#ffffff55" stroke-width="1.2" pointer-events="none"');
+      let s='';for(let x=0;x<3;x++)for(let y=0;y<2;y++)s+=cell(VA,x,y);
+      rowsB.forEach(([y,a,b])=>{for(let x=a;x<b;x++)s+=cell(VB,x,y)});
+      /* 위: arctan ½ + arctan ⅓ */
+      const O=VA(0,1),A=VA(2,2),B=VA(3,0),Hx=VA(3,1),KA=VA(ka.x,ka.y);L.KA=KA;L.TA=B;
+      if(dA)s+=SOL([O,A,B],'gY','fill-opacity=".6"')+RA(A,O,B,8)+TK(O,A)+TK(A,B)+ANG(O,B,A,40,'π/4','#fff',62);
+      s+=LN(O,Hx,'stroke="#fff" stroke-opacity=".5" stroke-width="1.5" stroke-dasharray="4 4" pointer-events="none"')+WL(O,A,2.5)+WL(O,B,2.5);
+      s+=ANG(O,Hx,A,26,'','#ff8a6e')+ANG(O,B,Hx,32,'','#7ad0ff');
+      if(!dA)s+=LN(A,KA,'stroke="#ffd84d" stroke-width="3" stroke-dasharray="6 5" pointer-events="none"')+KNOB(KA,'ka');
+      /* 아래: arctan 1 + arctan 2 + arctan 3 */
+      const B0=VB(0,0),P=VB(1,1),Q=VB(0,1),Lp=VB(0,3),T=VB(6,6),KB=VB(kb.x,kb.y);L.KB=KB;L.TB=T;
+      s+=SOL([B0,Q,P],'gB','fill-opacity=".6"')+SOL([Q,Lp,P],'gO','fill-opacity=".6"');
+      if(dB)s+=SOL([Lp,P,T],'gY','fill-opacity=".55"')+RA(Lp,P,T,9)+TK(Lp,P)+TK(Lp,T,0,3);
+      s+=WL(B0,T,2.5)+WL(P,Lp,2.5)+WL(B0,Lp,2.5)+WL(Q,P,2,'#ffffffb0');
+      s+=ANG(P,B0,Q,16,'','#7ad0ff')+ANG(P,Q,Lp,23,'','#ffb46a')+ANG(P,Lp,T,30,'','#ffd84d');
+      if(!dB)s+=LN(Lp,KB,'stroke="#ffd84d" stroke-width="3" stroke-dasharray="6 5" pointer-events="none"')+KNOB(KB,'kb');
+      if(!S.used)s+=hint(A.x,A.y,B.x,B.y);else if(dA&&!uB&&!dB)s+=hint(Lp.x,Lp.y,T.x,T.y);
+      return s},
+    fx(W,H){const{u,yA,yB}=lay(W,H);let s='';
+      if(S.won||S.part)s+=`<text class="fx fs" x="${f(W/2)}" y="${f(yA+2*u+46)}" text-anchor="middle">arctan ½ + arctan ⅓ = π/4</text>`;
+      if(S.won)s+=FX(W,yB+6*u+52,['arctan 1 + arctan 2 + arctan 3 = π']);
+      return s}});
+  S.L=L;S.draw();return{resize:S.draw};
+}
+
+/* 9. 런: D에서 BA에 수직인 자를 대면 닮은 두 직각삼각형 → tan(α − β) */
+function K9(c){
+  let al=.95,be=.5,ps=2.98,dn=false;const L={};
+  const lay=(W,H)=>{const U=Math.min((W-50)/2.6,(H-340)/2.25),ox=25,oy=110+2.22*U;return{U,ox,oy,...MP(ox,oy,U)}};
+  const fix=()=>{be=cl(be,.2,al-.25);if(Math.tan(al)*Math.tan(be)>1.55)be=Math.atan(1.55/Math.tan(al))};
+  const S=scene(c,{
+    move(d){const q=L.inv(d.m);
+      if(d.h==='A'){al=cl(Math.atan(q.y),.6,1.12);fix()}
+      if(d.h==='D'){be=Math.atan(Math.max(q.y,.01));fix()}
+      if(d.a==='rk'&&!dn){ps=cl(Math.atan2(q.y-Math.tan(be),q.x-1),PI/2+.15,PI+.1);if(Math.abs(ps-al-PI/2)<.025){ps=al+PI/2;dn=true;S.win()}}},
+    up(d){if(d.a==='rk'&&!dn&&Math.abs(ps-al-PI/2)<.09){ps=al+PI/2;dn=true;S.win()}},
+    draw(W,H){const{U,V,inv}=lay(W,H);L.inv=inv;
+      const ta=Math.tan(al),tb=Math.tan(be),B=V(0,0),C=V(1,0),A=V(1,ta),D=V(1,tb),ca=Math.cos(al),sa=Math.sin(al),pe=ca+tb*sa,E=V(pe*ca,pe*sa),F=V(1+ta*tb,0);
+      if(dn)ps=al+PI/2;
+      const dir=(r)=>V(1+r*Math.cos(ps),tb+r*Math.sin(ps)),RK=dir(.62);L.RK=RK;L.RT=V(1+.62*Math.cos(al+PI/2),tb+.62*Math.sin(al+PI/2));
+      let s=SOL([B,D,A],'gY','fill-opacity=".55"')+SOL([B,C,D],'gB','fill-opacity=".45"');
+      if(dn)s+=SOL([A,E,D],'gR','fill-opacity=".75"')+SOL([D,C,F],'gO','fill-opacity=".6"')+WL(E,F,2.5)+WL(C,F,2.5)+RA(E,B,D,8)+ANG(D,E,A,20,'α','#fff',32)+ANG(D,C,F,22,'α','#fff',34)+
+        TX((C.x+F.x)/2,C.y+18,'tan α tan β')+PTL(E,'E',-12,-10)+PTL(F,'F',4,16);
+      else s+=LN(dir(1.1),dir(-2.3),'stroke="#fff" stroke-opacity=".16" stroke-width="12" pointer-events="none"')+LN(dir(1.1),dir(-2.3),'stroke="#fff" stroke-opacity=".7" stroke-width="1.5" stroke-dasharray="5 5" pointer-events="none"');
+      s+=WL(B,C,2.5)+WL(C,A,2.5)+WL(B,A,2.5)+WL(B,D,2)+RA(C,B,A,9);
+      s+=ANG(B,C,D,34,'β','#7ad0ff',46)+ANG(B,D,A,58,'α−β','#ffd84d',82);
+      s+=TX((B.x+C.x)/2,B.y+18,'1')+VL(C,D,'tan β',13)+VL(D,A,'tan α − tan β',13);
+      s+=PTL(B,'B',-4,16)+PTL(C,'C',-10,14)+PTL(A,'A',12,-6)+PTL(D,'D',-12,-8);
+      s+=HD(A,'A')+HD(D,'D');if(!dn)s+=KNOB(RK,'rk');
+      if(!S.used)s+=hint(RK.x,RK.y,L.RT.x,L.RT.y);
+      return s},
+    fx(W,H){const{oy}=lay(W,H);return FX(W,oy+66,['BF / BE = AD / DE','tan(α − β) = DE / BE = AD / BF','= (tan α − tan β) / (1 + tan α tan β)'])}});
+  S.L=L;S.draw();return{resize:S.draw};
+}
+
+/* 10. 스즈키: B에서 OB에 수직, E에서 수평 → AC − AB = BD + DC */
+function K10(c){
+  let al=1.0,be=.5,k1=0,k2=0,d1=false,d2=false,u2=false;const L={};
+  const lay=(W,H)=>{const U=Math.min((W-60)*.47,(H-330)/2.3),ox=34,oy=84+2.28*U;return{U,ox,oy,...MP(ox,oy,U)}};
+  const geo=()=>{const tb=Math.tan(be),ta=Math.tan(al),t=Math.tan(al-be),L1=t/Math.cos(be),E=P2(1-L1*Math.sin(be),tb+L1*Math.cos(be));return{ta,tb,t,L1,E,L2:1-E.x}};
+  const S=scene(c,{
+    move(d){const q=L.inv(d.m),g=geo();
+      if(d.h==='a'){al=cl(Math.atan2(q.y,q.x),.7,1.15);be=Math.min(be,al-.25)}
+      if(d.h==='b')be=cl(Math.atan2(q.y,q.x),.25,al-.25);
+      if(d.a==='k1'&&!d1){k1=cl(((q.x-1)*-Math.sin(be)+(q.y-g.tb)*Math.cos(be))/g.L1);if(k1>.93){k1=1;d1=true}}
+      if(d.a==='k2'&&d1&&!d2){u2=true;k2=cl((q.x-g.E.x)/g.L2);if(k2>.93){k2=1;d2=true;S.win()}}},
+    up(d){if(d.a==='k1'&&!d1)backTo(S,()=>k1,v=>k1=v);if(d.a==='k2'&&!d2)backTo(S,()=>k2,v=>k2=v)},
+    draw(W,H){const{U,V,inv}=lay(W,H);L.inv=inv;const g=geo();
+      const O=V(0,0),A=V(1,0),B=V(1,g.tb),C=V(1,g.ta),E=V(g.E.x,g.E.y),D=V(1,g.E.y);
+      const K1=lerp(B,E,Math.max(k1,.12)),K2=lerp(E,D,Math.max(k2,.15));Object.assign(L,{K1,K2,E,D});
+      let s=WL(O,V(1.3,0),1.5,'#ffffff80')+WL(O,V(0,g.ta+.15),1.5,'#ffffff80')+WL(A,V(1,g.ta+.12),2.5);
+      s+=SOL([O,A,B],'gB','fill-opacity=".5"')+SOL([O,B,C],'gY','fill-opacity=".45"')+RA(A,O,B,9);
+      s+=WL(O,C,2.5)+WL(O,B,2.5);
+      if(d1)s+=SOL([B,E,D],'gO','fill-opacity=".7"')+WL(B,E,2.5,'#ff8a6e')+RA(B,O,E,8)+ANG(B,C,E,14,'β','#fff',24)+SL(B,E,'sec β tan(α − β)',13,D);
+      else s+=LN(B,K1,'stroke="#ff8a6e" stroke-width="3" stroke-dasharray="6 5" pointer-events="none"');
+      if(d2)s+=SOL([E,D,C],'gR','fill-opacity=".7"')+WL(E,D,2.5,'#ffd84d')+RA(D,E,A,8)+ANG(E,D,C,16,'α','#fff',26);
+      else if(d1)s+=LN(E,K2,'stroke="#ffd84d" stroke-width="3" stroke-dasharray="6 5" pointer-events="none"');
+      s+=ANG(O,A,B,40,'β','#7ad0ff',52)+ANG(O,A,C,64,'α','#ffd84d',78);
+      const rx=A.x+12,br=(y0,y1,t)=>LN(P2(rx-4,y0),P2(rx+4,y0),'stroke="#fff" stroke-width="1.5"')+TX(rx+6,(y0+y1)/2,t,'ll','style="text-anchor:start;font-size:13px"');
+      s+=br(A.y,B.y,'tan β');if(d2)s+=br(B.y,D.y,'tan(α − β)')+br(D.y,C.y,'tan(α − β) tan β tan α');s+=LN(P2(rx-4,C.y),P2(rx+4,C.y),'stroke="#fff" stroke-width="1.5"');
+      s+=PTL(O,'O',-10,12)+PTL(A,'A',-12,14)+PTL(B,'B',-14,6)+PTL(C,'C',-12,-6);if(d1)s+=PTL(E,'E',-12,-8);if(d2)s+=PTL(D,'D',-12,12);
+      s+=HD(V(.6*Math.cos(al),.6*Math.sin(al)),'a')+HD(V(.92*Math.cos(be),.92*Math.sin(be)),'b');
+      if(!d1)s+=KNOB(K1,'k1');else if(!d2)s+=KNOB(K2,'k2');
+      if(!S.used)s+=hint(K1.x,K1.y,E.x,E.y);else if(d1&&!u2)s+=hint(K2.x,K2.y,D.x,D.y);
+      return s},
+    fx(W,H){const{oy}=lay(W,H);return FX(W,oy+62,['AC − AB = BD + DC','tan α − tan β = tan(α−β) + tan α tan β tan(α−β)','tan(α − β) = (tan α − tan β) / (1 + tan α tan β)'])}});
+  S.L=L;S.draw();return{resize:S.draw};
+}
+
+/* 11. RBN: 한 그림, 여섯 항등식 — 삼각형을 붙이고, P를 돌려 합↔차, 밑변이 1이 되게 늘이기 */
+function K11(c){
+  const al=.6,be=.35,cA=Math.cos(al),cB=Math.cos(be),sB=Math.sin(be),kmax=1/(cA*cB);
+  let placed=false,ph=0,sc=0,off=null,uK=false,uP=false,st=0;const found=[],keys=new Set(),L={};
+  const IDS={'+0':['sin(α+β) = sin α cos β + cos α sin β','cos(α+β) = cos α cos β − sin α sin β'],'+1':['tan(α+β) = (tan α + tan β) / (1 − tan α tan β)'],
+    '-0':['sin(α−β) = sin α cos β − cos α sin β','cos(α−β) = cos α cos β + sin α sin β'],'-1':['tan(α−β) = (tan α − tan β) / (1 + tan α tan β)']};
+  /* 위 왼쪽, 위 오른쪽, 오른쪽 아래, 오른쪽 위, 밑변, 왼쪽 */
+  const LAB={'+0':['cos(α+β)','sin α sin β','sin α cos β','cos α sin β','cos α cos β','sin(α+β)'],'+1':['1 − tan α tan β','tan α tan β','tan α','tan β','1','tan α + tan β'],
+    '-0':['sin(α−β)','cos α sin β','cos α cos β','sin α sin β','sin α cos β','cos(α−β)'],'-1':['tan α − tan β','tan β','1','tan α tan β','tan α','1 + tan α tan β']};
+  const lay=(W,H)=>{const U=Math.min((W-70)/1.1,(H-380)/1.3),ox=36,oy=84+1.27*U;return{U,ox,oy,...MP(ox,oy,U)}};
+  const tri=(p,k)=>{const fi=al+p*(PI/2-2*al),P=P2(cB*Math.cos(fi)*k,cB*Math.sin(fi)*k),T=P2(Math.cos(fi+be)*k,Math.sin(fi+be)*k);return{fi,P,T}};
+  const rec=()=>{if(!placed||(sc>0&&sc<1)||(ph>0&&ph<1))return;const key=(ph?'-':'+')+sc;if(keys.has(key))return;keys.add(key);st=found.length;found.push(...IDS[key]);S.part=true;if(keys.size===4)S.win();S.draw()};
+  const S=scene(c,{
+    down(d){if(d.a==='pc')d.o0={...off};if(d.a==='ks')uK=true;if(d.h==='P')uP=true},
+    move(d){const q=L.inv(d.m);
+      if(d.a==='pc'&&!placed)off=P2(d.o0.x+d.m.x-d.m0.x,d.o0.y+d.m.y-d.m0.y);
+      if(d.a==='ks'){const k=cl((d.m.x-L.ox)/(L.U*tri(ph,1).P.x),1,kmax);sc=(k-1)/(kmax-1)}
+      if(d.h==='P')ph=cl((Math.atan2(q.y,q.x)-al)/(PI/2-2*al))},
+    up(d){
+      if(d.a==='pc'&&!placed){if(Math.hypot(off.x,off.y)<.2*L.U){placed=true;const a={...off};S.anim(220,e=>off=P2(a.x*(1-e),a.y*(1-e)),rec)}}
+      if(d.a==='ks'){const a=sc,t=sc>.5?1:0;S.anim(200,e=>sc=a+(t-a)*e,rec)}
+      if(d.h==='P'){const a=ph,t=ph>.5?1:0;S.anim(220,e=>ph=a+(t-a)*e,rec)}},
+    draw(W,H){const l=lay(W,H),{U,V,inv}=l;Object.assign(L,{inv,U,ox:l.ox});if(!off)off=P2(.3*U,.62*U);
+      const k=1+sc*(kmax-1),g=tri(ph,k),O=V(0,0),P=V(g.P.x,g.P.y),T=V(g.T.x,g.T.y),Ff=V(g.P.x,0);
+      const R1=V(g.P.x,0),R2=V(g.P.x,g.T.y),R3=V(0,g.T.y),show=(sc<.02||sc>.98)&&(ph<.02||ph>.98),key=(ph>.5?'-':'+')+(sc>.5?1:0),one=sc>.5;
+      L.pc=cen([add(O,off),add(P,off),add(T,off)]);L.slot=cen([O,P,T]);L.P=P;L.Pd=V(cB*Math.cos(PI/2-al),cB*Math.sin(PI/2-al));
+      let s='';
+      if(placed){s+=PG([O,R1,R2,R3],'fill="#fff" fill-opacity=".05" stroke="#fff" stroke-width="2" pointer-events="none"')+SQ([O,T,R3],'gB',.18)+SQ([T,R2,P],'gR',.45)+LN(T,P2(T.x,O.y),DASH);
+        const r=cB*k*U;s+=`<path d="M${f(O.x+r*Math.cos(al))} ${f(O.y-r*Math.sin(al))}A${f(r)} ${f(r)} 0 0 0 ${f(O.x+r*Math.sin(al))} ${f(O.y-r*Math.cos(al))}" fill="none" stroke="#ffd84d" stroke-opacity=".5" stroke-width="2" stroke-dasharray="3 6" pointer-events="none"/>`}
+      else if(S.used)s+=PG([O,P,T],'fill="#ffffff0d" stroke="#ffffff80" stroke-width="2" stroke-dasharray="6 6" pointer-events="none"');
+      s+=SOL([O,Ff,P],'gB')+RA(Ff,O,P,8);
+      const O1=add(O,off),P1=add(P,off),T1=add(T,off);
+      s+=SOL([O1,P1,T1],'gO',placed?'pointer-events="none"':'data-a="pc" class="sq"')+RA(P1,O1,T1,8);
+      if(show||!placed){s+=SL(O,P,one?'sec α':'cos β',12,T)+SL(P1,T1,one?'sec α tan β':'sin β',12,O1)+SL(O1,T1,one?'sec α sec β':'1',12,P1);
+        if(ph<.5)s+=ANG(O,Ff,P,40,'α','#fff',52)+ANG(O1,P1,T1,64,'β','#fff',78);else s+=ANG(O,P,R3,34,'α','#fff',46)+ANG(O,P,T,60,'β','#fff',74)}
+      if(placed&&show){const Lb=LAB[key];
+        s+=TX((R3.x+T.x)/2,R3.y-13,Lb[0],'ll',SM)+TX((T.x+R2.x)/2,R3.y-13,Lb[1],'ll',SM)+VL(R1,P,Lb[2],14)+VL(P,R2,Lb[3],14)+TX((O.x+R1.x)/2,O.y+17,Lb[4],'ll',SM)+VL(O,R3,Lb[5],-14)}
+      if(placed)s+=HD(P,'P')+KNOB(R1,'ks');
+      if(!S.used)s+=hint(L.pc.x,L.pc.y,L.slot.x,L.slot.y);
+      else if(placed&&!uP)s+=hint(P.x,P.y,L.Pd.x,L.Pd.y);
+      else if(placed&&!uK)s+=hint(R1.x,R1.y,R1.x+.3*U,R1.y);
+      return s},
+    fx(W,H){const{oy}=lay(W,H);return found.map((t,i)=>`<text class="fx fs" style="${i<st?'animation:none':'animation-delay:'+f((i-st)*.4)+'s'}" x="${f(W/2)}" y="${f(oy+50+i*30)}" text-anchor="middle">${t}</text>`).join('')}});
+  S.L=L;S.draw();return{resize:S.draw};
+}
+
+/* 성공 축하 종이 조각 */
+const cv=$('#conf'),g2=cv.getContext('2d');let parts=[],raf=0;
+function burst(){if(reduce)return;const dp=devicePixelRatio||1;cv.width=innerWidth*dp;cv.height=innerHeight*dp;g2.setTransform(dp,0,0,dp,0,0);
+  const cs=['#ef4b3f','#2f78ea','#ffc21a','#ff8a2a','#ffffff'];
+  for(let i=0;i<100;i++)parts.push({x:innerWidth/2,y:innerHeight*.45,vx:(Math.random()-.5)*13,vy:-Math.random()*12-3,r:Math.random()*PI,vr:(Math.random()-.5)*.4,c:cs[i%5],s:6+Math.random()*7,l:1});
+  if(!raf)raf=requestAnimationFrame(tick)}
+function tick(){g2.clearRect(0,0,innerWidth,innerHeight);parts=parts.filter(p=>p.l>0);
+  parts.forEach(p=>{p.vy+=.35;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;p.l-=.012;g2.save();g2.globalAlpha=Math.max(0,p.l);g2.translate(p.x,p.y);g2.rotate(p.r);g2.fillStyle=p.c;
+    g2.beginPath();g2.moveTo(0,0);g2.arc(0,0,p.s,-.4,.4);g2.closePath();g2.fill();g2.restore()});
+  raf=parts.length?requestAnimationFrame(tick):0}
+
+
+mk(1,K1);mk(2,K2);mk(3,K3);mk(4,K4);mk(5,K5);mk(6,K6);mk(7,K7);mk(8,K8);mk(9,K9);mk(10,K10);mk(11,K11);
+}
+</script>
+</body>
+</html>
