@@ -317,31 +317,43 @@ function N6(c){
   vswipe(c,()=>false);
   const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],crs=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
   const cen=P=>{const s=[0,0,0];P.forEach(p=>{s[0]+=p[0];s[1]+=p[1];s[2]+=p[2]});return s.map(v=>v/P.length)};
+  const rot=(p,a)=>{const c=Math.cos(a),s=Math.sin(a);return[p[0]*c-p[1]*s,p[0]*s+p[1]*c,p[2]]};
   function draw(){
     const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
     const U=Math.min((W-30)/7.6,H*.5/6.4),cx=W/2,cy=H*.36;
-    const pr=p=>({x:cx+(p[0]*ca-p[1]*sa)*U,y:cy+((p[0]*sa+p[1]*ca)*sb-(p[2]-n/2)*cb)*U});
+    const q=p=>({x:(p[0]*ca-p[1]*sa)*U,y:((p[0]*sa+p[1]*ca)*sb-(p[2]-n/2)*cb)*U});
+    const pr=p=>{const v=q(p);return{x:cx+v.x,y:cy+v.y}};
     const e=ease(cl((t-.12)/.88)),aS=1-cl(t/.22),aP=cl(t/.14);
     const F=[];
-    const addPiece=(faces,off,col,al)=>{if(al<=0)return;const all=[];faces.forEach(fc=>all.push(...fc));const pc=cen(all);
-      faces.forEach(fc=>{const P=fc.map(p=>[p[0]+off[0],p[1]+off[1],p[2]+off[2]]),fcn=cen(P);let nv=crs(sub(fc[1],fc[0]),sub(fc[2],fc[0]));
-        if(dot(nv,sub(cen(fc),pc))<0)nv=nv.map(v=>-v);const ln=Math.hypot(...nv);nv=nv.map(v=>v/ln);if(dot(nv,VW)<=1e-6)return;
-        const sh=.55+.45*Math.max(0,dot(nv,LT));F.push({d:dot(fcn,VW),P,col:col.map(v=>Math.round(v*sh)),al})})};
-    slabs.forEach(b=>addPiece(b,[0,0,0],[255,205,70],aS));
-    addPiece(pyr,[0,0,0],[120,175,255],aP);
-    wedges.forEach(w=>{const nv=rz([1,0,0],w.s);addPiece(w.f,[nv[0]*1.35*e,nv[1]*1.35*e,0],[255,150,80],aP)});
-    corners.forEach(w=>{const nv=rz([1,1,0],w.s);addPiece(w.f,[nv[0]*1.35*e,nv[1]*1.35*e,.0],[240,75,60],aP*cl((t-.5)/.3))});
+    /* 묶음: 조각들을 ang 만큼 돌리고, 화면에서 tg 로 옮기며 sc 배로 */
+    const addGroup=(pieces,ang,tg,sc,ee,col,al)=>{if(al<=0)return;
+      const R=pieces.map(fs=>fs.map(fc=>fc.map(p=>rot(p,ang))));let sx=0,sy=0,m=0;
+      R.forEach(fs=>fs.forEach(fc=>fc.forEach(p=>{const v=q(p);sx+=v.x;sy+=v.y;m++})));sx/=m;sy/=m;
+      const ox=cx+sx+(tg.x-cx-sx)*ee,oy=cy+sy+(tg.y-cy-sy)*ee,S=1+(sc-1)*ee;
+      R.forEach(fs=>{const all=[];fs.forEach(fc=>all.push(...fc));const pc=cen(all);
+        fs.forEach(fc=>{let nv=crs(sub(fc[1],fc[0]),sub(fc[2],fc[0]));if(dot(nv,sub(cen(fc),pc))<0)nv=nv.map(v=>-v);
+          const ln=Math.hypot(...nv);nv=nv.map(v=>v/ln);if(dot(nv,VW)<=1e-6)return;
+          const sh=.55+.45*Math.max(0,dot(nv,LT));
+          F.push({d:dot(cen(fc),VW),P:fc.map(p=>{const v=q(p);return{x:ox+(v.x-sx)*S,y:oy+(v.y-sy)*S}}),col:col.map(v=>Math.round(v*sh)),al})})})};
+    const SC=.74,yP=H*.2,yR=H*.5;
+    addGroup(slabs,0,{x:cx,y:cy},1,0,[255,205,70],aS);
+    addGroup([pyr],0,{x:cx,y:yP},SC,e,[120,175,255],aP);
+    const aC=aP*cl((t-.3)/.3);
+    for(let s=0;s<4;s++){const ang=(1-s)*Math.PI/2*e;
+      addGroup(wedges.filter(w=>w.s===s).map(w=>w.f),ang,{x:W*.36,y:yR},SC,e,[255,150,80],aP);
+      addGroup(corners.filter(w=>w.s===s).map(w=>w.f),ang,{x:W*.82,y:yR},SC,e,[240,75,60],aC)}
     F.sort((a,b)=>a.d-b.d);
     let s='';
-    F.forEach(q=>{s+=pth(q.P.map(pr),`fill="rgb(${q.col.join(',')})" fill-opacity="${f(q.al)}" stroke="#fff" stroke-opacity="${f(.55*q.al)}" stroke-width="1.2" stroke-linejoin="round"`)});
-    /* n 표시 */
+    F.forEach(k=>{s+=pth(k.P,`fill="rgb(${k.col.join(',')})" fill-opacity="${f(k.al)}" stroke="#fff" stroke-opacity="${f(.55*k.al)}" stroke-width="1.2" stroke-linejoin="round"`)});
     const lo=1-cl(t/.2);
     if(lo>0){const a=pr([n/2,n/2,0]),b=pr([n/2,-n/2,0]);s+=T((a.x+b.x)/2+26,(a.y+b.y)/2+30,'n','lab',`opacity="${f(lo)}"`);
-      const p=pr([-n/2,n/2,0]),q=pr([-n/2,n/2,n]);s+=T(Math.min(p.x,q.x)-30,(p.y+q.y)/2,'n','lab',`opacity="${f(lo)}" text-anchor="end"`)}
-    if(won){const y=Math.min(H-120,cy+4.3*U+20);
+      const p=pr([-n/2,n/2,0]),k=pr([-n/2,n/2,n]);s+=T(Math.min(p.x,k.x)-30,(p.y+k.y)/2,'n','lab',`opacity="${f(lo)}" text-anchor="end"`)}
+    const le=cl((e-.8)/.2);
+    if(le>0){s+=T(W*.09,yR+8,'+ 4 ×','lab',`opacity="${f(le)}" fill="#ffb46a" font-size="22"`)+T(W*.66,yR+8,'− 4 ×','lab',`opacity="${f(le)}" fill="#ff7a5c" font-size="22"`)}
+    if(won){const y=H*.7;
       s+=fxT(W/2,y,'1²+2²+3² = <tspan fill="#9cc4ff">9</tspan> + <tspan fill="#ffb46a">6</tspan> − <tspan fill="#ff7a5c">1</tspan>',{fs:26});
-      s+=fxT(W/2,y+46,'<tspan fill="#9cc4ff">n³/3</tspan> + <tspan fill="#ffb46a">n(n+1)/2</tspan> − <tspan fill="#ff7a5c">n/3</tspan>',{fs:20,dl:.4});
-      s+=fxT(W/2,y+86,'= n(n+1)(2n+1)/6',{fs:22,dl:.8})}
+      s+=fxT(W/2,y+44,'<tspan fill="#9cc4ff">n³/3</tspan> + <tspan fill="#ffb46a">n(n+1)/2</tspan> − <tspan fill="#ff7a5c">n/3</tspan>',{fs:20,dl:.4});
+      s+=fxT(W/2,y+82,'= n(n+1)(2n+1)/6',{fs:22,dl:.8})}
     if(!used)s+=hint(W*.2,H*.8,W*.8,H*.8);
     g.innerHTML=s;
   }

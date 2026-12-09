@@ -275,7 +275,7 @@ function G4(c){
     under:({V,U})=>{const Q=p=>{const v=V(p[0],p[1]);return[v.x,v.y]};let o='';
       const dd=[...Array(12)].map((_,k)=>Q(Vt(k)));
       o+=P2([[-1,-1],[1,-1],[1,1],[-1,1]].map(Q),'fill="#ffffff06" stroke="#fff" stroke-opacity=".55" stroke-width="1.5" stroke-dasharray="6 5"');
-      [9,6,3].forEach(k=>{o+=P2([[0,0],Vt(k),Vt(k+1),Vt(k+2),Vt(k+3)].map(Q),'fill="url(#gY)" fill-opacity=".32" stroke="none"')});
+      [9,6,3].forEach(k=>{o+=P2([[0,0],Vt(k),Vt(k+1),Vt(k+2),Vt(k+3)].map(Q),'fill="#9cc4ff" fill-opacity=".14" stroke="none"')});
       let ln='';for(let j=0;j<12;j++){const e=Q(Et(j)),a=Q(Vt(j)),b=Q(Vt(j+1)),O=Q([0,0]);ln+=`M${f(O[0])} ${f(O[1])}L${f(e[0])} ${f(e[1])}M${f(a[0])} ${f(a[1])}L${f(e[0])} ${f(e[1])}L${f(b[0])} ${f(b[1])}`}
       [[1,-1,1,0,0,-1,-1,-2],[-1,-1,-1,0,0,-1,7,8],[-1,1,-1,0,0,1,5,4],[1,1,1,0,0,1,1,2]].forEach(([cx,cy,ax,ay,bx,by,p,q])=>{const C=Q([cx,cy]),P=Q(Vt(p)),R=Q(Vt(q)),A=Q([ax,ay]),B=Q([bx,by]);
         ln+=`M${f(A[0])} ${f(A[1])}L${f(P[0])} ${f(P[1])}L${f(C[0])} ${f(C[1])}L${f(R[0])} ${f(R[1])}L${f(B[0])} ${f(B[1])}M${f(P[0])} ${f(P[1])}L${f(R[0])} ${f(R[1])}`});

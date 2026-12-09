@@ -262,7 +262,7 @@ function T3(c){
       const lt=P2(-sp,0),rt=P2(sp,0),Lv=P2(cx-h/Math.tan(x)-sp,D.y),Rv=P2(cx+h*Math.tan(y)+sp,D.y),Tl=add(T,lt),Dl=add(D,lt),Tr=add(T,rt),Dr=add(D,rt),G=P2(cx,D.y-h/3);
       let s='';
       if(S.won){s+=SOL([Tl,Lv,Dl],'gB')+SOL([Tr,Dr,Rv],'gO')+RA(Dl,Lv,Tl)+RA(Dr,Rv,Tr);
-        s+=SL(Lv,Dl,'a cos x',16,Tl)+SL(Dr,Rv,'b sin y',16,Tr)+VL(Dl,Tl,'a sin x',13)+VL(Dr,Tr,'b cos y',-13)}
+        s+=SL(Lv,Dl,'a cos x',16,Tl)+SL(Dr,Rv,'b sin y',16,Tr)+VL(Dl,Tl,'b cos y',13)+VL(Dr,Tr,'a sin x',-13)}
       else{s+=SOL([T,Lv,Rv],'gY')+LN(T,D,'stroke="#fff" stroke-opacity=".35" stroke-width="1.5" stroke-dasharray="3 5" pointer-events="none"')+RA(D,Rv,T,8);
         const E=P2(cx,T.y+k*h);if(k>0)s+=LN(T,E,'stroke="#fff" stroke-width="3" pointer-events="none"');
         s+=ANG(T,Lv,Rv,52,'','#ffd84d')+TX(T.x,T.y-62,'π/2 − (x−y)','al','style="fill:#ffd84d"');
@@ -284,7 +284,7 @@ function T4(c){
     move(d){const m=d.m;
       if(d.h==='L')al=cl(Math.atan2(L.J-m.x,L.h),.3,.95);
       if(d.h==='R')be=cl(Math.atan2(m.x-L.J-off.x,L.h),.3,.95);
-      if(d.a==='pc'&&!joined)off=P2(d.o0.x+d.m.x-d.m0.x,d.o0.y+d.m.y-d.m0.y)},
+      if(d.a==='pc'&&!joined){const gx=L.J+L.h*Math.tan(be)/3,gy=96+2*L.h/3;off=P2(cl(d.o0.x+d.m.x-d.m0.x,24-gx,c.svg.clientWidth-24-gx),cl(d.o0.y+d.m.y-d.m0.y,70-gy,c.svg.clientHeight-30-gy))}},
     up(d){if(d.a!=='pc'||joined)return;const a={...off};
       if(Math.hypot(off.x,off.y)<L.h*.5){joined=true;S.win();S.anim(220,e=>off=P2(a.x*(1-e),a.y*(1-e)))}},
     draw(W,H){
@@ -359,7 +359,7 @@ function T6(c){
       s+=SOL([O,Qr,Br],'gB','data-a="pc" class="sq"')+RA(Qr,O,Br)+ANG(O,Qr,Br,34,'α');
       s+=(k>0?SL(O,Qr,'b cos α',15,Br,'ll'):'')+VL(Qr,Br,'b sin α',14);
       s+=ANG(A,Q,O,30,'β')+ANG(O,B,A,62,'','#ffd84d')+TX(O.x-8,O.y-30,'π/2−(α+β)','al','style="fill:#ffd84d;text-anchor:end"')+SL(O,A,'a',14,Q)+SL(O,B,'b',11,Q,'al');
-      s+=k>0?TX((O.x+Q.x)/2+10,O.y-12,'a sin β'):TX((O.x+Q.x)/2,O.y+18,'b cos α = a sin β');s+=VL(B,A,'a cos β',14);
+      s+=k>0?TX((O.x+Q.x)/2+10,O.y-12,'a sin β'):TX((O.x+Q.x)/2,O.y+18,'b cos α = a sin β');s+=VL(Q,A,'a cos β',32);
       s+=HD(A,'A')+HD(B,'B');
       if(!S.used){const g=lerp(Q,B,.25),e=rotP(g,O,al);s+=hint(g.x-8,g.y,e.x-8,e.y)}
       return s},

@@ -95,7 +95,9 @@ const next=c=>setTimeout(()=>{if(Math.round(feed.scrollTop/feed.clientHeight)===
 function mk(i,fn){
   const ph=document.querySelector(`.ph[data-stage="${i}"]`),svg=ph.querySelector('svg.bd');
   const c={i,ph,svg,q:s=>ph.querySelector(s),cur:null};
-  c.start=()=>{svg.innerHTML=GRID;c.cur=fn(c);c.cur.resize()};
+  /* 다시 하기: 앞 판이 svg 에 건 리스너를 걷어 내고 새로 시작 */
+  const add=svg.addEventListener.bind(svg),L=[];svg.addEventListener=(...a)=>{L.push(a);add(...a)};
+  c.start=()=>{L.splice(0).forEach(a=>svg.removeEventListener(...a));svg.innerHTML=GRID;c.cur=fn(c);c.cur.resize()};
   ph.querySelector('.rs').onclick=()=>c.start();
   const ro=new ResizeObserver(()=>c.cur&&c.cur.resize());ro.observe(svg);
   c.start();
@@ -149,7 +151,7 @@ function S1(c){
     d={p,g,dx:p.x-pt.x,dy:p.y-pt.y,sx:pt.x,sy:pt.y,mv:false}});
   gP.addEventListener('pointermove',e=>{if(!d)return;const pt=loc(svg,e);
     if(!d.mv&&Math.hypot(pt.x-d.sx,pt.y-d.sy)>7){d.mv=true;if(d.p.slot>=0){slots[d.p.slot].p=-1;d.p.slot=-1;bg()}}
-    if(d.mv){d.p.x=Math.max(0,Math.min(W,pt.x+d.dx));d.p.y=Math.max(0,Math.min(H,pt.y+d.dy));d.p.moved=true;place(d.p)}});
+    if(d.mv){d.p.x=Math.max(14,Math.min(W-14,pt.x))+d.dx;d.p.y=Math.max(14,Math.min(H-14,pt.y))+d.dy;d.p.moved=true;place(d.p)}});
   const up=()=>{if(!d)return;const{p,g,mv}=d;d=null;g.classList.remove('drag');
     if(!mv){if(p.slot>=0)return;p.rot=p.rot===-90?90:p.rot===90?-90:(Math.sin(p.rot*PI/180)<0?-90:90);place(p);return}
     /* 조각 무게중심(꼭짓점에서 0.42R)이 빈 칸 무게중심과 가까우면 칸 방향으로 돌며 쏙 들어감 */

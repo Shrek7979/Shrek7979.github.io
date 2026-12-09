@@ -146,7 +146,10 @@ const next=c=>setTimeout(()=>{if(Math.round(feed.scrollTop/feed.clientHeight)===
 function mk(i,fn){
   const ph=document.querySelector(`.ph[data-stage="${i}"]`),svg=ph.querySelector('svg.bd');
   const c={i,ph,svg,q:s=>ph.querySelector(s),cur:null};
-  c.start=()=>{svg.innerHTML=GRID;c.cur=fn(c);c.cur.resize()};
+  /* ↺ 로 다시 시작하면 앞 판의 리스너를 모두 떼어 낸다 */
+  let ac=null;const add=svg.addEventListener.bind(svg);
+  svg.addEventListener=(t,h,o)=>add(t,h,{...(o&&typeof o==='object'?o:{}),signal:ac.signal});
+  c.start=()=>{if(ac)ac.abort();ac=new AbortController();svg.innerHTML=GRID;c.cur=fn(c);c.cur.resize()};
   ph.querySelector('.rs').onclick=()=>c.start();
   new ResizeObserver(()=>c.cur&&c.cur.resize()).observe(svg);
   c.start();
@@ -301,7 +304,7 @@ function puzzle(c,cfg){
     d={p,g,dx:q.x-pt.x,dy:q.y-pt.y,sx:pt.x,sy:pt.y,mv:false}});
   gP.addEventListener('pointermove',e=>{if(!d)return;const pt=loc(svg,e);
     if(!d.mv&&Math.hypot(pt.x-d.sx,pt.y-d.sy)>7){d.mv=true;if(d.p.slot>=0){slots[d.p.slot].p=-1;d.p.slot=-1;bg()}}
-    if(d.mv){d.p.x=(cl(pt.x+d.dx,0,W)-ox)/U;d.p.y=(cl(pt.y+d.dy,0,H)-oy)/U;place(d.p)}});
+    if(d.mv){const m=cenU(d.p,0,0,d.p.rot);/* 조각 가운데가 화면 안에 남도록 */d.p.x=(cl(pt.x+d.dx+m.x*U,24,W-24)-ox)/U-m.x;d.p.y=(cl(pt.y+d.dy+m.y*U,24,H-24)-oy)/U-m.y;place(d.p)}});
   const up=()=>{if(!d)return;const{p,g,mv}=d;d=null;g.classList.remove('drag');if(!mv)return;
     const m=cenU(p,p.x,p.y,p.rot);let bi=-1,bd=1e9;
     slots.forEach((t,k)=>{if(t.p>=0||!t.ok.includes(p.i))return;const q=cenU(p,t.x,t.y,t.rot),dd=Math.hypot(q.x-m.x,q.y-m.y);if(dd<bd){bd=dd;bi=k}});
@@ -371,7 +374,7 @@ function G2(c){
 /* 3. 홀수의 제곱 = 두 삼각수의 차: 정사각형 귀퉁이 Tₙ 을 옮기고 Tₙ 하나를 더하면 T₃ₙ₊₁ */
 function G3(c){
   const n=4,N=3*n+1,S=2*n+1,A=[];for(let r=0;r<n;r++)for(let x=0;x+r<n;x++)A.push([x,r]);
-  const top=[],bot=[];for(let r=0;r<n;r++){for(let x=N-1-r;x<N;x++)top.push([x,r]);for(let x=0;x<=r;x++)bot.push([x,N-n+r])}
+  const top=[],bot=[];for(let r=0;r<n;r++){for(let x=N-1-r;x<N;x++)top.push([x,r]);for(let x=n-1-r;x<n;x++)bot.push([x,N-n+r])}
   const mk=(x,y)=>({pts:outline(A),beads:A.map(([a,b])=>[a+.5,b+.5]),fill:'gY',x,y,rot:0,lab:[],op:.22});
   const pcs=[mk(n,n),mk(0,0)],slots=[{...fit(A,top),ok:[0,1]},{...fit(A,bot),ok:[0,1]}];
   const inA=(x,y)=>x>=n&&y>=n&&(x-n)+(y-n)<n;
@@ -457,7 +460,7 @@ function G5(c){
 /* 6. 삼각수의 교대합: T₄ 를 T₅ 에, T₂ 를 T₃ 에 겹쳐 지우면 남는 줄 1, 3, 5 → 마름모 n² */
 function G6(c){
   const svg=c.svg,g=el('g');svg.append(g);const tri=m=>{const P=[];for(let r=0;r<m;r++)for(let p=0;p<=r;p++)P.push([p-r/2,r*R3,r]);return P};
-  const top={1:[-4.4,0],3:[-1.6,0],5:[2.6,0]},mv={2:{x:-2.6,y:5.2,to:3},4:{x:2.2,y:5.2,to:5}},snapd={2:false,4:false};
+  const top={1:[-4.4,0],3:[-1.6,0],5:[2.6,0]},mv={2:{x:-2.6,y:5.9,to:3},4:{x:2.2,y:5.9,to:5}},snapd={2:false,4:false};
   let t=0,used=false,won=false,d=null,L={};
   svg.addEventListener('pointerdown',e=>{const tp=e.target.closest('.tp');if(!tp)return;const k=+tp.dataset.k;if(snapd[k])return;e.preventDefault();svg.setPointerCapture(e.pointerId);used=true;
     d={k,m:loc(svg,e),x:mv[k].x,y:mv[k].y}});
@@ -518,7 +521,7 @@ function G8(c){
   const rots=[0,0,0];[120,240].forEach(dg=>{const k=key(rot(R[0],dg));[1,2].forEach(i=>{if(key(R[i])===k)rots[i]=dg})});
   const m0=[R[0].reduce((a,q)=>a+q[0],0)/R[0].length,R[0].reduce((a,q)=>a+q[1],0)/R[0].length],loc0=R[0].map(([x,y])=>[x-m0[0],y-m0[1]]);
   const mkP=(x,y,r,fl)=>({...beadPiece(loc0,{x,y,rot:r,fill:fl,pad:.55}),lab:[[0,0,'22']],op:.3});
-  const pcs=[mkP(5,10.8,0,'gB'),mkP(5,14.3,180,'gY'),mkP(5,17.8,0,'gR')];
+  const pcs=[mkP(5,10.6,0,'gB'),mkP(5,14.7,180,'gY'),mkP(5,18,0,'gR')];
   const slots=rots.map(r=>{const q=rot([m0],r)[0];return{x:G[0]+q[0],y:G[1]+q[1],rot:r,ok:[0,1,2]}});
   return puzzle(c,{box:[-.6,-.6,N-1+.6,19.7],pcs,slots,hint:[2,0],snap:1.3,foot:100,
     under:({V})=>{const T=[[-.7,-.45],[N-1+.7,-.45],[(N-1)/2,(N-1)*R3+.85]].map(([x,y])=>V(x,y));return poly(T,'fill="#ffffff08" stroke="var(--yel)" stroke-width="2" stroke-dasharray="7 6"')},

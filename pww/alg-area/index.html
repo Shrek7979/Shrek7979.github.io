@@ -250,7 +250,7 @@ function A3(c){
     {pts:[[R,0],[Q,0],[Q,P],[0,P],[0,R],[R,R]],x:B2,y:C2,rot:0,fill:'gB',lab:[],grab:[(R+Q)/2,(R+P)/2]},
     {pts:SQ(P),x:4.9,y:0,rot:0,fill:'gR',lab:[[P/2,P/2,'(a+b−c)²']]},
     {pts:SQ(Q),x:8.2-Q,y:P+.3,rot:0,fill:'gY',lab:[[Q/2,Q/2,'(a−b+c)²']]},
-    {pts:SQ(R),x:6.6,y:T+.4,rot:0,fill:'gO',lab:[[R/2,R/2,'<tspan font-size="11">(a−b−c)²</tspan>']]}];
+    {pts:SQ(R),x:6.6,y:T+.4,rot:0,fill:'gO',lab:[[R/2,R/2,'<tspan font-size="10">(a−b−c)²</tspan>']]}];
   const slots=[{x:0,y:T,rot:0,ok:[0]},{x:P,y:T+Q,rot:0,ok:[1]},{x:0,y:T+Q,rot:0,ok:[2]},{x:P,y:T,rot:0,ok:[3]},{x:P,y:T+Q,rot:0,ok:[4]}];
   return puzzle(c,{box:[-.4,-1,8.5,13.7],pcs,slots,hint:[0,0],snap:.8,foot:160,
     under:({V})=>{let s=rectD(V,0,0,S,S,DASH)+tx(V(S/2,-.45),'a+b+c')+`<g style="filter:drop-shadow(3px 6px 0 rgba(0,0,0,.32))">${rectD(V,0,S-B2,B2,B2,SOLID('gV'))}${rectD(V,P,0,C2,C2,SOLID('gV'))}</g>`;
@@ -331,7 +331,7 @@ function D4(c){
         x.setSlots([{x:TX,y:Y0,w:r,h:s,ok:['R1','R2']},{x:TX+r,y:Y0+s,w:s,h:r,ok:['R1','R2']}]);return false}
       return true},
     under:({V,phase,done})=>{let t=tx(V(3.6,-1.45),'(a²+b²)(c²+d²)','lab');
-      t+=tx(V(.2+p/2,-.4),'ac')+tx(V(BX+q/2,-.4),'bd');
+      if(phase===0)t+=tx(V(.2+p/2,-.4),'ac');if(!done)t+=tx(V(BX+q/2,-.4),'bd');
       t+=rectD(V,TX,Y0,r+s,r+s,DASH)+tx(V(TX+r/2,Y0+r+s+.4),'ad')+tx(V(TX+r+s/2,Y0+r+s+.4),'bc')+tx(V(TX-.4,Y0+s/2),'bc')+tx(V(TX-.4,Y0+s+r/2),'ad');
       return t},
     over:({V,done,W})=>done?fxl(W,V(0,Y0+r+s).y+66,['(a²+b²)(c²+d²)','= (ad+bc)² + (bd−ac)²'],true,42):''});
@@ -361,7 +361,7 @@ function F6(c){
     {id:'y2',x:x,y:x,w:y,h:y,fill:'gY',lab:'y²'},
     {id:'xy1',x:0,y:0,w:x,h:y,fill:'gR',lab:'xy',drag:1},
     {id:'xy2',x:x,y:0,w:y,h:x,fill:'gR',lab:'xy',drag:1}];
-  return rk(c,{box:[-1,-1.2,7.3,5.4],foot:150,snap:1.4,items,
+  return rk(c,{box:[-1,-1.2,8,5.4],foot:150,snap:1.4,items,
     slots:[{x:SX,y:0,w:hs,h:s,ok:['xy1','xy2']},{x:SX+hs,y:0,w:hs,h:s,ok:['xy1','xy2']}],
     hint:k=>[['xy1',0],['sq',0],['K',0]][k.phase],
     onAll:k=>{if(k.phase===0){k.del('xy1');k.del('xy2');k.add({id:'sq',x:SX,y:0,w:s,h:s,fill:'gR',lab:'2xy',drag:1});k.setSlots([{x:R,y:0,w:s,h:s,ok:['sq']}]);return false}

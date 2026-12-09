@@ -143,11 +143,13 @@ const AB2='<tspan fill="#ff8a6e">a²</tspan> + <tspan fill="#ffd84d">b²</tspan>
 const C2='<tspan fill="#fff">c²</tspan>';
 
 /* 미션 성공 → 공식을 잠깐 보여 준 뒤 다음 장으로 */
-const next=c=>setTimeout(()=>{if(Math.round(feed.scrollTop/feed.clientHeight)===c.i-1&&c.i<reels.length)goReel(c.i)},2800);
+const next=c=>c.nt=setTimeout(()=>{if(Math.round(feed.scrollTop/feed.clientHeight)===c.i-1&&c.i<reels.length)goReel(c.i)},2800);
 function mk(i,fn){
   const ph=document.querySelector(`.ph[data-stage="${i}"]`),svg=ph.querySelector('svg.bd');
   const c={i,ph,svg,q:s=>ph.querySelector(s),cur:null};
-  c.start=()=>{svg.innerHTML=GRID;c.cur=fn(c);c.cur.resize()};
+  const add=svg.addEventListener.bind(svg);let ac=null;
+  svg.addEventListener=(t,h,o)=>add(t,h,{...(typeof o==='object'?o:{}),signal:ac.signal});
+  c.start=()=>{if(ac)ac.abort();ac=new AbortController();clearTimeout(c.nt);svg.innerHTML=GRID;c.cur=fn(c);c.cur.resize()};
   ph.querySelector('.rs').onclick=()=>c.start();
   new ResizeObserver(()=>c.cur&&c.cur.resize()).observe(svg);
   c.start();
@@ -300,7 +302,7 @@ function L4(c){
     [[a,h(a)],[b,fn(b)]].forEach(([x,y])=>{const P=M(x,0),Q=M(x,Math.max(y,fn(x)));s+=`<path d="M${f(P.x)} ${f(P.y)}V${f(Q.y)}" stroke="#fff" stroke-opacity=".7" stroke-width="1.5"/>`});
     [[A1,fa],[B1,fb]].forEach(([x,y])=>{const P=M(x,0),Q=M(x,y);s+=`<path d="M${f(P.x)} ${f(P.y)}V${f(Q.y)}" stroke="#fff" stroke-opacity=".7" stroke-width="1.5" stroke-dasharray="4 4"/><circle cx="${f(Q.x)}" cy="${f(Q.y)}" r="5" fill="#fff"/>`});
     const ty=M(0,0).y+20;s+=vl(M(a,0).x,ty,'a')+vl(M(A1,0).x,ty,ov('a'))+vl(M(B1,0).x,ty,ov('b'))+vl(M(b,0).x,ty,'b');
-    const pf=M(6.25,fn(6.25)),ph_=M(6.4,h(6.4));s+=vl(pf.x-30,pf.y-14,'y = f(x)','#fff',15)+vl(M(.9,0).x,M(0,h(.9)+.55).y,'y = h(x)','#8fbcff',15);
+    const pf=M(6.25,fn(6.25)),ph_=M(6.4,h(6.4));s+=vl(pf.x-30,pf.y-14,'y = f(x)','#fff',15)+vl(M(1.2,0).x,M(0,h(1.2)+.62).y,'y = h(x)','#8fbcff',15);
     const rot=P=>{const dx=P.x-Mm.x,dy=P.y-Mm.y,cs=Math.cos(phi),sn=Math.sin(phi);return{x:Mm.x+dx*cs-dy*sn,y:Mm.y+dx*sn+dy*cs}};
     const T=T0.map(p=>rot(M(...p)));
     s+=`<g style="filter:drop-shadow(3px 6px 0 rgba(0,0,0,.3))">${pl(T,'fill="url(#gR)" fill-opacity=".92" stroke="#fff" stroke-width="1.5"')}</g>`;
@@ -345,7 +347,7 @@ function L5(c){
     const fy=by+B;
     if(ph===0)o+=`<text class="big" x="${f(W/2)}" y="${f(fy+44)}">${Q.length} / 5</text>`;
     if(ph===0&&!used){const x=bx+.5*s,y=by+.5*s;o+=hint(x,y+30,x,y)}
-    if(ph===1&&!st.used)o+=hint(W/2-B*.35,fy+48,W/2+B*.35,fy+48);
+    if(ph===1&&!st.used)o+=hint(W*.13,fy+48,W*.87,fy+48);
     if(ph===1){const n=t<1?'5':'25';o+=`<text class="big" x="${f(W/2)}" y="${f(fy+44)}">${n} × ${n}</text>`}
     if(st.won)o+=fxt(W/2,fy+100,'5 → 25 → 125 → ⋯',28);
     g.innerHTML=o;
@@ -389,7 +391,7 @@ function L6(c){
     if(ph===1)o+=fxt(W/2,fy,'₆C₂ = (6² − 6) ÷ 2 = 1+2+3+4+5',21);
     if(fin)o+=fxt(W/2,fy+42,'₇C₂ = ₆C₂ + 6',26,.2);
     if(ph===1&&!fin)o+=knob(gx+6*s,gy+6*s);
-    if(ph===0&&!st.used)o+=hint(W/2-120,fy,W/2+120,fy);
+    if(ph===0&&!st.used)o+=hint(W*.13,fy,W*.87,fy);
     if(ph===1&&!hu)o+=hint(gx+6*s,gy+6*s,gx+7*s,gy+7*s);
     g.innerHTML=o;
   }
@@ -470,7 +472,7 @@ function L10(c){
       o+=`<path d="${p}" stroke="#fff" stroke-opacity=".45" stroke-width="1"/>`;
       const m=F((x0+x1)/2,(y0+y1)/2);o+=`<text class="big" style="font-size:24px" opacity="${f(Math.max(.15,Math.abs(k)))}" x="${f(m.x)}" y="${f(m.y)}">${M.lab[t<.5?0:1]}</text>`});
     const fy=py+5.3*U+44;
-    if(!st.used)o+=hint(W/2-120,fy,W/2+120,fy);
+    if(!st.used)o+=hint(W*.13,fy,W*.87,fy);
     if(st.won)o+=fxt(W/2,fy+10,'(AB)ᵀ = BᵀAᵀ',32);
     g.innerHTML=o;
   }
@@ -541,7 +543,7 @@ function L12(c){
     o+=`<path d="M${f(G1.x-6)} ${f(G1.y)}h12M${f(G1.x)} ${f(G1.y)}V${f(G2.y)}M${f(G2.x-6)} ${f(G2.y)}h12" stroke="#ffd84d" stroke-width="2"/>`;
     if(ph>=1)o+=vl(G1.x-16,(G1.y+G2.y)/2,'xh','#ffd84d',17);
     o+=arr(p(O),p(b),'#fff')+vl(p(sc3(b,.55)).x,p(sc3(b,.55)).y+16,'b','#fff',18);
-    o+=arr(p(O),p(cc),'#9fe0ff')+vl(p(sc3(cc,.6)).x-14,p(sc3(cc,.6)).y-6,'c','#9fe0ff',18);
+    o+=arr(p(O),p(cc),'#9fe0ff')+vl(p(cc).x+12,p(cc).y+2,'c','#9fe0ff',18);
     o+=arr(p(O),p(dv),'#ff6b5a',3.5)+vl(p(dv).x+4,p(dv).y-18,'d','#ff8a6e',19);
     o+=arr(p(O),p(a),'#ffd84d',3)+vl(p(sc3(a,.5)).x-14,p(sc3(a,.5)).y,'a','#ffd84d',18);
     const U_=p(u());if(s!==1||q>0)o+=arr(p(O),U_,'#fff',2.5);
@@ -589,7 +591,7 @@ function puzzle(c,cfg){
     const p=pcs[+g.dataset.i],pt=loc(svg,e),q=V(p.x,p.y);gP.append(g);g.setPointerCapture(e.pointerId);g.classList.add('drag');
     if(!used){used=true;bg()}
     d={p,g,dx:q.x-pt.x,dy:q.y-pt.y,sx:pt.x,sy:pt.y,mv:false}});
-  gP.addEventListener('pointermove',e=>{if(!d)return;const pt=loc(svg,e);
+  gP.addEventListener('pointermove',e=>{if(!d)return;const pt=loc(svg,e);pt.x=cl(pt.x,14,W-14);pt.y=cl(pt.y,14,H-14);
     if(!d.mv&&Math.hypot(pt.x-d.sx,pt.y-d.sy)>7){d.mv=true;if(d.p.slot>=0){slots[d.p.slot].p=-1;d.p.slot=-1;bg()}}
     if(d.mv){d.p.x=(cl(pt.x+d.dx,0,W)-ox)/U;d.p.y=(cl(pt.y+d.dy,0,H)-oy)/U;place(d.p)}});
   const up=()=>{if(!d)return;const{p,g,mv}=d;d=null;g.classList.remove('drag');if(!mv)return;

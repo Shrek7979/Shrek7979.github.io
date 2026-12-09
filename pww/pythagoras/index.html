@@ -132,7 +132,9 @@ const next=c=>setTimeout(()=>{if(Math.round(feed.scrollTop/feed.clientHeight)===
 function mk(i,fn){
   const ph=document.querySelector(`.ph[data-stage="${i}"]`),svg=ph.querySelector('svg.bd');
   const c={i,ph,svg,q:s=>ph.querySelector(s),cur:null};
-  c.start=()=>{svg.innerHTML=GRID;c.cur=fn(c);c.cur.resize()};
+  /* 다시 하기: 앞 판이 svg 에 건 리스너를 걷어 내고 새로 시작 */
+  const add=svg.addEventListener.bind(svg),L=[];svg.addEventListener=(...a)=>{L.push(a);add(...a)};
+  c.start=()=>{L.splice(0).forEach(a=>svg.removeEventListener(...a));svg.innerHTML=GRID;c.cur=fn(c);c.cur.resize()};
   ph.querySelector('.rs').onclick=()=>c.start();
   new ResizeObserver(()=>c.cur&&c.cur.resize()).observe(svg);
   c.start();
@@ -194,7 +196,7 @@ function S1(c){
     d={p,g,dx:q.x-pt.x,dy:q.y-pt.y,sx:pt.x,sy:pt.y,mv:false}});
   gP.addEventListener('pointermove',e=>{if(!d)return;const pt=loc(svg,e);
     if(!d.mv&&Math.hypot(pt.x-d.sx,pt.y-d.sy)>7){d.mv=true;if(d.p.slot>=0){slots[d.p.slot].p=-1;d.p.slot=-1;bg()}}
-    if(d.mv){d.p.x=(cl(pt.x+d.dx,0,W)-X)/S;d.p.y=(cl(pt.y+d.dy,0,H)-Y)/S;place(d.p)}});
+    if(d.mv){d.p.x=(cl(pt.x,14,W-14)+d.dx-X)/S;d.p.y=(cl(pt.y,14,H-14)+d.dy-Y)/S;place(d.p)}});
   const up=()=>{if(!d)return;const{p,g,mv}=d;d=null;g.classList.remove('drag');if(!mv)return;
     /* 무게중심이 빈 자리 무게중심과 가까우면 그 자리 방향으로 돌며 쏙 */
     const m=cen(p);let bi=-1,bd=1e9;
@@ -295,7 +297,7 @@ function S3(c){
   svg.addEventListener('pointermove',e=>{if(!d)return;const m=loc(svg,e);d.p.s=proj(d.p,{x:m.x+d.dx,y:m.y+d.dy});draw()});
   const up=()=>{if(!d)return;const p=d.p;d=null;
     const to=p.s>1.8?2:Math.abs(p.s-1)<.15?1:p.s<.12?0:p.s;const fr=p.s,t0=performance.now();
-    const fin=()=>{tw=0;if(!done&&P.every(q=>q.s>=2)){done=true;burst()}draw()};
+    const fin=()=>{tw=0;if(!done&&P.every(q=>q.s>=2)){done=true;burst();next(c)}draw()};
     if(to===fr||reduce){p.s=to;fin();return}
     const st=n=>{const k=cl((n-t0)/180);p.s=fr+(to-fr)*ease(k);draw();if(k<1)tw=requestAnimationFrame(st);else fin()};tw=requestAnimationFrame(st)};
   svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
@@ -338,7 +340,7 @@ function puzzle(c,cfg){
     d={p,g,dx:q.x-pt.x,dy:q.y-pt.y,sx:pt.x,sy:pt.y,mv:false}});
   gP.addEventListener('pointermove',e=>{if(!d)return;const pt=loc(svg,e);
     if(!d.mv&&Math.hypot(pt.x-d.sx,pt.y-d.sy)>7){d.mv=true;if(d.p.slot>=0){slots[d.p.slot].p=-1;d.p.slot=-1;bg()}}
-    if(d.mv){d.p.x=(cl(pt.x+d.dx,0,W)-ox)/U;d.p.y=(cl(pt.y+d.dy,0,H)-oy)/U;place(d.p)}});
+    if(d.mv){d.p.x=(cl(pt.x,14,W-14)+d.dx-ox)/U;d.p.y=(cl(pt.y,14,H-14)+d.dy-oy)/U;place(d.p)}});
   const up=()=>{if(!d)return;const{p,g,mv}=d;d=null;g.classList.remove('drag');if(!mv)return;
     const m=cenU(p,p.x,p.y,p.rot);let bi=-1,bd=1e9;
     slots.forEach((t,k)=>{if(t.p>=0||!t.ok.includes(p.i))return;const q=cenU(p,t.x,t.y,t.rot),dd=Math.hypot(q.x-m.x,q.y-m.y);if(dd<bd){bd=dd;bi=k}});
@@ -420,7 +422,7 @@ function S6(c){
     const tl=(x,y,t,o=1)=>`<text class="tl" style="font-size:16px" opacity="${f(o)}" x="${f(x)}" y="${f(y)}">${t}</text>`;
     const lo=cl(1-t/.15);
     s+=tl((O.x+P.x)/2-12*Math.sin(th),(O.y+P.y)/2-12*Math.cos(th),'c')+tl((O.x+F.x)/2,cy-12,'a',lo)+tl(F.x+(a>=0?12:-12),cy-b/2,'b')+tl((Lp.x+O.x)/2,cy+16,'c',lo);
-    s+=tl((Lp.x+F.x)/2,cy+R*.18+22,'c+a')+tl((F.x+Rp.x)/2,cy+R*.18+22,'c−a');
+    s+=tl((Lp.x+F.x)/2,cy+R*.18+22,a>=0?'c+a':'c−a')+tl((F.x+Rp.x)/2,cy+R*.18+22,a>=0?'c−a':'c+a');
     s+=`<path d="M${f(Lp.x)} ${f(cy+R*.18)}v6H${f(F.x)}v-6M${f(F.x)} ${f(cy+R*.18+6)}H${f(Rp.x)}v-6" fill="none" stroke="var(--yel)" stroke-width="2"/>`;
     s+=`<circle class="hd" cx="${f(P.x)}" cy="${f(P.y)}" r="24" fill="transparent"/><circle cx="${f(P.x)}" cy="${f(P.y)}" r="9" fill="var(--yel)" stroke="#fff" stroke-width="2.5" pointer-events="none"/>`;
     if(won&&t>.97)s+=`<text class="fx" x="${f(cx)}" y="${f(cy+R+74)}" text-anchor="middle">(c+a)(c−a) = b²</text><text class="fx" style="animation-delay:.5s" x="${f(cx)}" y="${f(cy+R+124)}" text-anchor="middle">${fml(AB2,C2)}</text>`;
@@ -458,9 +460,9 @@ function S8(c){
   const area=P=>Math.abs(P.reduce((s,p,i)=>{const q=P[(i+1)%P.length];return s+p[0]*q[1]-q[0]*p[1]},0))/2;
   let d=null;
   svg.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;const m=loc(svg,e);if(m.y<L.y0||m.y>L.y1)return;
-    e.preventDefault();svg.setPointerCapture(e.pointerId);cancelAnimationFrame(raf8);t=0;used=true;d={x:m.x,y:m.y,gx,gy};draw()});
-  svg.addEventListener('pointermove',e=>{if(!d)return;const m=loc(svg,e);gx=d.gx+(m.x-d.x)/L.U;gy=d.gy+(m.y-d.y)/L.U;draw()});
-  const up=()=>{if(!d)return;d=null;
+    e.preventDefault();svg.setPointerCapture(e.pointerId);d={x:m.x,y:m.y,gx,gy}});
+  svg.addEventListener('pointermove',e=>{if(!d)return;const m=loc(svg,e);if(!d.mv){if(Math.hypot(m.x-d.x,m.y-d.y)<8)return;cancelAnimationFrame(raf8);t=0;d.mv=used=true}gx=d.gx+(m.x-d.x)/L.U;gy=d.gy+(m.y-d.y)/L.U;draw()});
+  const up=()=>{if(!d)return;const mv=d.mv;d=null;if(!mv)return;
     const s=Math.floor((gx*u[0]+gy*u[1])/C2n),r=Math.floor((gx*v[0]+gy*v[1])/C2n);gx-=s*u[0]+r*v[0];gy-=s*u[1]+r*v[1];
     const t0=performance.now(),st=n=>{t=cl((n-t0)/1100);draw();if(t<1)raf8=requestAnimationFrame(st);else if(!won){won=true;burst();next(c);draw()}};
     if(reduce){t=1;st(t0+2000)}else raf8=requestAnimationFrame(st)};

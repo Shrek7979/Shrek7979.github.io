@@ -148,7 +148,7 @@ const next=c=>setTimeout(()=>{if(Math.round(feed.scrollTop/feed.clientHeight)===
 function mk(i,fn){
   const ph=document.querySelector(`.ph[data-stage="${i}"]`),svg=ph.querySelector('svg.bd');
   const c={i,ph,svg,q:s=>ph.querySelector(s),cur:null};
-  c.start=()=>{const n=svg.cloneNode(false);svg.replaceWith(n);c.svg=n;n.innerHTML=GRID;c.cur=fn(c);c.cur.resize()};
+  c.start=()=>{const n=c.svg.cloneNode(false);c.svg.replaceWith(n);c.svg=n;n.innerHTML=GRID;c.cur=fn(c);c.cur.resize()};
   ph.querySelector('.rs').onclick=()=>c.start();
   new ResizeObserver(()=>c.cur&&c.cur.resize()).observe(ph);
   c.start();
@@ -412,11 +412,10 @@ function R7(c){
         if(m===0)s+=rect(P.x,P.y,U,U,'fill="url(#gY)" stroke="#fff" stroke-opacity=".7" stroke-width="1.2"');
         else if(m%2===1&&!done)s+=rect(P.x,P.y,U,U,'fill="#ffffff10" stroke="#ffffff45" stroke-width="1" stroke-dasharray="4 4"')}
       if(!done)s+=rect(A.x,A.y,n*U,n*U,'fill="none" stroke="#ffffff70" stroke-width="2"');
-      if(!done)[[5,0],[4,1],[3,2],[2,3],[1,4]].forEach(([k,m])=>{const P=V(m+.08,m+.08);s+=txt(P.x+4,P.y+16,k+'²','tl','style="font-size:13px;text-anchor:start;fill:#141e36;fill-opacity:.8"')});
       const P=[];for(let y=0;y<n;y++)P.push([n-y,y],[n-y,y+1]);P.push([0,n],[0,0]);
       s+=poly(P.map(([x,y])=>V(x,y)),`fill="none" stroke="var(--yel)" stroke-width="${done?3:2}" ${done?'':'stroke-dasharray="7 6" stroke-opacity=".6"'}`);
       return s},
-    over:({V,done,W})=>{if(!done)return'';const y=V(0,n).y;return FX(W/2,y+64,'5²−4²+3²−2²+1²')+FX(W/2,y+114,'= 1+2+3+4+5',.5)}});
+    over:({V,done,W})=>{if(!done)return[[5,0],[4,1],[3,2],[2,3],[1,4]].map(([k,m])=>{const P=V(m+.08,m+.08);return txt(P.x+4,P.y+16,k+'²','tl','style="font-size:13px;text-anchor:start;paint-order:stroke;stroke:#141e36;stroke-width:3px"')}).join('');const y=V(0,n).y;return FX(W/2,y+64,'5²−4²+3²−2²+1²')+FX(W/2,y+114,'= 1+2+3+4+5',.5)}});
 }
 
 /* 8. 브루소(I-83쪽): 피보나치 정사각형 1,1,2,3,5 를 맞추면 5×8 직사각형 */
@@ -507,7 +506,7 @@ function R11(c){
       if(Math.abs(den)>1e-6){const t=((a[0]-v[0])*ey-(a[1]-v[1])*ex)/den;if(t>0)hit=[v[0]+dx*t,v[1]+dy*t]}
       const M=S(mx,my);s+=`<circle cx="${f(M.x)}" cy="${f(M.y)}" r="5" fill="none" stroke="var(--yel)" stroke-width="2"/>`;
       if(hit){const A=S(...v),B=S(...hit);s+=`<path d="M${f(A.x)} ${f(A.y)}L${f(B.x)} ${f(B.y)}" stroke="${won?'var(--yel)':'#ffffffb0'}" stroke-width="${won?3:2}" ${won?'':'stroke-dasharray="6 5"'}/>`}});
-    s+=`<path d="M${f(ax)} ${f(Q.y)}H${f(Q.x)}" stroke="#ff8a6e" stroke-width="2" stroke-dasharray="4 4"/>`+txt(ax-14,Q.y+6,'ȳ','lab sm','text-anchor="end" style="fill:#ff8a6e"');
+    s+=`<path d="M${f(ax)} ${f(Q.y)}H${f(Q.x)}" stroke="#ff8a6e" stroke-width="2" stroke-dasharray="4 4"/>`+txt(ax+9,Q.y-7,'ȳ','lab sm','style="fill:#ff8a6e"');
     s+=`<circle class="hd" cx="${f(Q.x)}" cy="${f(Q.y)}" r="26" fill="transparent"/><circle cx="${f(Q.x)}" cy="${f(Q.y)}" r="10" fill="var(--yel)" stroke="#fff" stroke-width="2.5" pointer-events="none"/>`;
     if(won){const y=oy+70;s+=FX(W/2,y,'ȳ = 1 + ⅔·3 = 3')+FX(W/2,y+48,'(1·1+2·2+3·3+4·4)÷10 = 3',.5,'style="font-size:clamp(18px,5.6vw,24px);animation-delay:.5s"')+FX(W/2,y+98,'1²+2²+3²+4² = 10·3',1,'style="animation-delay:1s"')}
     if(!used){const G=S(0,yc);s+=hint(Q.x,Q.y,G.x,G.y)}

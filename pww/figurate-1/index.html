@@ -142,11 +142,12 @@ const AB2='<tspan fill="#ff8a6e">a²</tspan> + <tspan fill="#ffd84d">b²</tspan>
 const C2='<tspan fill="#fff">c²</tspan>';
 
 /* 미션 성공 → 공식을 잠깐 보여 준 뒤 다음 장으로 */
-const next=c=>setTimeout(()=>{if(Math.round(feed.scrollTop/feed.clientHeight)===c.i-1&&c.i<reels.length)goReel(c.i)},2800);
+const next=c=>c.nt=setTimeout(()=>{if(Math.round(feed.scrollTop/feed.clientHeight)===c.i-1&&c.i<reels.length)goReel(c.i)},2800);
 function mk(i,fn){
   const ph=document.querySelector(`.ph[data-stage="${i}"]`),svg=ph.querySelector('svg.bd');
   const c={i,ph,svg,q:s=>ph.querySelector(s),cur:null};
-  c.start=()=>{svg.innerHTML=GRID;c.cur=fn(c);c.cur.resize()};
+  /* 다시 하기: 앞 판의 넘김 예약과 svg 이벤트를 지워 겹치지 않게 */
+  c.start=()=>{clearTimeout(c.nt);if(c.ac)c.ac.abort();const ac=c.ac=new AbortController();svg.addEventListener=(t,h)=>EventTarget.prototype.addEventListener.call(svg,t,h,{signal:ac.signal});svg.innerHTML=GRID;c.cur=fn(c);c.cur.resize()};
   ph.querySelector('.rs').onclick=()=>c.start();
   new ResizeObserver(()=>c.cur&&c.cur.resize()).observe(svg);
   c.start();
@@ -301,7 +302,7 @@ function puzzle(c,cfg){
     d={p,g,dx:q.x-pt.x,dy:q.y-pt.y,sx:pt.x,sy:pt.y,mv:false}});
   gP.addEventListener('pointermove',e=>{if(!d)return;const pt=loc(svg,e);
     if(!d.mv&&Math.hypot(pt.x-d.sx,pt.y-d.sy)>7){d.mv=true;if(d.p.slot>=0){slots[d.p.slot].p=-1;d.p.slot=-1;bg()}}
-    if(d.mv){d.p.x=(cl(pt.x+d.dx,0,W)-ox)/U;d.p.y=(cl(pt.y+d.dy,0,H)-oy)/U;place(d.p)}});
+    if(d.mv){d.p.x=(cl(pt.x,12,W-12)+d.dx-ox)/U;d.p.y=(cl(pt.y,12,H-12)+d.dy-oy)/U;place(d.p)}});
   const up=()=>{if(!d)return;const{p,g,mv}=d;d=null;g.classList.remove('drag');if(!mv)return;
     const m=cenU(p,p.x,p.y,p.rot);let bi=-1,bd=1e9;
     slots.forEach((t,k)=>{if(t.p>=0||!t.ok.includes(p.i))return;const q=cenU(p,t.x,t.y,t.rot),dd=Math.hypot(q.x-m.x,q.y-m.y);if(dd<bd){bd=dd;bi=k}});
@@ -394,7 +395,7 @@ function F3(c){
     const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
     const P0=isoV(1,{x:0,y:0}),pts=[[0,0,0],[4,0,0],[0,5,0],[4,5,0],[0,0,6],[4,0,6],[0,5,6],[4,5,6]].map(q=>P0(...q));
     const x0=Math.min(...pts.map(q=>q.x)),x1=Math.max(...pts.map(q=>q.x)),y0=Math.min(...pts.map(q=>q.y)),y1=Math.max(...pts.map(q=>q.y));
-    const U=Math.min((W-80)/(x1-x0),(H-260)/(y1-y0)),o={x:W/2-U*(x0+x1)/2,y:110-U*y0},P=isoV(U,o);
+    const U=Math.min((W-80)/(x1-x0),(H-284)/(y1-y0)),o={x:W/2-U*(x0+x1)/2,y:110-U*y0},P=isoV(U,o);
     /* 쌓기나무 */
     const Lc=[];const in0=(x,y,z)=>x<1&&y<2&&z<3;
     for(let x=0;x<dims[0];x++)for(let y=0;y<dims[1];y++)for(let z=0;z<dims[2];z++){let col='y';
@@ -480,7 +481,7 @@ function F7(c){
     if(t.classList.contains('hd')&&st===0){d={k:'cut'};used=true}else if(t.classList.contains('tp')&&st===1&&!snapT){d={k:'tri',m:loc(svg,e),x:tp.x,y:tp.y};used2=true}draw()});
   svg.addEventListener('pointermove',e=>{if(!d)return;const m=loc(svg,e);
     if(d.k==='cut'){const u=(m.x-L.V(n+1,0).x)/L.U,v=(m.y-L.V(n+1,0).y)/L.U;p=Math.max(p,cl((u+v)/2+.5,0,n))}
-    else{tp.x=d.x+(m.x-d.m.x)/L.U;tp.y=d.y+(m.y-d.m.y)/L.U}draw()});
+    else{tp.x=d.x+(cl(m.x,12,svg.clientWidth-12)-d.m.x)/L.U;tp.y=d.y+(cl(m.y,12,svg.clientHeight-12)-d.m.y)/L.U}draw()});
   const up=()=>{if(!d)return;const k=d.k;d=null;
     if(k==="cut"&&p>=n-.3){p=n;st=1}
     if(k==='tri'&&Math.hypot(tp.x,tp.y)<1.3){tp={x:0,y:0};snapT=true;if(!won){won=true;burst();next(c)}}

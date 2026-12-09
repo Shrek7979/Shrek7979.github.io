@@ -177,7 +177,7 @@ function sweep(c,draw,onWin){
   svg.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;d={x:e.clientX,y:e.clientY,t0:S.t,go:false}});
   svg.addEventListener('pointermove',e=>{if(!d)return;const dx=e.clientX-d.x;
     if(!d.go){if(Math.abs(dx)<8)return;if(Math.abs(e.clientY-d.y)>Math.abs(dx)){d=null;return}d.go=true;svg.setPointerCapture(e.pointerId)}
-    S.t=cl(d.t0+dx/(svg.clientWidth*.7));S.used=true;if(!S.won&&S.t>=1){S.won=true;burst();next(c)}draw()});
+    S.t=cl(d.t0+dx/(svg.clientWidth*.58));S.used=true;if(!S.won&&S.t>=1){S.won=true;burst();next(c)}draw()});
   const end=()=>d=null;svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);
   vswipe(c,()=>false);
   return S;
@@ -254,7 +254,7 @@ function A4(c){
   vswipe(c,e=>e.target.closest('.hd'));
   function draw(){
     const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
-    const s=Math.min((W-64)/N,H*.48/N),cx=W/2,cy=Math.max(84+N*s/2,H*.4),x0=cx-N*s/2,y0=cy-N*s/2;L={cx,cy};
+    const s=Math.min((W-92)/N,H*.48/N),cx=W/2,cy=Math.max(84+N*s/2,H*.4),x0=cx-N*s/2,y0=cy-N*s/2;L={cx,cy};
     const rc=(x,y,fill)=>`<rect x="${f(x0+x*s)}" y="${f(y0+y*s)}" width="${f(s)}" height="${f(s)}" fill="url(#${fill})" stroke="#0b1226" stroke-opacity=".6" stroke-width="1"/>`;
     const pair=(a,extra='')=>`<g transform="rotate(${f(a)} ${f(cx)} ${f(cy)})" ${extra}>${cA.map(([x,y])=>rc(x,y,'gR')).join('')}${cB.map(([x,y])=>rc(x,y,'gB')).join('')}`+
       poly(stair(stairL(n)).map(([x,y])=>({x:x0+x*s,y:y0+y*s})),'fill="none" stroke="#fff" stroke-width="2"')+

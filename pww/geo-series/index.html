@@ -221,9 +221,9 @@ function G2(c){
   const r=2/3,Ssum=3;let xs=0;
   const xk=k=>Ssum*(1-r**k);
   return act(c,{
-    down:(m,S)=>{const L=S.L,x=L.ix(m.x)-.15,y=L.iy(m.y);return x>-.3&&x<3.3&&y>-.2&&y<1.95},
-    move:(d,S)=>{xs=Math.max(xs,S.L.ix(d.m.x)-.15);if(xs>=2.86)S.win()},
-    draw:(S,d)=>{const L=S.L=fit(S,3.35,2.8,120,190),U=L.U,P=(x,y)=>[L.X(x+.15),L.Y(1.6-y)];let t='';
+    down:(m,S)=>{const L=S.L,x=L.ix(m.x)-.25,y=L.iy(m.y);return x>-.3&&x<3.3&&y>-.2&&y<1.95},
+    move:(d,S)=>{xs=Math.max(xs,S.L.ix(d.m.x)-.25);if(xs>=2.86)S.win()},
+    draw:(S,d)=>{const L=S.L=fit(S,3.45,2.8,120,190),U=L.U,P=(x,y)=>[L.X(x+.25),L.Y(1.6-y)];let t='';
       const K=[...Array(12)].map((_,k)=>k).filter(k=>xk(k)<xs);
       /* 빗변 아래 큰 삼각형 */
       t+=PG([P(0,1/r),P(0,0),P(Ssum,0)],'fill="#ffffff08" stroke="#ffffff55" stroke-width="1.5"');
@@ -238,8 +238,8 @@ function G2(c){
       const Q=(x,y)=>P(x,y-1.05);t+=PG([Q(.3,1-r),Q(.3,0),Q(.3+r,0)],'fill="url(#gY)" '+PIECE)+T(Q(.3,.17)[0]-6,Q(.3,.17)[1],'1−r','lab sm','end')+T(Q(.3+r/2,0)[0],Q(.3+r/2,0)[1]+22,'ar','lab sm');
       t+=Ln(...P(xs,-.04),...P(xs,1.6),`stroke="var(--yel)" stroke-opacity="${xs>0&&xs<Ssum?.7:0}" stroke-width="2" stroke-dasharray="4 5"`);
       return t},
-    hn:S=>{if(S.used)return'';const L=S.L,a=[L.X(.25),L.Y(1.45)],b=[L.X(3),L.Y(1.45)];return hint(a[0],a[1],b[0],b[1])},
-    fx:S=>fxs(S,['(a + ar + ar² + ⋯) · r = ar/(1−r)','a + ar + ar² + ⋯ = a/(1−r)'],Math.min(S.H-80,S.L.Y(2.8)+30),'m')});
+    hn:S=>{if(S.used)return'';const L=S.L,a=[L.X(.35),L.Y(1.45)],b=[L.X(3.25),L.Y(1.45)];return hint(a[0],a[1],b[0],b[1])},
+    fx:S=>fxs(S,['(a + ar + ar² + ⋯) · r = ar/(1−r)','a + ar + ar² + ⋯ = a/(1−r)'],Math.min(S.H-80,S.L.Y(2.8)+44),'m')});
 }
 
 /* 3. 등비급수 II: R을 끌어 r을 바꾸면 PQR ∼ TSP, ST = 1+r+r²+… */
@@ -297,8 +297,9 @@ function G5(c){
     if(n===3){const q=s/3;for(let i=0;i<3;i++)for(let j=0;j<3;j++){const cx=x+i*q,cy=y+j*q;
       if(i+j<2)t+=cell(cx,cy,q,'gR');else if(i+j>2)t+=cell(cx,cy,q,'gB');else t+=d>1?rec(cx,cy,q,d-1):leaf(cx,cy,q)}}
     else if(n===4){const q=s/2;t+=cell(x,y,q,'gR')+cell(x,y+q,q,'gB')+cell(x+q,y+q,q,'gY')+(d>1?rec(x+q,y,q,d-1):leaf(x+q,y,q))}
-    else{const q=s/5,reg=(i,j)=>{if(i===2&&j===2)return-1;if(i===2&&j<2||i<2&&j<2)return 0;if(i>2&&j<2||i>2&&j===2)return 1;if(i>2&&j>2||i===2&&j>2)return 2;return 3};
-      for(let i=0;i<5;i++)for(let j=0;j<5;j++){const g=reg(i,j),cx=x+i*q,cy=y+j*q;if(g<0)t+=d>1?rec(cx,cy,q,d-1):leaf(cx,cy,q);else t+=cell(cx,cy,q,CF[g])}}
+    else{/* 원본: 가운데 십자(1/5)와 바람개비 네 조각(각 1/5), 십자는 팔 넷(각 1/25)과 가운데 칸 */const q=s/5,arm={'2,1':2,'3,2':3,'2,3':0,'1,2':1},
+      reg=(i,j)=>{if(i<2&&j<2||i===0&&j===2)return 0;if(i>2&&j<2||i===2&&j===0)return 1;if(i>2&&j>2||i===4&&j===2)return 2;if(i<2&&j>2||i===2&&j===4)return 3;return-1};
+      for(let i=0;i<5;i++)for(let j=0;j<5;j++){const g=reg(i,j),cx=x+i*q,cy=y+j*q;if(g>=0)t+=cell(cx,cy,q,CF[g]);else if(i===2&&j===2)t+=d>2?rec(cx,cy,q,d-2):leaf(cx,cy,q);else t+=d>1?cell(cx,cy,q,CF[arm[i+','+j]]):leaf(cx,cy,q)}}
     return t}
   const chipX=(S,k)=>S.W/2+(k-4)*64;
   const tr=S=>{const L=S.L,x0=L.X(.1),x1=L.X(.9),y=L.Y(1)+48;return{x0,x1,y,kx:x0+(dep-1)/4*(x1-x0)}};
@@ -503,7 +504,7 @@ function G13(c){
       if(ph>=th-.001)t+=Ln(...P(...D),...P(...B),'stroke="#ff5a4a" stroke-width="7" stroke-linecap="round"');
       const mid=(p,q)=>[(p[0]+q[0])/2,(p[1]+q[1])/2];
       {const[x,y]=P(...mid(O,B));t+=T(x-14,y-12,'√k','lab sm','end');const[x2,y2]=P(b/2,0);t+=T(x2,y2+28,'√(k−1)','lab sm');const[x3,y3]=P(b,.5);t+=T(x3+10,y3+6,'1','lab sm','start')}
-      {const[x,y]=P(...mid(F,B));t+=T(x+22,y+2,'1/√k','lab sm','start','style="fill:#ffd84d"');if(ph>=th-.001){const[x2,y2]=P(...B);t+=T(x2-10,y2-22,'√k − √(k−1)','lab sm','end','style="fill:#ff8a6e"')}}
+      {const[x,y]=P(...B);t+=T(x+10,y+8,'1/√k','lab sm','start','style="fill:#ffd84d"');if(ph>=th-.001){const[x2,y2]=P(...B);t+=T(x2-10,y2-22,'√k − √(k−1)','lab sm','end','style="fill:#ff8a6e"')}}
       t+=knob(...P(...E));return t},
     hn:S=>{if(S.used)return'';const P=S.P,[a,b2]=P(b,0),[x,y]=P(b*Math.cos(th),b*Math.sin(th));return hint(a,b2,x,y)},
     fx:S=>fxs(S,['1/√k > √k − √(k−1)','1 + 1/√2 + 1/√3 + ⋯ + 1/√n > √n'],Math.min(S.H-80,S.L.Y(1.5)+40),'m')});

@@ -141,8 +141,8 @@ const PR='′';
 /* 1. 젠틸레: 안쪽 닮은 삼각형에서 수선을 내리고(x, y), a′ 를 a 까지 늘리면 a² = b² + c² */
 function G1(c){
   const svg=c.svg,g=el('g');svg.append(g);
-  const A=5,B=3,C=4,T=[B*B/A,-B*C/A];let ph=0,drop=0,k=.56,used=false,won=false,L={},d=null;
-  svg.addEventListener('pointerdown',e=>{const h=e.target.closest('.hd');if(!h)return;e.preventDefault();svg.setPointerCapture(e.pointerId);d=1;used=true;draw()});
+  const A=5,B=3,C=4,T=[B*B/A,-B*C/A];let ph=0,drop=0,k=.56,used=false,won=false,L={},d=null;const tok=c.tok={};/* ↺ 뒤에는 옛 판의 리스너가 반응하지 않게 */
+  svg.addEventListener('pointerdown',e=>{const h=e.target.closest('.hd');if(!h||c.tok!==tok)return;e.preventDefault();svg.setPointerCapture(e.pointerId);d=1;used=true;draw()});
   svg.addEventListener('pointermove',e=>{if(!d)return;const m=loc(svg,e);
     if(ph===0){drop=cl((m.y-L.P.y)/(L.Fy-L.P.y))}
     else{const q=(m.x-L.ox)/L.U;k=cl((A-q)/A,.3,1);if(!won&&k>.97){k=1;won=true;d=null;burst();next(c)}}
@@ -165,7 +165,7 @@ function G1(c){
     s+=sideLab(Tp,Lp,'b',16,'fill:#ff8a6e')+sideLab(Tp,Rp,'c',-16,'fill:#6aa8ff')+sideLab(Q,P,'b'+PR,14,'fill:#ff8a6e')+sideLab(P,Rp,'c'+PR,15,'fill:#6aa8ff');
     /* 밑변 치수: a 와 a′, 그리고 x, y */
     const br=(x0,x1,y,t,col)=>`<path d="M${f(x0)} ${f(y-5)}v10M${f(x0)} ${f(y)}H${f(x1)}M${f(x1)} ${f(y-5)}v10" stroke="${col}" stroke-width="2" fill="none"/><text class="tl" style="font-size:16px;fill:${col}" x="${f((x0+x1)/2)}" y="${f(y+14)}">${t}</text>`;
-    s+=br(Lp.x,Rp.x,oy+62,'a','#fff')+br(Q.x,Rp.x,oy+20,'a'+PR,'#ffd84d');
+    s+=br(Lp.x,Rp.x,oy+74,'a','#fff')+br(Q.x,Rp.x,oy+20,'a'+PR,'#ffd84d');
     if(ph>0)s+=`<g class="pop">${br(Q.x,F.x,oy+42,'x','#ff8a6e')}${br(F.x,Rp.x,oy+42,'y','#6aa8ff')}</g>`;
     const fy=oy+130,fs='font-size:clamp(21px,6.4vw,28px)';
     if(ph>0){s+=fxT(W/2,fy,'<tspan fill="#ff8a6e">x</tspan> : b'+PR+' = b : a',0,fs)+fxT(W/2,fy+42,'<tspan fill="#6aa8ff">y</tspan> : c'+PR+' = c : a',.3,fs);
@@ -236,8 +236,8 @@ function G4(c){
   const V1=[a-b/2,-b/2],V2=[a+b/2,a-b/2],X=[a,(a-b)/2];
   const TRI=[[a-b,0],[a,0],V1],TIP=[[a,a-b],X,V2],BODY=[X,[a,a],V2];/* 오른쪽 삼각형 = BODY + TIP (X–V2 로 자름) */
   const R4=(P,k)=>P.map(p=>rot(p,k)),RIGHT=k=>R4([[a,a-b],[a,a],V2],k);
-  let th=[0,0,0,0],used=false,won=false,L={},d=null;
-  svg.addEventListener('pointerdown',e=>{const h=e.target.closest('.hd');if(!h||won)return;e.preventDefault();svg.setPointerCapture(e.pointerId);
+  let th=[0,0,0,0],used=false,won=false,L={},d=null;const tok=c.tok={};
+  svg.addEventListener('pointerdown',e=>{const h=e.target.closest('.hd');if(!h||won||c.tok!==tok)return;e.preventDefault();svg.setPointerCapture(e.pointerId);
     const k=+h.dataset.k,m=loc(svg,e),pv=L.V(...rot(X,k));d={k,a0:Math.atan2(m.y-pv.y,m.x-pv.x),t0:th[k],pv,last:0};used=true;draw()});
   svg.addEventListener('pointermove',e=>{if(!d)return;const m=loc(svg,e);let da=Math.atan2(m.y-d.pv.y,m.x-d.pv.x)-d.a0;
     while(da-d.last>PI)da-=2*PI;while(da-d.last<-PI)da+=2*PI;d.last=da;th[d.k]=cl(d.t0+da,-PI,PI);draw()});
@@ -261,7 +261,7 @@ function G4(c){
       if(Math.abs(t)<PI){const pp=V(...pv);s+=`<circle cx="${f(pp.x)}" cy="${f(pp.y)}" r="5" fill="#fff" pointer-events="none"/>`}}
     /* 직각삼각형 a, b, c (굵은 선) */
     const p0=V(0,0),pa=V(a,0),pb=V(0,b);
-    s+=`<g pointer-events="none" opacity="${won?.35:1}"><path d="M${f(pa.x)} ${f(pa.y)}L${f(p0.x)} ${f(p0.y)}L${f(pb.x)} ${f(pb.y)}Z" fill="none" stroke="#141e36" stroke-width="3.5"/>${sideLab(p0,pa,'a',-14)}${sideLab(pb,p0,'b',-14)}${sideLab(pa,pb,'c',-14)}</g>`;
+    s+=`<g pointer-events="none" opacity="${won?.35:1}"><path d="M${f(pa.x)} ${f(pa.y)}L${f(p0.x)} ${f(p0.y)}L${f(pb.x)} ${f(pb.y)}Z" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="6"/><path d="M${f(pa.x)} ${f(pa.y)}L${f(p0.x)} ${f(p0.y)}L${f(pb.x)} ${f(pb.y)}Z" fill="none" stroke="#141e36" stroke-width="3.5"/>${sideLab(p0,pa,'a',-14)}${sideLab(pb,p0,'b',-14)}${sideLab(pa,pb,'c',-14)}</g>`;
     const bot=V(0,a+b/2).y;
     if(!won){const z=U*.55,bx=W/2-z,by=Math.min(H-110,bot+26);
       s+=`<g opacity=".9"><rect x="${f(bx)}" y="${f(by)}" width="${f(2*z)}" height="${f(2*z)}" fill="url(#gY)" stroke="#fff" stroke-opacity=".6"/><path d="M${f(bx)} ${f(by)}l${f(2*z)} ${f(2*z)}M${f(bx+2*z)} ${f(by)}l${f(-2*z)} ${f(2*z)}" stroke="#fff" stroke-opacity=".7" stroke-width="1.5"/><text class="lab sm" x="${f(bx+2*z+10)}" y="${f(by+z+6)}">b²</text></g>`}
