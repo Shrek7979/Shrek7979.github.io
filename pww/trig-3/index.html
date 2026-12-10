@@ -29,8 +29,8 @@ body{background:var(--out);color:var(--ink);font:16px/1.4 Jua,system-ui,sans-ser
 .rs{position:absolute;top:8px;right:12px;width:48px;height:48px;border-radius:50%;border:2px solid #ffffff40;background:#0b1020cc;color:var(--ink);font:400 24px/1 Jua,sans-serif;cursor:pointer;display:grid;place-items:center;padding:0}
 button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 .lab{font:400 19px Jua,sans-serif;fill:#ffd84d;paint-order:stroke;stroke:var(--mat);stroke-width:5px}
-.sm{font-size:15px}
-.tl{font:400 14px Jua,sans-serif;fill:#fff;fill-opacity:.9;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.sm{font-size:18px}
+.tl{font:400 18px Jua,sans-serif;fill:#fff;fill-opacity:.9;text-anchor:middle;dominant-baseline:central;pointer-events:none}
 .big{font:400 26px Jua,sans-serif;fill:#fff;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:#00000040;stroke-width:4px;pointer-events:none}
 .fx{font:400 clamp(26px,8vw,34px) Jua,sans-serif;fill:#ffd84d;paint-order:stroke;stroke:var(--mat);stroke-width:6px;animation:rise .6s cubic-bezier(.3,1.4,.5,1) both}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}}
@@ -41,10 +41,14 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 .conf{position:fixed;inset:0;pointer-events:none;width:100%;height:100%}
 .defs{position:absolute;width:0;height:0}
 @media(prefers-reduced-motion:reduce){.pc{transition:none}.fx,.pop{animation:none}.hint{animation:none;transform:translate(var(--x0),var(--y0))}}
-.ll{font:400 15px Jua,sans-serif;fill:#ffd84d;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:var(--mat);stroke-width:4px;pointer-events:none}
-.al{font:400 16px Jua,sans-serif;fill:#fff;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:var(--mat);stroke-width:4px;pointer-events:none}
-.dk{font:400 17px Jua,sans-serif;fill:#141e36;text-anchor:middle;dominant-baseline:central;pointer-events:none}
-.fx.fs{font-size:21px;stroke-width:5px}
+.ll{font:400 18px Jua,sans-serif;fill:#ffd84d;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:var(--mat);stroke-width:4px;pointer-events:none}
+.al{font:400 18px Jua,sans-serif;fill:#fff;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:var(--mat);stroke-width:4px;pointer-events:none}
+.dk{font:400 18px Jua,sans-serif;fill:#141e36;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.fx.fs{font-size:24px;stroke-width:5px}
+.nx{position:absolute;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));width:64px;height:64px;margin-left:-32px;border-radius:50%;border:3px solid #fff;background:var(--yel,#ffc21a);color:#141e36;font:700 28px/1 system-ui,sans-serif;display:grid;place-items:center;padding:0;cursor:pointer;box-shadow:0 8px 24px #000a;opacity:0;transform:scale(.4);pointer-events:none;transition:opacity .35s 1.1s,transform .35s 1.1s cubic-bezier(.3,1.4,.5,1);z-index:6}
+.nx.on{opacity:1;transform:none;pointer-events:auto;animation:nxb 1.3s 1.6s ease-in-out infinite}
+@keyframes nxb{50%{transform:translateY(7px)}}
+@media(prefers-reduced-motion:reduce){.nx.on{animation:none}}
 </style>
 </head>
 <body>
@@ -119,7 +123,19 @@ const loc=(svg,e)=>{const r=svg.getBoundingClientRect();return{x:e.clientX-r.lef
 const GRID='<rect width="100%" height="100%" fill="url(#grid)"/>';
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const feed=$('#feed'),reels=[...document.querySelectorAll('.reel')];
-const goReel=k=>reels[Math.max(0,Math.min(k,reels.length-1))].scrollIntoView({behavior:reduce?'auto':'smooth'});
+/* 넘김 잠금: 미션을 풀어야 다음 장이 열리고, 풀면 ▼ 단추로 넘어간다 */
+const PW=(()=>{const key='pww:'+location.pathname.replace(/index\.html$/,'');let max=0;try{max=+localStorage.getItem(key)||0}catch(e){}
+  const h=parseInt(location.hash.slice(1))||0;if(h>0)max=Math.max(max,h-1);
+  const o={max:Math.min(max,reels.length-1)};
+  feed.addEventListener('scroll',()=>{const lim=o.max*feed.clientHeight;if(feed.scrollTop>lim+2)feed.scrollTop=lim});
+  o.solved=c=>{const i=c.i,last=i>=reels.length;if(!last&&i>o.max){o.max=i;try{localStorage.setItem(key,i)}catch(e){}}
+    const ph=reels[i-1].querySelector('.ph')||reels[i-1];let b=ph.querySelector('.nx');
+    if(!b){b=document.createElement('button');b.className='nx';b.setAttribute('aria-label',last?'목차':'다음');b.textContent=last?'☰':'▼';
+      b.addEventListener('pointerdown',e=>e.stopPropagation());b.addEventListener('click',()=>{if(last)location.href='../index.html';else goReel(i)});ph.append(b)}
+    b.classList.add('on')};
+  if(h>1)requestAnimationFrame(()=>reels[Math.min(h,reels.length)-1].scrollIntoView());
+  return o})();
+const goReel=k=>reels[Math.max(0,Math.min(k,reels.length-1,PW.max))].scrollIntoView({behavior:reduce?'auto':'smooth'});
 document.addEventListener('keydown',e=>{const dn=e.key==='ArrowDown'||e.key==='PageDown',up=e.key==='ArrowUp'||e.key==='PageUp';if(!dn&&!up)return;
   e.preventDefault();goReel(Math.round(feed.scrollTop/feed.clientHeight)+(dn?1:-1))});
 const hint=(x0,y0,x1,y1)=>`<g class="hint" style="--x0:${f(x0)}px;--y0:${f(y0)}px;--x1:${f(x1)}px;--y1:${f(y1)}px"><circle r="22" fill="#ffffff38" stroke="#fff" stroke-width="2.5"/><circle r="7" fill="#fff"/></g>`;
@@ -136,7 +152,7 @@ const AB2='<tspan fill="#ff8a6e">a²</tspan> + <tspan fill="#ffd84d">b²</tspan>
 const C2='<tspan fill="#fff">c²</tspan>';
 
 /* 미션 성공 → 공식을 잠깐 보여 준 뒤 다음 장으로 */
-const next=c=>c.nt=setTimeout(()=>{if(Math.round(feed.scrollTop/feed.clientHeight)===c.i-1&&c.i<reels.length)goReel(c.i)},2800);
+const next=c=>PW.solved(c);window._pw={go:k=>goReel(k),win:i=>next({i})};
 function mk(i,fn){
   const ph=document.querySelector(`.ph[data-stage="${i}"]`),svg=ph.querySelector('svg.bd');
   const c={i,ph,svg,q:s=>ph.querySelector(s),cur:null};
@@ -174,10 +190,16 @@ const RA=(A,B,C,s=10)=>{const u=Math.hypot(B.x-A.x,B.y-A.y)||1,v=Math.hypot(C.x-
   return`<path d="M${f(A.x+ux)} ${f(A.y+uy)}l${f(vx)} ${f(vy)}l${f(-ux)} ${f(-uy)}" fill="none" stroke="#fff" stroke-width="1.5" pointer-events="none"/>`};
 /* 세로 변 이름: 변 옆 o 만큼(+ 오른쪽), 세워 씀 */
 const VL=(A,B,t,o)=>{const x=(A.x+B.x)/2+o,y=(A.y+B.y)/2;return TX(x,y,t,'ll',`transform="rotate(-90 ${f(x)} ${f(y)})"`)};
+/* 변을 따라 기울여 쓰는 이름: G 반대편으로 o 만큼, e 를 주면 그 지점에 anc 로 맞춤 */
+const SR=(A,B,t,o,G,cls='ll',e,anc)=>{let dx=B.x-A.x,dy=B.y-A.y;const L=Math.hypot(dx,dy)||1;if(dx<0){dx=-dx;dy=-dy}let nx=-dy/L,ny=dx/L;const M=e!=null?lerp(A,B,e):mid(A,B);
+  if(G&&nx*(G.x-M.x)+ny*(G.y-M.y)>0){nx=-nx;ny=-ny}const x=M.x+nx*o,y=M.y+ny*o;return TX(x,y,t,cls,`transform="rotate(${f(Math.atan2(dy,dx)*180/PI)} ${f(x)} ${f(y)})"`+(anc?` style="text-anchor:${anc}"`:''))};
+const VT=(x,y,t)=>TX(x,y,t,'ll',`transform="rotate(-90 ${f(x)} ${f(y)})"`);
 const HD=(p,n)=>`<circle data-h="${n}" class="hd" cx="${f(p.x)}" cy="${f(p.y)}" r="21" fill="transparent"/><circle cx="${f(p.x)}" cy="${f(p.y)}" r="9" fill="var(--yel)" stroke="#fff" stroke-width="2.5" pointer-events="none"/>`;
 const KNOB=(p,n)=>`<circle data-a="${n}" class="hd" cx="${f(p.x)}" cy="${f(p.y)}" r="21" fill="transparent"/><circle cx="${f(p.x)}" cy="${f(p.y)}" r="11" fill="#fff" stroke="#ff8a6e" stroke-width="3" pointer-events="none"/>`;
 const DASH='stroke="#fff" stroke-width="2" stroke-dasharray="6 5" pointer-events="none"';
-const FX=(W,y,L,gap=42)=>L.map((s,i)=>`<text class="fx fs" style="animation-delay:${f(i*.45)}s" x="${f(W/2)}" y="${f(y+i*gap)}" text-anchor="middle">${s}</text>`).join('');
+const FX=(W,H,y,L)=>{const rows=[];let g=0;L.forEach(s=>{if(Array.isArray(s)){g++;s.forEach(t=>rows.push([t,34,26,g]))}else rows.push([s,24,22,0])});
+  const tot=rows.reduce((a,r)=>a+r[1]*1.26,0);let t=Math.min(y,H-94-tot);
+  return rows.map((r,i)=>{const b=t+r[1]*.92;t+=r[1]*1.26;return`<text class="fx fs" data-mn="${r[2]}" data-g="${r[3]}" style="font-size:${r[1]}px;animation-delay:${f(i*.45)}s" x="${f(W/2)}" y="${f(b)}" text-anchor="middle">${r[0]}</text>`}).join('')};
 
 /* 공통 장면 틀: data-h(각 손잡이) · data-a(미션 조작) 끌기, 공식은 바뀔 때만 다시 그림 */
 function scene(c,o){
@@ -192,7 +214,9 @@ function scene(c,o){
   vswipe(c,e=>e.target.closest('[data-h],[data-a]'));
   S.draw=()=>{const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;g.innerHTML=o.draw(W,H);
     const s=(S.won||S.show)?o.fx(W,H):'';if(s!==fs){fs=s;gF.innerHTML=s;
-      gF.querySelectorAll('text').forEach(t=>{const w=t.getComputedTextLength();if(w>W-20){t.setAttribute('textLength',W-20);t.setAttribute('lengthAdjust','spacingAndGlyphs')}})}};
+      {const T=[...gF.querySelectorAll('text')],mx=W-20,fz=T.map(t=>{const z=parseFloat(t.style.fontSize),w=t.getComputedTextLength();return w>mx?Math.max(+t.dataset.mn,Math.floor(z*mx/w)):z});
+        T.forEach((t,i)=>{const gr=t.dataset.g;let z=fz[i];if(gr>0)T.forEach((u,j)=>{if(u.dataset.g===gr)z=Math.min(z,fz[j])});t.style.fontSize=z+'px';
+          if(t.getComputedTextLength()>mx){t.setAttribute('textLength',mx);t.setAttribute('lengthAdjust','spacing')}})}}};
   S.win=()=>{if(S.won)return;S.won=true;burst();next(c)};
   S.anim=(ms,fn,end)=>{const t0=performance.now();const st=n=>{const k=reduce?1:cl((n-t0)/ms);fn(ease(k));S.draw();if(k<1)requestAnimationFrame(st);else end&&end()};requestAnimationFrame(st)};
   svg._S=S;return S;
@@ -204,21 +228,23 @@ const FR=(W,H,box,top=96,foot=210,mx=24)=>{const[x0,y0,x1,y1]=box,U=Math.min((W-
 const ROD=(A,B,fill,at='',w=5)=>{const L=Math.hypot(B.x-A.x,B.y-A.y)||1,nx=-(B.y-A.y)/L*w,ny=(B.x-A.x)/L*w;return SOL([P2(A.x+nx,A.y+ny),P2(B.x+nx,B.y+ny),P2(B.x-nx,B.y-ny),P2(A.x-nx,A.y-ny)],fill,at)};
 const ARW=(A,B,fill)=>{const L=Math.hypot(B.x-A.x,B.y-A.y)||1,ux=(B.x-A.x)/L,uy=(B.y-A.y)/L,hl=Math.min(16,L*.4),C=P2(B.x-ux*hl,B.y-uy*hl);
   return ROD(A,C,fill,'',3.5)+SOL([B,P2(C.x-uy*9,C.y+ux*9),P2(C.x+uy*9,C.y-ux*9)],fill)};
-const SUP=s=>`<tspan dy="-8" font-size="70%">${s}</tspan><tspan dy="8">​</tspan>`;
+const SUP=s=>`<tspan dy="-8" font-size="78%">${s}</tspan><tspan dy="8">​</tspan>`;
 const THIN='stroke="#fff" stroke-width="2" pointer-events="none"',FAINT='stroke="#fff" stroke-opacity=".45" stroke-width="1.5" stroke-dasharray="5 5" pointer-events="none"';
 const YDASH='stroke="#ffd84d" stroke-width="2.5" stroke-dasharray="7 5" pointer-events="none"';
 const TRANS=(Q,fill,op=.45)=>PG(Q,`fill="url(#${fill})" fill-opacity="${op}" stroke="#ffd84d" stroke-width="2" pointer-events="none"`);
 const SEMI=V=>{const O=V(0,0),R=V.U;return`<path d="M${f(O.x-R)} ${f(O.y)}A${f(R)} ${f(R)} 0 0 1 ${f(O.x+R)} ${f(O.y)}" fill="#ffffff08" stroke="#fff" stroke-opacity=".7" stroke-width="2" pointer-events="none"/>`+
   LN(V(-1.1,0),V(1.1,0),'stroke="#fff" stroke-opacity=".6" stroke-width="1.5"')+LN(O,V(0,1.18),'stroke="#fff" stroke-opacity=".6" stroke-width="1.5"')+
   TX(O.x-R,O.y+16,'−1','al')+TX(O.x+R,O.y+16,'1','al')+TX(O.x-9,O.y+16,'0','al')};
-const PL=(p,t,W)=>TX(cl(p.x,64,W-64),p.y-24,t,'al','style="font-size:14px"');
+const PL2=(A,B,W)=>{let xa=cl(A.x-40,64,W-64),xb=cl(B.x+40,64,W-64);
+  if(xb-xa<126&&Math.abs(A.y-B.y)<24){if(xa+126<=W-64)xb=xa+126;else xa=xb-126}
+  return TX(xa,A.y-24,'(cos α, sin α)','al','style="font-size:17px"')+TX(xb,B.y-24,'(cos β, sin β)','al','style="font-size:17px"')};
 const upA=a=>a<-PI/2?PI:a<0?0:a;
 /* 끌던 조각이 화면 밖으로 나가지 않게 */
 const KEEP=(V,svg,p)=>{const q=V(p.x,p.y);return V.inv(P2(cl(q.x,24,svg.clientWidth-24),cl(q.y,70,svg.clientHeight-30)))};
 
 /* 1. RBN: 아래 삼각형을 tan β 배로 줄인 조각을 90° 돌려 모서리에 끼우면 tan(α+β) */
 function R1(c){
-  let al=.55,be=.38,pos=P2(.39,-.68),k=0,placed=false;const L={},BX=[-.14,-.9,1.2,1.42];
+  let al=.55,be=.38,pos=P2(.39,-.62),k=0,placed=false;const L={},BX=[-.14,-.14,1.2,1.42];
   const tgt=()=>{const ta=Math.tan(al),tb=Math.tan(be);return P2(1-ta*tb/3,ta+2*tb/3)};
   const S=scene(c,{
     down(d){if(d.a)d.p0={...pos}},
@@ -229,7 +255,7 @@ function R1(c){
     up(d){if(d.a!=='pc'||placed)return;const t=tgt();
       if(Math.hypot(pos.x-t.x,pos.y-t.y)<.22){placed=true;const a={...pos},k0=k;S.anim(300,e=>{pos=P2(a.x+(t.x-a.x)*e,a.y+(t.y-a.y)*e);k=k0+(1-k0)*e},()=>{S.win();S.draw()})}},
     draw(W,H){
-      const V=FR(W,H,BX,96,160);L.V=V;
+      const V=FR(W,H,BX,96,226);L.V=V;
       const ta=Math.tan(al),tb=Math.tan(be),h=ta+tb,O=V(0,0),F=V(1,0),P=V(1,ta),Q=V(1-ta*tb,h),C=V(1,h),D=V(1-ta*tb,0),Z=V(0,h);
       if(S.won){pos=tgt();k=1}
       const r=k*PI/2,cs=Math.cos(r),sn=Math.sin(r),gu=2*tb/3,gv=ta*tb/3,lo=(u,v)=>V(pos.x+(u-gu)*cs-(v-gv)*sn,pos.y+(u-gu)*sn+(v-gv)*cs),p0=lo(0,0),p1=lo(tb,0),p2=lo(tb,ta*tb);
@@ -241,13 +267,13 @@ function R1(c){
       if(S.won)s+=PG([O,D,Q],'fill="#ffd84d" fill-opacity=".32" stroke="#ffd84d" stroke-width="2.5" pointer-events="none"')+LN(Q,D,DASH)+RA(D,F,Q);
       s+=ANG(O,F,P,34,'α')+ANG(O,P,Q,58,'β');
       if(S.won)s+=ANG(O,F,Q,118,'α+β','#ffd84d',136);
-      s+=SL(lerp(O,P,.4),P,'sec α',13,Q)+SL(P,Q,'sec α tan β',13,C)+VL(F,P,'tan α',14);
-      if(S.won)s+=SL(O,F,'1',40,P)+SL(O,D,'1 − tan α tan β',15,Q)+VL(P,C,'tan β',14)+SL(Q,C,'tan α tan β',14,P)+VL(O,Z,'tan α + tan β',-14);
+      s+=SR(lerp(O,P,.6),P,'sec α',14,Q)+(()=>{const M=mid(P,Q),xl=Math.max(O.x+(O.y-M.y)/Math.tan(al+be)-10,O.x+98);return LN(P2(xl+3,M.y),M,'stroke="#ffd84d" stroke-width="1.5" stroke-opacity=".8" pointer-events="none"')+TX(xl,M.y,'sec α tan β','ll','style="text-anchor:end"')})()+VL(F,P,'tan α',24);
+      if(S.won)s+=SL(O,F,'1',42,P)+SL(O,D,'1 − tan α tan β',17,Q)+VL(P,C,'tan β',24)+SL(Q,C,'tan α tan β',22,P)+VL(O,Z,'tan α + tan β',-16);
       else s+=SL(O,F,'1',15,P);
       s+=HD(P,'P')+HD(Q,'Q');
       if(!S.used){const g=lo(2*tb/3,ta*tb/3),t=P2((P.x+C.x+Q.x)/3,(P.y+C.y+Q.y)/3);s+=hint(g.x,g.y,t.x,t.y)}
       return s},
-    fx(W,H){const V=FR(W,H,BX,96,160);return FX(W,V.bot+30,['tan(α+β)','= (tan α + tan β) / (1 − tan α tan β)'])}});
+    fx(W,H){const V=FR(W,H,BX,96,226);return FX(W,H,V(0,0).y+58,[['tan(α+β)'],'= (tan α + tan β) / (1 − tan α tan β)'])}});
   S.L=L;S.draw();return{resize:S.draw};
 }
 
@@ -276,15 +302,15 @@ function R2(c){
         const Lp=V(-co,0),R=V(co,0),A=V(0,si),L2=V(-co+sh,-co),R2=V(co+sh,-co);
         s+=LN(Lp,V(-co,-co),FAINT)+SOL([Lp,R,R2,L2],'gB')+SOL([Lp,R,A],'gY');
         s+=ANG(Lp,R,A,30,'θ')+ANG(R,A,Lp,30,'θ')+SL(Lp,A,'1',13,R,'al')+SL(R,A,'1',13,Lp,'al');
-        s+=VL(Lp,V(-co,-co),'cos θ',-14)+SL(L2,R2,'2 cos θ',28,Lp);
+        s+=VL(Lp,V(-co,-co),'cos θ',-14)+SL(mid(L2,R2),R2,'2 cos θ',22,Lp);
         if(!S.won){const K=mid(L2,R2),T=V(si,-co);s+=KNOB(K,'sh');if(!S.used)s+=hint(K.x,K.y,T.x,T.y)}
         else{const e=1+co*co-si*si,E=V(-co+e*co,e*si);
-          s+=ANG(Lp,V(-co,-co),L2,42,'θ')+SL(R,R2,'1',13,Lp,'al')+SL(Lp,L2,'1',13,R,'al');
-          s+=LN(R,E,DASH)+LN(Lp,E,'stroke="#ffd84d" stroke-width="3" pointer-events="none"')+RA(E,Lp,R)+ANG(A,E,R,22,'2θ','#ffd84d',38)+SL(A,E,'cos 2θ',14,R)}
+          s+=ANG(Lp,V(-co,-co),L2,42,'θ')+SL(R,R2,'1',13,Lp,'al')+SL(lerp(Lp,L2,.3),L2,'1',13,R,'al');
+          s+=LN(R,E,DASH)+LN(Lp,E,'stroke="#ffd84d" stroke-width="3" pointer-events="none"')+RA(E,Lp,R)+ANG(A,E,R,22,'2θ','#ffd84d',38)+SL(A,E,'cos 2θ',24,R)}
         s+=HD(A,'A');
       }
       return s},
-    fx(W,H){const V=FR(W,H,BX,100,200);return FX(W,V.bot+40,ph===0?['2sin θ · 2cos θ = 4 · ½ sin 2θ','2 sin θ cos θ = sin 2θ']:['2cos θ · cos θ = 1 · (1 + cos 2θ)','2cos²θ = 1 + cos 2θ'])}});
+    fx(W,H){const V=FR(W,H,BX,100,200);return FX(W,H,V.bot+20,ph===0?['2sin θ · 2cos θ = 4 · ½ sin 2θ',['2 sin θ cos θ = sin 2θ']]:['2cos θ · cos θ = 1 · (1 + cos 2θ)',['2cos²θ = 1 + cos 2θ']])}});
   S.L=L;S.draw();return{resize:S.draw};
 }
 
@@ -296,15 +322,15 @@ function R3(c){
       if(d.h==='U')th=cl(Math.atan2(Math.abs(q.y),q.x),.25,.66);
       if(d.a==='f'&&!S.won){const s0=Math.sin(th);k=cl((s0-q.y)/(2*s0));if(k>.95){k=1;S.win()}}},
     up(d){if(d.a==='f'&&!S.won){const a=k;S.anim(220,e=>k=a*(1-e))}},
-    draw(W,H){const V=FR(W,H,BX,100,250);L.V=V;const co=Math.cos(th),si=Math.sin(th);
+    draw(W,H){const V=FR(W,H,BX,100,256);L.V=V;const co=Math.cos(th),si=Math.sin(th);
       const O=V(0,0),U=V(co,si),M=V(co,0),D=V(co,-si),X=V(co,si*(1-2*k));
       let s=LN(O,V(1.1,0),FAINT);
       if(!S.won){s+=SOL([O,M,U],'gB');if(k>.02)s+=PG([O,M,X],'fill="url(#gO)" fill-opacity=".85" stroke="#fff" stroke-width="1.5" pointer-events="none"');
         s+=RA(M,O,U)+ANG(O,M,U,46,'θ')+SL(O,U,'1',14,M)+VL(M,U,'sin θ',14)+KNOB(X,'f');if(!S.used)s+=hint(U.x,U.y,D.x,D.y)}
       else s+=SOL([O,M,U],'gB')+SOL([O,D,M],'gO')+LN(O,M,DASH)+RA(M,O,U)+ANG(O,M,U,46,'θ')+ANG(O,D,M,46,'θ')+ANG(O,D,U,86,'2θ','#ffd84d',104)+
-        ANG(D,O,U,24,'π/2 − θ','#fff',52)+SL(O,U,'1',14,M)+SL(O,D,'1',14,M)+VL(M,U,'sin θ',14)+VL(D,M,'sin θ',14)+VL(D,U,'2 sin θ',44);
+        ANG(D,O,U,24,'')+TX(D.x-4,D.y+19,'π/2 − θ','al')+SL(O,U,'1',14,M)+SL(O,D,'1',14,M)+VL(M,U,'sin θ',14)+VL(D,M,'sin θ',14)+VL(D,U,'2 sin θ',44);
       if(S.won)s+=HD(U,'U');return s},
-    fx(W,H){const V=FR(W,H,BX,100,250);return FX(W,V.bot+40,['sin 2θ / 2sin θ = sin(π/2 − θ) / 1 = cos θ','sin 2θ = 2 sin θ cos θ','(2sin θ)² = 1² + 1² − 2·1·1·cos 2θ','cos 2θ = 1 − 2sin²θ'],38)}});
+    fx(W,H){const V=FR(W,H,BX,100,256);return FX(W,H,V.bot+12,['sin 2θ/2sin θ = sin(π/2−θ)/1 = cos θ',['sin 2θ = 2 sin θ cos θ'],'(2sin θ)² = 1² + 1² − 2·1·1·cos 2θ',['cos 2θ = 1 − 2sin²θ']])}});
   S.L=L;S.draw();return{resize:S.draw};
 }
 
@@ -323,12 +349,12 @@ function R4(c){
       if(S.won)s+=SOL([O,A,B],'gB');
       s+=LN(A,V(a.x,0),FAINT)+LN(B,V(b.x,0),FAINT);
       s+=LN(O,A,THIN)+LN(O,B,THIN)+LN(A,B,'stroke="#fff" stroke-width="2.5" pointer-events="none"');
-      s+=ANG(O,X1,A,46,'α')+ANG(O,X1,B,28,'β');
+      s+=ANG(O,X1,A,46,'')+TX(O.x+62*Math.cos(.3*al),O.y-62*Math.sin(.3*al),'α','al')+ANG(O,X1,B,28,'β');
       if(!S.won){s+=LN(O,K,YDASH)+KNOB(K,'k');if(!S.used)s+=hint(K.x,K.y,M.x,M.y)}
       else s+=LN(O,M,'stroke="#ffd84d" stroke-width="3.5" pointer-events="none"')+RA(M,A,O)+LN(M,Mf,DASH)+RA(Mf,M,X1,8)+
-        ANG(O,M,A,66,'θ','#ffd84d',80)+ANG(O,X1,M,96,'γ','#ffd84d',110)+(()=>{const q=lerp(O,M,.55),L2=Math.hypot(M.x-O.x,M.y-O.y),nx=-(M.y-O.y)/L2,ny=(M.x-O.x)/L2,sg=nx*(B.x-q.x)+ny*(B.y-q.y)>0?1:-1;return TX(q.x+sg*nx*24,q.y+sg*ny*24,'cos θ')})()+TX(M.x,M.y-22,'(t, s)')+TX(Mf.x+12,M.y+(Mf.y-M.y)*.28,'s')+TX(Mf.x,O.y+34,'t');
-      s+=PL(A,'(cos α, sin α)',W)+PL(B,'(cos β, sin β)',W)+HD(A,'A')+HD(B,'B');return s},
-    fx(W,H){const V=FR(W,H,BX,110,230);return FX(W,V.bot+40,['θ = (α−β)/2 ,  γ = (α+β)/2','(sin α + sin β)/2 = s = cos θ sin γ','(cos α + cos β)/2 = t = cos θ cos γ'])}});
+        ANG(O,M,A,66,'θ','#ffd84d',80)+ANG(O,X1,M,96,'γ','#ffd84d',110)+(()=>{const q=lerp(O,M,.55),L2=Math.hypot(M.x-O.x,M.y-O.y),nx=-(M.y-O.y)/L2,ny=(M.x-O.x)/L2,sg=nx*(B.x-q.x)+ny*(B.y-q.y)>0?1:-1;return TX(q.x+sg*nx*24,q.y+sg*ny*24,'cos θ')})()+TX(M.x,M.y-22,'(t, s)')+TX(Mf.x+12,M.y+(Mf.y-M.y)*.28,'s')+TX(Mf.x,O.y+35,'t');
+      s+=PL2(A,B,W)+HD(A,'A')+HD(B,'B');return s},
+    fx(W,H){const V=FR(W,H,BX,110,230);return FX(W,H,V.bot+20,['θ = (α−β)/2 ,  γ = (α+β)/2',['(sin α + sin β)/2','= s = cos θ sin γ'],['(cos α + cos β)/2','= t = cos θ cos γ']])}});
   S.L=L;S.draw();return{resize:S.draw};
 }
 
@@ -343,12 +369,12 @@ function R5(c){
       if(d.a==='st'&&!placed){const hx=Math.cos(al)/2,hy=Math.sin(al)/2,m=KEEP(V,c.svg,P2(d.p0.x+(d.m.x-d.m0.x)/V.U+hx,d.p0.y-(d.m.y-d.m0.y)/V.U+hy));tl=P2(m.x-hx,m.y-hy)}},
     up(d){if(d.a!=='st'||placed)return;const p1=P2(Math.cos(be),Math.sin(be));
       if(Math.hypot(tl.x-p1.x,tl.y-p1.y)<.2){placed=true;const a={...tl};S.anim(260,e=>tl=P2(a.x+(p1.x-a.x)*e,a.y+(p1.y-a.y)*e),()=>{S.win();S.draw()})}},
-    draw(W,H){const V=FR(W,H,BX);L.V=V;const p1=P2(Math.cos(be),Math.sin(be));if(S.won)tl=p1;const tp=P2(tl.x+Math.cos(al),tl.y+Math.sin(al));
+    draw(W,H){const V=FR(W,H,BX,96,238);L.V=V;const p1=P2(Math.cos(be),Math.sin(be));if(S.won)tl=p1;const tp=P2(tl.x+Math.cos(al),tl.y+Math.sin(al));
       const O=V(0,0),P1=V(p1.x,p1.y),T=V(tl.x,tl.y),E=V(tp.x,tp.y),X1=V(1,0);
       let s=LN(V(-.12,0),V(2.0,0),'stroke="#fff" stroke-opacity=".6" stroke-width="1.5" pointer-events="none"');
       if(S.won){const F=mid(O,E),Fx1=V(p1.x,0),Fx2=V(tp.x,0),Hc=V(tp.x,p1.y);
         s+=TRANS([O,P1,E],'gY',.4)+LN(P1,Fx1,FAINT)+LN(E,Fx2,FAINT)+LN(P1,Hc,FAINT)+LN(O,E,YDASH)+LN(P1,F,FAINT)+RA(F,P1,O,8);
-        s+=TX((O.x+Fx1.x)/2,O.y+16,'cos β')+TX((Fx1.x+Fx2.x)/2,O.y+16,'cos α')+VL(Fx2,Hc,'sin β',14)+VL(Hc,E,'sin α',14);
+        s+=TX((O.x+Fx1.x)/2,O.y+17,'cos β')+TX((Fx1.x+Fx2.x)/2,O.y+(Fx1.x-O.x<58||Fx2.x-Fx1.x<58?39:17),'cos α')+VL(Fx2,Hc,'sin β',Fx2.y-Hc.y<52?-15:15)+VL(Hc,E,'sin α',15);
         s+=ANG(O,P1,E,110,'θ','#ffd84d',124)+ANG(O,X1,E,64,'','#ffd84d')+TX(O.x+78*Math.cos(be/2),O.y-78*Math.sin(be/2),'γ','al','style="fill:#ffd84d"')+SL(O,E,'2cos θ',16,P1)}
       s+=ROD(O,P1,'gB')+SL(O,P1,'1',14,V(2,-1),'al')+ANG(O,X1,P1,30,'β');
       const hr=P2(T.x+44,T.y);s+=LN(T,hr,FAINT)+ANG(T,hr,E,24,'α');
@@ -357,7 +383,7 @@ function R5(c){
       s+=HD(P1,'B')+HD(E,'A');
       if(!S.used){const m0=mid(T,E),q=V(p1.x+Math.cos(al)/2,p1.y+Math.sin(al)/2);s+=hint(m0.x,m0.y,q.x,q.y)}
       return s},
-    fx(W,H){const V=FR(W,H,BX);return FX(W,V.bot+40,['θ = (α−β)/2 ,  γ = (α+β)/2','cos α + cos β = 2cos θ cos γ','sin α + sin β = 2cos θ sin γ'])}});
+    fx(W,H){const V=FR(W,H,BX,96,238);return FX(W,H,V.bot+26,['θ = (α−β)/2 ,  γ = (α+β)/2',['cos α + cos β = 2cos θ cos γ'],['sin α + sin β = 2cos θ sin γ']])}});
   S.L=L;S.draw();return{resize:S.draw};
 }
 
@@ -378,14 +404,14 @@ function R6(c){
       if(!S.won){s+=LN(B,K,'stroke="#ffd84d" stroke-width="3" pointer-events="none"')+KNOB(K,'k');if(!S.used)s+=hint(K.x,K.y,Kt.x,Kt.y)}
       else s+=LN(O,M,YDASH)+RA(M,A,O)+ANG(O,M,A,66,'θ','#ffd84d',80)+ANG(O,X1,M,96,'γ','#ffd84d',110)+ANG(A,Kt,B,26,'γ','#ffd84d',40)+
         SL(A,Kt,'v',13,B)+SL(lerp(Kt,B,.24),B,'u',14,A)+SL(A,B,'2 sin θ',16,O);
-      s+=PL(A,'(cos α, sin α)',W)+PL(B,'(cos β, sin β)',W)+HD(A,'A')+HD(B,'B');return s},
-    fx(W,H){const V=FR(W,H,BX,110,230);return FX(W,V.bot+40,['θ = (α−β)/2 ,  γ = (α+β)/2','sin α − sin β = v = 2 sin θ cos γ','cos β − cos α = u = 2 sin θ sin γ'])}});
+      s+=PL2(A,B,W)+HD(A,'A')+HD(B,'B');return s},
+    fx(W,H){const V=FR(W,H,BX,110,230);return FX(W,H,V.bot+12,['θ = (α−β)/2 ,  γ = (α+β)/2',['sin α − sin β','= v = 2 sin θ cos γ'],['cos β − cos α','= u = 2 sin θ sin γ']])}});
   S.L=L;S.draw();return{resize:S.draw};
 }
 
 /* 7. 고바야시: 두 막대 끝을 잇는 현 아래에 직각삼각형을 돌려 끼우면 차 → 곱 */
 function R7(c){
-  let al=1.22,be=.42,pos=P2(.6,-.48),r=PI,placed=false;const L={},BX=[-.16,-.9,1.16,1.12];
+  let al=1.22,be=.42,pos=P2(.6,-.52),r=PI,placed=false;const L={},BX=[-.16,-.14,1.16,1.12];
   const S=scene(c,{
     down(d){if(d.a)d.p0={...pos}},
     move(d){const V=L.V,q=V.inv(d.m);
@@ -394,7 +420,7 @@ function R7(c){
       if(d.a==='pc'&&!placed){pos=KEEP(V,c.svg,P2(d.p0.x+(d.m.x-d.m0.x)/V.U,d.p0.y-(d.m.y-d.m0.y)/V.U));r=PI*cl(Math.hypot(pos.x-L.g.x,pos.y-L.g.y)/.9)}},
     up(d){if(d.a!=='pc'||placed)return;const g=L.g;
       if(Math.hypot(pos.x-g.x,pos.y-g.y)<.2){placed=true;const a={...pos},r0=r;S.anim(300,e=>{pos=P2(a.x+(g.x-a.x)*e,a.y+(g.y-a.y)*e);r=r0*(1-e)},()=>{S.win();S.draw()})}},
-    draw(W,H){const V=FR(W,H,BX,100,200);L.V=V;const a=P2(Math.cos(al),Math.sin(al)),b=P2(Math.cos(be),Math.sin(be)),k=P2(a.x,b.y),g=P2((a.x+b.x+k.x)/3,(a.y+b.y+k.y)/3);L.g=g;
+    draw(W,H){const V=FR(W,H,BX,100,222);L.V=V;const a=P2(Math.cos(al),Math.sin(al)),b=P2(Math.cos(be),Math.sin(be)),k=P2(a.x,b.y),g=P2((a.x+b.x+k.x)/3,(a.y+b.y+k.y)/3);L.g=g;
       if(S.won){pos=g;r=0}
       const cs=Math.cos(r),sn=Math.sin(r),pc=[a,k,b].map(p=>{const u=p.x-g.x,v=p.y-g.y;return V(pos.x+u*cs-v*sn,pos.y+u*sn+v*cs)});
       const O=V(0,0),A=V(a.x,a.y),B=V(b.x,b.y),K=V(k.x,k.y),X1=V(1,0),Fa=V(a.x,0),Fb=V(b.x,0),M=V((a.x+b.x)/2,(a.y+b.y)/2);
@@ -404,12 +430,12 @@ function R7(c){
       s+=ROD(O,A,'gB')+ROD(O,B,'gB')+SL(O,A,'1',14,B,'al')+SL(O,B,'1',14,A,'al')+LN(A,B,'stroke="#fff" stroke-width="2.5" pointer-events="none"');
       s+=ANG(O,X1,B,30,'β')+ANG(O,X1,A,50,'α');
       s+=SOL(pc,'gO',S.won?'':'data-a="pc" class="sq"');
-      s+=TX((O.x+Fa.x)/2,O.y+16,'cos α')+TX((O.x+Fb.x)/2,O.y+38,'cos β')+LN(A,V(-.08,a.y),FAINT)+VL(V(-.08,0),V(-.08,a.y),'sin α',-13)+VL(Fb,B,'sin β',14);
+      s+=TX((O.x+Fa.x)/2,O.y+17,'cos α')+TX((O.x+Fb.x)/2,O.y+39,'cos β')+LN(A,V(-.08,a.y),FAINT)+VL(V(-.08,0),V(-.08,a.y),'sin α',-15)+(()=>{const sh=Fb.y-B.y<56;return VT(Fb.x+(sh?24:15),sh?Math.min((Fb.y+B.y)/2,Fb.y-26):(Fb.y+B.y)/2,'sin β')})();
       if(S.won)s+=RA(K,A,B,9)+LN(O,M,YDASH)+RA(M,A,O,8)+ANG(O,M,A,78,'θ','#ffd84d',92)+ANG(A,K,B,24,'γ','#ffd84d',38)+SL(A,B,'2 sin θ',16,O);
       s+=HD(A,'A')+HD(B,'B');
       if(!S.used){const p=V(pos.x,pos.y),t=V(g.x,g.y);s+=hint(p.x,p.y,t.x,t.y)}
       return s},
-    fx(W,H){const V=FR(W,H,BX,100,200);return FX(W,V.bot+40,['θ = (α−β)/2 ,  γ = (α+β)/2','cos β − cos α = 2 sin θ sin γ','sin α − sin β = 2 sin θ cos γ'])}});
+    fx(W,H){const V=FR(W,H,BX,100,222);return FX(W,H,V(0,0).y+52,['θ = (α−β)/2 ,  γ = (α+β)/2',['cos β − cos α = 2 sin θ sin γ'],['sin α − sin β = 2 sin θ cos γ']])}});
   S.L=L;S.draw();return{resize:S.draw};
 }
 
@@ -422,25 +448,25 @@ function R8(c){
       if(d.h==='Q'){const p1=P2(A*Math.cos(x),A*Math.sin(x)),rx=q.x-p1.x,ry=q.y-p1.y;B=cl(Math.hypot(rx,ry),.45,.9);
         if(!S.won){let a=Math.atan2(ry,rx)-x;if(a<-PI/2)a+=2*PI;ph=cl(a,.35,Math.min(2.2,2.6-x));if(Math.abs(ph-PI/2)<.07){ph=PI/2;S.win()}}}},
     up(d){},
-    draw(W,H){const V=FR(W,H,BX);L.V=V;const u=P2(Math.cos(x),Math.sin(x)),p1=P2(A*u.x,A*u.y),p2=P2(p1.x+B*Math.cos(x+ph),p1.y+B*Math.sin(x+ph)),fv=P2(p1.x+B*Math.cos(ph)*u.x,p1.y+B*Math.cos(ph)*u.y);
+    draw(W,H){const V=FR(W,H,BX,96,284);L.V=V;const u=P2(Math.cos(x),Math.sin(x)),p1=P2(A*u.x,A*u.y),p2=P2(p1.x+B*Math.cos(x+ph),p1.y+B*Math.sin(x+ph)),fv=P2(p1.x+B*Math.cos(ph)*u.x,p1.y+B*Math.cos(ph)*u.y);
       const O=V(0,0),P1=V(p1.x,p1.y),P2_=V(p2.x,p2.y),F=V(fv.x,fv.y),X1=V(1,0),ext=V(p1.x+.32*u.x,p1.y+.32*u.y),b0=V(bx,0),b1=V(bx,p1.y),b2=V(bx,p2.y);
       let s=LN(O,b0,FAINT)+LN(P1,b1,FAINT)+LN(P2_,b2,FAINT)+LN(V(-.1,0),O,FAINT);
       s+=TRANS([O,P1,P2_],'gY',.22).replace('stroke="#ffd84d"','stroke="none"');
       const bw=7;s+=SOL([P2(b0.x-bw,b0.y),P2(b0.x+bw,b0.y),P2(b1.x+bw,b1.y),P2(b1.x-bw,b1.y)],'gB')+SOL([P2(b1.x-bw,b1.y),P2(b1.x+bw,b1.y),P2(b2.x+bw,b2.y),P2(b2.x-bw,b2.y)],'gO');
-      if(p1.y>.25)s+=VL(b0,b1,'A sin x',24);
-      if(p2.y-p1.y>.3)s+=VL(b1,b2,'B sin(x+φ)',24);
-      s+=VL(b0,b2,'R sin(x+θ)',-24);
+      if(p1.y>.25)s+=VT(b0.x+24,Math.max((b0.y+b1.y)/2,b1.y+32),'A sin x');
+      if(p2.y-p1.y>.3)s+=VT(b0.x+24,Math.min((b1.y+b2.y)/2,b1.y-48),'B sin(x+φ)');
+      s+=VT(b0.x-24,Math.min((b0.y+b2.y)/2,b0.y-50),'R sin(x+θ)');
       if(Math.abs(Math.cos(ph))>.05){s+=LN(P1,F,FAINT)+LN(F,P2_,FAINT)+RA(F,O,P2_,8);
         if(Math.abs(B*Math.cos(ph))>.2)s+=SL(mid(P1,F),F,'B cos φ',13,P2_,'al');if(B*Math.sin(ph)>.25)s+=SL(F,P2_,'B sin φ',13,O,'al')}
       else s+=RA(P1,O,P2_,10);
       s+=LN(P1,ext,FAINT);
       s+=ROD(O,P2_,'gR')+ROD(O,P1,'gB')+ROD(P1,P2_,'gO');
-      s+=SL(O,P1,'A',14,P2_)+SL(P1,P2_,'B',14,O)+SL(O,P2_,'R',14,P1);
+      s+=SL(O,P1,'A',14,P2_)+SL(P1,P2_,'B',14,Math.abs(Math.cos(ph))>.05?P2(P1.x+P2_.x-O.x,P1.y+P2_.y-O.y):O)+SL(O,P2_,'R',14,P1);
       s+=ANG(O,X1,P1,38,'x')+ANG(O,P1,P2_,62,'θ','#ffd84d',78)+ANG(P1,ext,P2_,22,'φ','#fff',36);
       s+=HD(P1,'P')+HD(P2_,'Q');
       if(!S.used){const t=V(p1.x+B*Math.cos(x+PI/2),p1.y+B*Math.sin(x+PI/2));s+=hint(P2_.x,P2_.y,t.x,t.y)}
       return s},
-    fx(W,H){const V=FR(W,H,BX);return FX(W,V.bot+40,['A sin x + B sin(x+φ) = R sin(x+θ)','R² = A² + B² + 2AB cos φ','φ = π/2  ⇒  tan θ = B / A','A sin x + B cos x = √(A² + B²) sin(x+θ)'],38)}});
+    fx(W,H){const V=FR(W,H,BX,96,284);return FX(W,H,V.bot+12,['A sin x + B sin(x+φ) = R sin(x+θ)','R² = A² + B² + 2AB cos φ','φ = π/2  ⇒  tan θ = B / A',['A sin x + B cos x','= √(A² + B²) sin(x+θ)']])}});
   S.L=L;S.draw();return{resize:S.draw};
 }
 
@@ -455,19 +481,19 @@ function R9(c){
       if(d.a==='E'&&!S.won){const T=P2(b*Math.cos(al),b*Math.sin(al)),ne=P2(cl(q.x,.25,2.55),cl(q.y,-.58,1.12));if(Math.hypot(ne.x-T.x,ne.y-T.y)<.3)return;e=ne;
         if(Math.abs(e.y)<.045){e.y=0;bt=-Math.atan2(e.y-T.y,e.x-T.x);S.win()}}},
     up(d){},
-    draw(W,H){const V=FR(W,H,BX,110,250);L.V=V;const t=P2(b*Math.cos(al),b*Math.sin(al));if(!e)e=P2(t.x+.7,t.y-.35);
+    draw(W,H){const V=FR(W,H,BX,110,294);L.V=V;const t=P2(b*Math.cos(al),b*Math.sin(al));if(!e)e=P2(t.x+.7,t.y-.35);
       const O=V(0,0),T=V(t.x,t.y),E=V(e.x,e.y),X1=V(1,0),Ef=V(e.x,0),hr=P2(T.x+52,T.y);
       let s=LN(V(-.12,0),V(2.6,0),'stroke="#fff" stroke-opacity=".6" stroke-width="1.5" pointer-events="none"');
       if(S.won)s+=TRANS([O,T,E],'gY',.35);
       else{s+=LN(O,E,'stroke="#fff" stroke-width="2" stroke-dasharray="6 5" pointer-events="none"');
         if(Math.abs(e.y)>.04)s+=LN(E,Ef,YDASH);}
-      s+=LN(T,hr,FAINT)+ANG(T,hr,E,26,'−β','#ffd84d',44)+ANG(O,X1,T,44,'α');
+      s+=LN(T,hr,FAINT)+ANG(T,hr,E,26,'','#ffd84d')+TX(T.x+32,T.y-14,'−β','al','style="fill:#ffd84d"')+ANG(O,X1,T,44,'α');
       s+=ARW(O,T,'gB')+ARW(T,E,'gO');
-      s+=SL(O,T,'be'+SUP('iα'),18,E)+SL(lerp(T,E,.4),E,'ae'+SUP('−iβ'),20,O);
+      s+=SL(O,T,'be'+SUP('iα'),18,E)+SL(lerp(T,E,.7),E,'ae'+SUP('−iβ'),22,O);
       if(S.won)s+=ARW(O,E,'gR')+SL(O,E,'c',16,T)+ANG(E,O,T,24,'β','#fff',40)+ANG(T,O,E,30,'γ','#fff',46);
       else{s+=KNOB(E,'E');if(!S.used)s+=hint(E.x,E.y,Ef.x,Ef.y)}
       s+=HD(T,'T');return s},
-    fx(W,H){const V=FR(W,H,BX,110,250);return FX(W,V.bot+40,['c = be'+SUP('iα')+' + ae'+SUP('−iβ'),'c ∈ ℝ ⇒ b sin α − a sin β = 0','a / sin α = b / sin β','c² = a² + b² + 2ab cos(α+β)','= a² + b² − 2ab cos γ'],38)}});
+    fx(W,H){const V=FR(W,H,BX,110,294);return FX(W,H,V.bot+10,['c = be'+SUP('iα')+' + ae'+SUP('−iβ'),'c ∈ ℝ ⇒ b sin α − a sin β = 0',['a / sin α = b / sin β'],['c² = a² + b² + 2ab cos(α+β)','= a² + b² − 2ab cos γ']])}});
   S.L=L;S.draw();return{resize:S.draw};
 }
 
@@ -491,12 +517,12 @@ function R10(c){
       s+=ANG(O,X,T,36,'θ')+ANG(O,T,P,52,'θ');
       s+=ROD(Y,E2,'gB')+ROD(Y,E1,'gR')+`<circle cx="${f(Y.x)}" cy="${f(Y.y)}" r="5" fill="#fff" pointer-events="none"/>`;
       if(S.won)s+=ANG(Ct,O,X,30,'θ','#ffd84d',44)+ANG(Y,O,T,26,'2θ','#ffd84d',42)+ANG(P,Y,Ct,24,'θ','#ffd84d',38);
-      s+=TX(X.x,X.y+16,'1','al')+VL(O,Y,'csc 2θ',-16)+VL(Y,Ct,'cot θ − csc 2θ',-16)+SL(P,T,'tan θ',14,O);
+      s+=TX(X.x,X.y+16,'1','al')+VL(O,Y,'csc 2θ',-20)+VT(Y.x-20,Math.min((Y.y+Ct.y)/2,Y.y-62),'cot θ − csc 2θ')+SL(P,T,'tan θ',14,O);
       if(!p1)s+=KNOB(E1,'s1');if(!p2)s+=KNOB(E2,'s2');
       s+=HD(T,'T');
       if(!S.used)s+=hint(E1.x,E1.y,P.x,P.y);
       return s},
-    fx(W,H){const V=FR(W,H,BX,95,230);return FX(W,V.bot+40,['cot θ − csc 2θ = cot 2θ','csc 2θ = cot 2θ + tan θ','2csc 2θ = tan θ + cot θ'])}});
+    fx(W,H){const V=FR(W,H,BX,95,230);return FX(W,H,V.bot+18,['cot θ − csc 2θ = cot 2θ','csc 2θ = cot 2θ + tan θ',['2csc 2θ = tan θ + cot θ']])}});
   S.L=L;S.draw();return{resize:S.draw};
 }
 

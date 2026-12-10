@@ -28,22 +28,26 @@ body{background:var(--out);color:var(--ink);font:16px/1.4 Jua,system-ui,sans-ser
 .ix i.on{background:var(--yel)}
 .rs{position:absolute;top:8px;right:12px;width:48px;height:48px;border-radius:50%;border:2px solid #ffffff40;background:#0b1020cc;color:var(--ink);font:400 24px/1 Jua,sans-serif;cursor:pointer;display:grid;place-items:center;padding:0}
 button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
-.lab{font:400 19px Jua,sans-serif;fill:#ffd84d;paint-order:stroke;stroke:var(--mat);stroke-width:5px}
-.sm{font-size:15px}
-.tl{font:400 14px Jua,sans-serif;fill:#fff;fill-opacity:.9;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.lab{font:400 20px Jua,sans-serif;fill:#ffd84d;paint-order:stroke;stroke:var(--mat);stroke-width:5px}
+.sm{font-size:18px}
+.tl{font:400 18px Jua,sans-serif;fill:#fff;fill-opacity:.9;text-anchor:middle;dominant-baseline:central;pointer-events:none}
 .big{font:400 26px Jua,sans-serif;fill:#fff;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:#00000040;stroke-width:4px;pointer-events:none}
-.fx{font:400 clamp(26px,8vw,34px) Jua,sans-serif;fill:#ffd84d;paint-order:stroke;stroke:var(--mat);stroke-width:6px;animation:rise .6s cubic-bezier(.3,1.4,.5,1) both}
+.fx{font:400 clamp(30px,8.4vw,36px) Jua,sans-serif;fill:#ffd84d;paint-order:stroke;stroke:var(--mat);stroke-width:6px;animation:rise .6s cubic-bezier(.3,1.4,.5,1) both}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}}
 .pop{transform-box:fill-box;transform-origin:center;animation:pop .5s cubic-bezier(.3,1.4,.5,1) both}
 @keyframes pop{from{opacity:0;transform:scale(.6)}}
 .hint{pointer-events:none;animation:hint 2.4s ease-in-out infinite}
 @keyframes hint{0%,12%{transform:translate(var(--x0),var(--y0));opacity:0}20%{opacity:1}30%{transform:translate(var(--x0),var(--y0))}75%{transform:translate(var(--x1),var(--y1));opacity:1}90%,100%{transform:translate(var(--x1),var(--y1));opacity:0}}
-.fx.m{font-size:clamp(20px,6vw,26px)}
-.fx.s{font-size:clamp(16px,4.8vw,21px)}
+.fx.m{font-size:clamp(24px,6.5vw,26px)}
+.fx.s{font-size:clamp(22px,6vw,24px)}
 .chip{cursor:pointer}
 .conf{position:fixed;inset:0;pointer-events:none;width:100%;height:100%}
 .defs{position:absolute;width:0;height:0}
 @media(prefers-reduced-motion:reduce){.pc{transition:none}.fx,.pop{animation:none}.hint{animation:none;transform:translate(var(--x0),var(--y0))}}
+.nx{position:absolute;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));width:64px;height:64px;margin-left:-32px;border-radius:50%;border:3px solid #fff;background:var(--yel,#ffc21a);color:#141e36;font:700 28px/1 system-ui,sans-serif;display:grid;place-items:center;padding:0;cursor:pointer;box-shadow:0 8px 24px #000a;opacity:0;transform:scale(.4);pointer-events:none;transition:opacity .35s 1.1s,transform .35s 1.1s cubic-bezier(.3,1.4,.5,1);z-index:6}
+.nx.on{opacity:1;transform:none;pointer-events:auto;animation:nxb 1.3s 1.6s ease-in-out infinite}
+@keyframes nxb{50%{transform:translateY(7px)}}
+@media(prefers-reduced-motion:reduce){.nx.on{animation:none}}
 </style>
 </head>
 <body>
@@ -133,14 +137,26 @@ const loc=(svg,e)=>{const r=svg.getBoundingClientRect();return{x:e.clientX-r.lef
 const GRID='<rect width="100%" height="100%" fill="url(#grid)"/>';
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const feed=$('#feed'),reels=[...document.querySelectorAll('.reel')];
-const goReel=k=>reels[Math.max(0,Math.min(k,reels.length-1))].scrollIntoView({behavior:reduce?'auto':'smooth'});
+/* 넘김 잠금: 미션을 풀어야 다음 장이 열리고, 풀면 ▼ 단추로 넘어간다 */
+const PW=(()=>{const key='pww:'+location.pathname.replace(/index\.html$/,'');let max=0;try{max=+localStorage.getItem(key)||0}catch(e){}
+  const h=parseInt(location.hash.slice(1))||0;if(h>0)max=Math.max(max,h-1);
+  const o={max:Math.min(max,reels.length-1)};
+  feed.addEventListener('scroll',()=>{const lim=o.max*feed.clientHeight;if(feed.scrollTop>lim+2)feed.scrollTop=lim});
+  o.solved=c=>{const i=c.i,last=i>=reels.length;if(!last&&i>o.max){o.max=i;try{localStorage.setItem(key,i)}catch(e){}}
+    const ph=reels[i-1].querySelector('.ph')||reels[i-1];let b=ph.querySelector('.nx');
+    if(!b){b=document.createElement('button');b.className='nx';b.setAttribute('aria-label',last?'목차':'다음');b.textContent=last?'☰':'▼';
+      b.addEventListener('pointerdown',e=>e.stopPropagation());b.addEventListener('click',()=>{if(last)location.href='../index.html';else goReel(i)});ph.append(b)}
+    b.classList.add('on')};
+  if(h>1)requestAnimationFrame(()=>reels[Math.min(h,reels.length)-1].scrollIntoView());
+  return o})();
+const goReel=k=>reels[Math.max(0,Math.min(k,reels.length-1,PW.max))].scrollIntoView({behavior:reduce?'auto':'smooth'});
 document.addEventListener('keydown',e=>{const dn=e.key==='ArrowDown'||e.key==='PageDown',up=e.key==='ArrowUp'||e.key==='PageUp';if(!dn&&!up)return;
   e.preventDefault();goReel(Math.round(feed.scrollTop/feed.clientHeight)+(dn?1:-1))});
 const hint=(x0,y0,x1,y1)=>`<g class="hint" style="--x0:${f(x0)}px;--y0:${f(y0)}px;--x1:${f(x1)}px;--y1:${f(y1)}px"><circle r="22" fill="#ffffff38" stroke="#fff" stroke-width="2.5"/><circle r="7" fill="#fff"/></g>`;
 const poly=(P,at='')=>`<path d="M${P.map(p=>f(p.x)+' '+f(p.y)).join('L')}Z" ${at}/>`;
 
 /* 미션 성공 → 공식을 잠깐 보여 준 뒤 다음 장으로 */
-const next=c=>c.nt=setTimeout(()=>{if(Math.round(feed.scrollTop/feed.clientHeight)===c.i-1&&c.i<reels.length)goReel(c.i)},2800);
+const next=c=>PW.solved(c);window._pw={go:k=>goReel(k),win:i=>next({i})};
 function mk(i,fn){
   const ph=document.querySelector(`.ph[data-stage="${i}"]`),svg=ph.querySelector('svg.bd');
   const c={i,ph,svg,q:s=>ph.querySelector(s),cur:null};
@@ -148,6 +164,7 @@ function mk(i,fn){
   ph.querySelector('.rs').onclick=()=>c.start();
   new ResizeObserver(()=>c.cur&&c.cur.resize()).observe(svg);
   c.start();
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>c.cur&&c.cur.resize());
 }
 /* 빈 곳을 위아래로 밀면 다음·이전 장면 (touch-action:none 인 장면용) */
 function vswipe(c,skip){
@@ -168,7 +185,23 @@ const stair=rows=>{/* rows: [[x0,x1,y]] 셀 경계, 위→아래. 계단 외곽�
 const CF=['gR','gB','gY','gO'];
 const fit=(S,w,h,top,bot)=>{const U=Math.min((S.W-36)/w,(S.H-top-bot)/h),ox=(S.W-w*U)/2,oy=top+Math.max(0,(S.H-top-bot-h*U)/2);
   return{U,ox,oy,X:x=>ox+x*U,Y:y=>oy+y*U,ix:p=>(p-ox)/U,iy:p=>(p-oy)/U}};
-const T=(x,y,s,cls='lab',an='middle',ex='')=>`<text class="${cls}" x="${f(x)}" y="${f(y)}" text-anchor="${an}" ${ex}>${s}</text>`;
+/* 위·아래 첨자: 본문 글자의 75% 크기로 직접 그린다(작은 유니코드 첨자 글리프 대신) */
+const SUPC={'²':'2','³':'3','⁴':'4'},SUBC={'₁':'1','₂':'2','₃':'3','₄':'4','₅':'5','₆':'6'};
+const sx=s=>{s=String(s);if(!/[²³⁴₁-₆]/.test(s))return s;let o='',back=0;
+  for(const part of s.split(/([²³⁴]+|[₁-₆]+)/)){if(!part)continue;
+    if(part[0] in SUPC){o+=`<tspan font-size="75%" dy="-.5em">${[...part].map(ch=>SUPC[ch]).join('')}</tspan>`;back=.375}
+    else if(part[0] in SUBC){o+=`<tspan font-size="75%" dy=".28em">${[...part].map(ch=>SUBC[ch]).join('')}</tspan>`;back=-.21}
+    else{o+=back?`<tspan dy="${back}em">${part}</tspan>`:part;back=0}}
+  return o};
+const T=(x,y,s,cls='lab',an='middle',ex='')=>`<text class="${cls}" x="${f(x)}" y="${f(y)}" text-anchor="${an}" ${ex}>${sx(s)}</text>`;
+const BT=(x,y,s,fs,ex='')=>`<text class="big" style="font-size:${f(fs)}px" x="${f(x)}" y="${f(y)}" ${ex}>${sx(s)}</text>`;
+/* 세로로 쌓은 분수(좁은 조각용) */
+const frac=(x,y,a,b,fs)=>{const w=Math.max(String(a).length,String(b).length)*fs*.56+4;return BT(x,y-fs*.56,a,fs)+BT(x,y+fs*.6,b,fs)+Ln(x-w/2,y,x+w/2,y,'stroke="#fff" stroke-width="2" pointer-events="none"')};
+/* 조각 안 글자: w×h 칸에 17px 이상으로 들어가면 한 줄, 좁으면 세로 분수, 그래도 안 들어가면 뺀다 */
+const inbox=(x,y,w,h,s,mx=24)=>{s=String(s);const one=Math.min(mx,h/1.15,(w-6)/(s.length*.6));if(one>=17)return BT(x,y,s,one);
+  const m=/^(\d+)\/(\d+)$/.exec(s);if(m){const fs=Math.min(18,(h-4)/2.3,(w-6)/(Math.max(m[1].length,m[2].length)*.58));if(fs>=14)return frac(x,y,m[1],m[2],fs)}return''};
+/* 공식이 화면 폭을 넘으면 폭에 맞춰 살짝 좁힌다 */
+const fitfx=(g,W)=>g.querySelectorAll('text.fx').forEach(e=>{const m=W-18;const w=e.getComputedTextLength();if(w>m){e.dataset.sq=(w/m).toFixed(3);e.setAttribute('textLength',f(m));e.setAttribute('lengthAdjust','spacingAndGlyphs')}});
 const R=(x,y,w,h,at)=>`<rect x="${f(x)}" y="${f(y)}" width="${f(Math.max(0,w))}" height="${f(Math.max(0,h))}" ${at}/>`;
 const Ln=(a,b,cc,d,at='')=>`<line x1="${f(a)}" y1="${f(b)}" x2="${f(cc)}" y2="${f(d)}" ${at}/>`;
 const PG=(P,at)=>`<path d="M${P.map(p=>f(p[0])+' '+f(p[1])).join('L')}Z" ${at}/>`;
@@ -176,7 +209,9 @@ const knob=(x,y)=>`<circle cx="${f(x)}" cy="${f(y)}" r="11" fill="var(--yel)" st
 const PIECE='stroke="#fff" stroke-opacity=".6" stroke-width="1.5"';
 const HOLE='fill="#ffffff10" stroke="var(--yel)" stroke-width="2.5" stroke-dasharray="8 6"';
 /* 공식 줄: 화면 아래쪽 */
-const fxs=(S,lines,y0,cls='')=>lines.map((s,i)=>`<text class="fx ${cls}" style="animation-delay:${i*.45}s" x="${f(S.W/2)}" y="${f(y0+i*(cls==='s'?34:cls==='m'?40:48))}" text-anchor="middle">${s}</text>`).join('');
+/* 줄마다 [글, 크기 클래스] 를 줄 수 있다. 맨 아래 줄이 ▼ 단추 자리(바닥 100px)에 걸리지 않게 위로 올린다 */
+const fxs=(S,lines,y0,cls='')=>{const L=lines.map(l=>Array.isArray(l)?l:[l,cls]),adv=k=>k==='s'?34:k==='m'?38:46;let tot=0;L.forEach((l,i)=>{if(i)tot+=adv(l[1])});
+  let y=S.H?Math.min(y0,S.H-102-tot):y0;return L.map(([s,k],i)=>{if(i)y+=adv(k);return`<text class="fx ${k}" style="animation-delay:${i*.45}s" x="${f(S.W/2)}" y="${f(y)}" text-anchor="middle">${sx(s)}</text>`}).join('')};
 const tap=d=>Math.hypot(d.m.x-d.s.x,d.m.y-d.s.y)<14;
 /* 조작 장면 틀: down(m,S)→잡았으면 true, move(d,S), up(d,S), draw(S,d)→본 그림, fx(S)·hn(S)→공식·힌트(바뀔 때만 다시 그림) */
 function act(c,o){
@@ -189,8 +224,8 @@ function act(c,o){
   svg.addEventListener('pointercancel',()=>{d=null;S.draw()},sg);
   vswipe(c,e=>e._g);
   S.win=()=>{if(S.won)return;S.won=true;burst();next(c)};
-  S.draw=()=>{S.W=svg.clientWidth;S.H=svg.clientHeight;if(!S.W||!S.H)return;g.innerHTML=o.draw(S,d);
-    const fx=S.won&&o.fx?o.fx(S):'';if(fx!==lf){lf=fx;gF.innerHTML=fx}
+  S.draw=()=>{S.W=svg.clientWidth;S.H=svg.clientHeight;if(!S.W||!S.H)return;g.innerHTML=o.draw(S,d);fitfx(g,S.W);
+    const fx=S.won&&o.fx?o.fx(S):'';if(fx!==lf){lf=fx;gF.innerHTML=fx;fitfx(gF,S.W)}
     const hn=o.hn?o.hn(S):'';if(hn!==lh){lh=hn;gH.innerHTML=hn}};
   svg._S=S;S.draw();return{resize:()=>{lf=lh=null;S.draw()}};
 }
@@ -205,7 +240,7 @@ function G1(c){
     up:(d,S)=>{if(tap(d)||Math.hypot(d.m.x-d.s.x,d.m.y-d.s.y)<36)return;if(n<9){n++;pop=n-1}if(n>=6)S.win()},
     draw:(S,d)=>{const L=S.L=fit(S,1.12,1.12,96,220),X=x=>L.X(x+.06),Y=y=>L.Y(y+.06),U=L.U;let t='';const{P,rem}=lay(n);
       P.forEach(([x,y,w,h],i)=>{t+=R(X(x),Y(y),w*U,h*U,`class="${i===pop?'pop':''}" fill="url(#${CF[i%4]})" ${PIECE}`);
-        const s=Math.min(w,h)*U;if(s>30)t+=`<text class="big" style="font-size:${f(Math.min(30,s*.3))}px" x="${f(X(x+w/2))}" y="${f(Y(y+h/2))}">1/${2**(i+1)}</text>`});
+        t+=inbox(X(x+w/2),Y(y+h/2),w*U,h*U,'1/'+2**(i+1),30)});
       pop=-1;const[rx,ry,rw,rh]=rem;t+=R(X(rx),Y(ry),rw*U,rh*U,HOLE);
       if(n<9){const[a,b,cc,dd]=cut(n);t+=Ln(X(a),Y(b),X(cc),Y(dd),'stroke="#fff" stroke-opacity=".45" stroke-width="2" stroke-dasharray="3 7"')}
       t+=R(X(0),Y(0),U,U,'fill="none" stroke="#fff" stroke-width="2.5"');
@@ -257,9 +292,9 @@ function G3(c){
       t+=Ln(...P(0,0),...P(Tx,0),'stroke="#fff" stroke-width="2.5"')+Ln(...P(0,0),...P(0,1),'stroke="#fff" stroke-width="2.5"')+Ln(...P(0,1),...P(Tx,0),'stroke="#fff" stroke-width="2.5"');
       const lb=(x,y,s,an='middle',dy=0)=>{const[a,b]=P(x,y);return T(a,b+dy,s,'lab sm',an)};
       t+=lb(.5,1,'1','middle',-10)+lb(-.08,.5,'1','end',6)+lb(.5,0,'1','middle',24)+lb(1+r/2,0,'r','middle',24)+(r*r>.2?lb(1+r+r*r/2,0,'r²','middle',24):'');
-      {const[a,b]=P(1,(1+r)/2);t+=T(a+8,b+6,'1−r','lab sm','start');const[a2,b2]=P(1,r/2);t+=T(a2-6,b2+6,'r','lab sm','end');const[a3,b3]=P(1+r,r*r/2);if(r*r*U>26)t+=T(a3-6,b3+6,'r²','lab sm','end')}
+      {const[a,b]=P(1,(1+r)/2),ry=P(1,r)[1];t+=T(a+9,Math.min(b+6,ry-20),'1−r','lab sm','start');const[a2,b2]=P(1,r/2);t+=T(a2-15,b2+8,'r','lab sm','end');const[a3,b3]=P(1+r,r*r/2);if(r*r*U>26)t+=T(a3-6,b3+6,'r²','lab sm','end')}
       const pt=(x,y,s,dx,dy)=>{const[a,b]=P(x,y);return T(a+dx,b+dy,s,'lab','middle','style="fill:#fff"')};
-      t+=pt(0,1,'P',-12,-8)+pt(1,1,'Q',10,-8)+pt(1,r,'R',24,4)+pt(0,0,'S',-12,22)+pt(Tx,0,'T',6,24);
+      t+=pt(0,1,'P',-12,-8)+pt(1,1,'Q',10,-8)+pt(1,r,'R',25,10)+pt(0,0,'S',-12,22)+pt(Tx,0,'T',6,24);
       const[kx,ky]=P(1,r);t+=knob(kx,ky);return t},
     hn:S=>{if(S.used)return'';const L=S.L,P=(x,y)=>[L.X(x+.15),L.Y(1.3-y)],[a,b]=P(1,.5),[,b2]=P(1,.3);return hint(a,b,a,b2)},
     fx:S=>fxs(S,['△PQR ∼ △TSP','1 + r + r² + ⋯ = 1/(1−r)'],Math.min(S.H-80,S.L.Y(1.75)+40),'m')});
@@ -277,9 +312,9 @@ function G4(c){
     draw:(S,d)=>{const L0=fit(S,1.24,1.25,100,230),L=S.L={...L0,X:x=>L0.X(x+.16),ix:p=>L0.ix(p)-.16},U=L.U,X=L.X,Y=L.Y;let t='';
       for(let i=0;i<dep;i++){const{s,x0,a}=lv(i),b=s*r;
         t+=R(X(x0),Y(b),a*U,(s-b)*U,'fill="url(#gR)" '+PIECE)+R(X(x0),Y(0),a*U,b*U,'fill="url(#gB)" '+PIECE)+R(X(x0+a),Y(b),(s-a)*U,(s-b)*U,'fill="url(#gB)" '+PIECE);
-        if(i===0){t+=`<text class="big" style="font-size:${f(Math.min(24,a*U*.2))}px" x="${f(X(x0+a/2))}" y="${f(Y((b+s)/2))}">(1−r)²</text>`;
-          if(b*U>30)t+=`<text class="big" style="font-size:${f(Math.min(18,a*U*.16,b*U*.4))}px" x="${f(X(x0+a/2))}" y="${f(Y(b/2))}">r(1−r)</text><text class="big" style="font-size:${f(Math.min(18,(s-a)*U*.18))}px" x="${f(X(x0+a+(s-a)/2))}" y="${f(Y((b+s)/2))}">r(1−r)</text>`}}
-      const s=r**dep;t+=R(X(1-s),Y(0),s*U,s*U,HOLE);if(dep===1)t+=`<text class="big" style="font-size:${f(Math.min(22,s*U*.3))}px" x="${f(X(1-s/2))}" y="${f(Y(s/2))}">r²</text>`;
+        if(i===0){t+=BT(X(x0+a/2),Y((b+s)/2),'(1−r)²',cl(a*U*.2,18,26));
+          if(b*U>30)t+=BT(X(x0+a/2),Y(b/2),'r(1−r)',18)+BT(X(x0+a+(s-a)/2),Y((b+s)/2),'r(1−r)',18)}}
+      const s=r**dep;t+=R(X(1-s),Y(0),s*U,s*U,HOLE);if(dep===1)t+=BT(X(1-s/2),Y(s/2),'r²',cl(s*U*.3,18,24));
       t+=R(X(0),Y(0),U,U,'fill="none" stroke="#fff" stroke-width="2.5"');
       t+=T(X((1-r)/2),Y(1)+48,'1−r','lab sm')+T(X(1-r/2),Y(1)+48,'r','lab sm')+T(X(0)-8,Y(r/2)+6,'r','lab sm','end')+T(X(0)-8,Y((1+r)/2)+6,'1−r','lab sm','end');
       t+=Ln(X(1-r),Y(1),X(1-r),Y(1)+22,'stroke="var(--yel)" stroke-width="2"')+knob(X(1-r),Y(1)+22);return t},
@@ -313,9 +348,9 @@ function G5(c){
       for(const k of[3,4,5]){const x=chipX(S,k),on=k===n;t+=`<circle class="chip" cx="${f(x)}" cy="96" r="22" fill="${on?'var(--yel)':'#ffffff14'}" stroke="${seen.has(k)?'#7ee08a':'#ffffff70'}" stroke-width="${seen.has(k)?3.5:2}"/>`+T(x,104,k,'lab','middle',on?'style="fill:#141e36;stroke:none"':'style="fill:#fff"')}
       t+=rec(L.X(0),L.Y(0),U,dep);t+=R(L.X(0),L.Y(0),U,U,'fill="none" stroke="#fff" stroke-width="2.5"');
       const lab=(i,j,q,s,sz)=>`<text class="big" style="font-size:${f(sz)}px" x="${f(L.X(0)+(i+.5)*q)}" y="${f(L.Y(0)+(j+.5)*q)}">${s}</text>`;
-      if(n===3){t+=lab(0,0,U/3,'1/3',Math.min(24,U*.08));if(dep>1)t+=`<text class="big" style="font-size:${f(Math.min(16,U*.04))}px" x="${f(L.X(2/3+1/18))}" y="${f(L.Y(1/18))}">1/27</text>`}
-      if(n===4){t+=lab(0,0,U/2,'1/4',Math.min(26,U*.08));if(dep>1)t+=`<text class="big" style="font-size:${f(Math.min(20,U*.05))}px" x="${f(L.X(.625))}" y="${f(L.Y(.125))}">1/16</text>`}
-      if(n===5){t+=lab(0,0,U*2/5,'1/5',Math.min(24,U*.08));if(dep>1)t+=`<text class="big" style="font-size:${f(Math.min(13,U*.035))}px" x="${f(L.X(.5))}" y="${f(L.Y(.3))}">1/25</text>`}
+      if(n===3){t+=lab(0,0,U/3,'1/3',cl(U*.1,20,26));if(dep>1)t+=Ln(L.X(2/3+1/18),L.Y(1/18),L.X(1)+8,L.Y(1/18),'stroke="#fff" stroke-width="1.5"')+`<circle cx="${f(L.X(2/3+1/18))}" cy="${f(L.Y(1/18))}" r="3" fill="#fff"/>`+T(L.X(1)+11,L.Y(1/18)+6,'1/27','lab sm','start','style="fill:#fff"')}
+      if(n===4){t+=lab(0,0,U/2,'1/4',cl(U*.1,20,28));if(dep>1)t+=`<text class="big" style="font-size:${f(cl(U*.08,17,22))}px" x="${f(L.X(.625))}" y="${f(L.Y(.125))}">1/16</text>`}
+      if(n===5){t+=lab(0,0,U*2/5,'1/5',cl(U*.1,20,26));if(dep>1)t+=frac(L.X(.5),L.Y(.3),1,25,cl(U*.065,14,17))}
       const q=tr(S);t+=Ln(q.x0,q.y,q.x1,q.y,'stroke="#ffffff40" stroke-width="6" stroke-linecap="round"')+Ln(q.x0,q.y,q.kx,q.y,'stroke="var(--yel)" stroke-width="6" stroke-linecap="round"');
       for(let k=0;k<5;k++){const x=q.x0+k/4*(q.x1-q.x0);t+=`<circle cx="${f(x)}" cy="${f(q.y)}" r="3" fill="#fff"/>`}
       t+=knob(q.kx,q.y);
@@ -334,20 +369,20 @@ function G6(c){
   return act(c,{
     down:(m,S)=>{if(S.won)return false;const L=S.L,x=L.ix(m.x),y=L.iy(m.y);return x>-.1&&x<1.6&&y>-.4&&y<7.4},
     up:(d,S)=>{const dx=d.m.x-d.s.x,dy=d.m.y-d.s.y;if(Math.abs(dy)>40&&Math.abs(dy)>Math.abs(dx)){cols=true;last='c'}else if(Math.abs(dx)>40){rows=true;last='r'}if(cols&&rows)S.win()},
-    draw:(S,d)=>{const L=S.L=fr(S),{X,Y,Ux,Uy}=L;let t='';
+    draw:(S,d)=>{const L=S.L=fr(S),{X,Y,Ux,Uy}=L;let t='',lb='';
       const out=[[0,0],[0,1]];for(let k=1;k<=K;k++){out.push([xk(k),k]);if(k<K)out.push([xk(k),k+1])}out.push([xk(K),0]);
       /* 계단 몸통 */
       t+=PG(out.map(([x,y],i)=>[X(x),Y(y)]).map((p,i,a)=>p),'fill="#ffffff10"');
       const cpath=k=>[[X(xk(k-1)),Y(0)],[X(xk(k-1)),Y(k)],[X(xk(k)),Y(k)],[X(xk(k)),Y(0)]];
       const rpath=i=>[[X(xk(i-1)),Y(i-1)],[X(xk(i-1)),Y(i)],[X(xk(K)),Y(i)],[X(xk(K)),Y(i-1)]];
       const cl1=['r','2r²','3r³','4r⁴'],rl=['r/(1−r)','r²/(1−r)','r³/(1−r)'];
-      if(last==='c')for(let k=1;k<=K;k++){t+=PG(cpath(k),`fill="url(#${k%2?'gB':'gR'})" ${PIECE}`);const w=r**k*Ux;if(k<=4&&w>24)t+=`<text class="big" style="font-size:${f(Math.min(20,w*.32))}px" x="${f(X(xk(k-1))+w/2)}" y="${f(Y(k/2))}">${cl1[k-1]}</text>`}
-      if(last==='r')for(let i=1;i<=K;i++){t+=PG(rpath(i),`fill="url(#${i%2?'gY':'gO'})" ${PIECE}`);if(i<=3)t+=`<text class="big" style="font-size:${f(Math.min(18,Uy*.5))}px" x="${f((X(xk(i-1))+X(xk(K)))/2)}" y="${f(Y(i-.5))}">${rl[i-1]}</text>`}
+      if(last==='c')for(let k=1;k<=K;k++){t+=PG(cpath(k),`fill="url(#${k%2?'gB':'gR'})" ${PIECE}`);const w=r**k*Ux;if(k<=3&&w>30)lb+=BT(X(xk(k-1))+w/2,Y(k/2),cl1[k-1],k<3?20:18)}
+      if(last==='r')for(let i=1;i<=K;i++){t+=PG(rpath(i),`fill="url(#${i%2?'gY':'gO'})" ${PIECE}`);if(i<=3)lb+=BT((X(xk(i-1))+X(xk(K)))/2,Y(i-.5),rl[i-1],cl(Uy*.5,18,20))}
       if(cols&&last!=='c')for(let k=1;k<K;k++)t+=Ln(X(xk(k)),Y(0),X(xk(k)),Y(k),'stroke="#fff" stroke-width="1.5" stroke-dasharray="5 5"');
       if(rows&&last!=='r')for(let i=1;i<K;i++)t+=Ln(X(xk(i)),Y(i),X(xk(K)),Y(i),'stroke="#fff" stroke-width="1.5" stroke-dasharray="5 5"');
-      t+=`<path d="M${out.map(([x,y])=>f(X(x))+' '+f(Y(y))).join('L')}Z" fill="none" stroke="#fff" stroke-width="2.5"/>`;
+      t+=`<path d="M${out.map(([x,y])=>f(X(x))+' '+f(Y(y))).join('L')}Z" fill="none" stroke="#fff" stroke-width="2.5"/>`+lb;
       t+=T(X(xk(K))+10,Y(K+.3),'⋰','lab','start');
-      t+=T(X(r/2),Y(1)-8,'r','lab sm')+T(X(xk(1)+r*r/2),Y(2)-8,'r²','lab sm')+T(X(-.03),Y(.5)+6,'1','lab sm','end')+T(X(xk(1))-6,Y(1.5)+6,'1','lab sm','end')+T(X(xk(2))-6,Y(2.5)+6,'1','lab sm','end');
+      t+=T(X(r/2),Y(1)-8,'r','lab sm')+T(X(xk(1)+r*r*.3),Y(2)-8,'r²','lab sm')+T(X(-.03),Y(.5)+6,'1','lab sm','end')+T(X(xk(1))-6,Y(1.5)+6,'1','lab sm','end')+T(X(xk(2))-6,Y(2.5)+6,'1','lab sm','end');
       if(d)t+=Ln(d.s.x,d.s.y,d.m.x,d.m.y,'stroke="var(--yel)" stroke-width="4" stroke-linecap="round"');
       return t},
     hn:S=>{if(S.won)return'';const{X,Y}=S.L;if(!cols)return S.used&&rows?hint(X(.6),Y(5),X(.6),Y(.5)):(S.used?'':hint(X(.6),Y(5),X(.6),Y(.5)));if(!rows)return hint(X(.05),Y(1.5),X(1.4),Y(1.5));return''},
@@ -362,7 +397,7 @@ function G7(c){
   const pcs=[pc(P1,0,2.4,-6,'gR','1'),pc(P2,1.2,2.45,5,'gB','1/2'),pc(P2,1.15,3.1,-4,'gB','1/2'),
     pc(P4,0,3.65,4,'gY','1/4'),pc(P4,.65,3.7,-5,'gY','1/4'),pc(P4,1.3,3.7,6,'gY','1/4'),
     pc(P8,0,4.4,-6,'gO','1/8'),pc(P8,.6,4.45,4,'gO','1/8'),pc(P8,1.2,4.4,-3,'gO','1/8'),pc(P8,1.8,4.45,5,'gO','1/8')];
-  pcs[0].big=true;
+  pcs[0].big=true;pcs.slice(6).forEach(p=>p.fr=true);
   const slots=[{x:0,y:1,rot:0,ok:[0]},{x:1,y:1.5,rot:0,ok:[1,2]},{x:.5,y:0,rot:90,ok:[1,2]},
     {x:1,y:1,rot:0,ok:[3,4,5]},{x:.5,y:.5,rot:0,ok:[3,4,5]},{x:1,y:.5,rot:0,ok:[3,4,5]},
     {x:1.5,y:1.25,rot:0,ok:[6,7,8,9]},{x:1.5,y:1,rot:0,ok:[6,7,8,9]},{x:.75,y:0,rot:90,ok:[6,7,8,9]},{x:1,y:0,rot:90,ok:[6,7,8,9]}];
@@ -371,13 +406,13 @@ function G7(c){
       const L1=V(1.5,0),L2=V(1,0);s+=R(L1.x,L1.y,.5*U,U,'fill="#ffffff08" stroke="#ffffff30" stroke-dasharray="3 5"')+R(L2.x,L2.y,.5*U,.5*U,'fill="#ffffff08" stroke="#ffffff30" stroke-dasharray="3 5"');
       const p=V(1.62,.3);s+=T(p.x,p.y,'⋰','lab');
       const q=V(-.08,1);s+=T(q.x,q.y+6,'2','lab sm','end');const q2=V(1,2);s+=T(q2.x,q2.y+26,'2','lab sm');return s},
-    over:({V,done,W,H})=>done?fxs({W},['1 + 2(1/2) + 3(1/4) + 4(1/8) + ⋯ = 4'],Math.min(H-60,V(0,2).y+66),'m'):''});
+    over:({V,done,W,H})=>done?fxs({W},['1 + 2(1/2) + 3(1/4) + 4(1/8) + ⋯ = 4'],Math.min(H-60,V(0,2).y+66),'s'):''});
 }
 
 /* 8. 1/(1·2)+…+1/(n(n+1)) = n/(n+1): 끝점을 오른쪽으로 끌면 x=1 위에 조각이 쌓임 */
 function G8(c){
   let m=2;
-  const fr=S=>{const Ux=(S.W-70)/7.6,Uy=Math.min(S.H*.46,320),ox=48,oy=140+Uy;return{Ux,Uy,X:x=>ox+x*Ux,Y:y=>oy-y*Uy,ix:p=>(p-ox)/Ux}};
+  const fr=S=>{const Ux=(S.W-70)/7.6,Uy=Math.min(S.H*.4,300),ox=50,oy=122+Uy;return{Ux,Uy,X:x=>ox+x*Ux,Y:y=>oy-y*Uy,ix:p=>(p-ox)/Ux}};
   const den=k=>k*(k+1);
   return act(c,{
     down:(m0,S)=>{const L=S.L;return Math.hypot(m0.x-L.X(m),m0.y-L.Y(0))<34},
@@ -388,19 +423,20 @@ function G8(c){
       for(let k=0;k<=7;k++)t+=Ln(X(k),Y(0),X(k),Y(0)+6,'stroke="#fff" stroke-width="2"')+T(X(k),Y(0)+28,k,'lab sm');
       for(let k=1;k<=m;k++)t+=Ln(X(0),Y(1),X(k),Y(0),`stroke="#ffffff${k===m?'ee':'88'}" stroke-width="${k===m?2.5:1.5}"`);
       for(let k=1;k<m;k++){const y0=1-1/k,y1=1-1/(k+1);t+=Ln(X(1),Y(y0),X(1),Y(y1),`stroke="${['#ff7a5c','#4f8ff0','#ffcf3a','#ff9a3c'][(k-1)%4]}" stroke-width="10" stroke-linecap="butt"`);
-        const h=(y1-y0)*L.Uy;if(h>16)t+=T(X(1)-12,Y((y0+y1)/2)+6,`1/${den(k)}`,'lab sm','end')}
+        const h=(y1-y0)*L.Uy;if(h>20)t+=T(X(1)+10,Y((y0+y1)/2)+6,`1/${den(k)}`,'lab sm','start')}
       const top=1-1/m;t+=Ln(X(0),Y(top),X(1),Y(top),'stroke="#ffd84d" stroke-width="1.5" stroke-dasharray="4 4"')+T(X(0)-6,Y(top)+6,`${m-1}/${m}`,'lab sm','end');
       t+=Ln(X(1),Y(top),X(1),Y(1),'stroke="#ffffff55" stroke-width="2" stroke-dasharray="3 4"')+T(X(0)-6,Y(1)+6,'1','lab sm','end');
       t+=`<circle cx="${f(X(0))}" cy="${f(Y(1))}" r="4" fill="#fff"/>`+knob(X(m),Y(0));return t},
     hn:S=>{if(S.used)return'';const{X,Y}=S.L;return hint(X(2),Y(0),X(6),Y(0))},
     fx:S=>{const n=m-1,terms=[...Array(n)].map((_,i)=>`1/${den(i+1)}`).join(' + ');
-      return fxs(S,[`${terms} = ${n}/${n+1}`,'1/(1·2) + ⋯ + 1/(n(n+1)) = n/(n+1)'],Math.min(S.H-80,S.L.Y(0)+80),'s')}});
+      const tm=[...Array(n)].map((_,i)=>`1/${den(i+1)}`),ln=n>4?[tm.slice(0,4).join(' + '),'+ '+tm.slice(4).join(' + ')+` = ${n}/${n+1}`]:[`${terms} = ${n}/${n+1}`];
+      return fxs(S,[...ln,'1/(1·2) + ⋯ + 1/(n(n+1)) = n/(n+1)'],Math.min(S.H-80,S.L.Y(0)+76),'s')}});
 }
 
 /* 9. 삼각수의 역수: 막대를 밀어 y=2/x 아래 조각들을 한 줄로 모으면 높이 2 */
 function G9(c){
   const N=6,CX=7.5;let xb=.55;
-  const fr=S=>{const Ux=(S.W-40)/8.5,Uy=Math.min(170,(S.H-380)/2.3),ox=14-.3*Ux,oy=150+2.2*Uy;return{Ux,Uy,X:x=>ox+x*Ux,Y:y=>oy-y*Uy,ix:p=>(p-ox)/Ux}};
+  const fr=S=>{const Ux=(S.W-40)/8.5,Uy=Math.min(170,(S.H-340)/2.3),ox=14-.3*Ux,oy=118+2.2*Uy;return{Ux,Uy,X:x=>ox+x*Ux,Y:y=>oy-y*Uy,ix:p=>(p-ox)/Ux}};
   const labs=['1','1/3','1/6','1/10'];
   return act(c,{
     down:(m,S)=>{const L=S.L;return Math.abs(m.x-L.X(xb))<28&&m.y>L.Y(2.3)&&m.y<L.Y(0)+50},
@@ -413,7 +449,7 @@ function G9(c){
       let pth='';for(let i=0;i<=60;i++){const x=.95+i*(7-.95)/60;pth+=(i?'L':'M')+f(X(x))+' '+f(Y(2/x))}t+=`<path d="${pth}" fill="none" stroke="#7ad0ff" stroke-width="2.5"/>`+T(X(1.15),Y(2.1),'y = 2/x','lab sm','start','style="fill:#7ad0ff"');
       t+=R(X(CX),Y(2),Ux,2*Uy,HOLE)+R(X(CX),Y(2/(N+1)),Ux,2/(N+1)*Uy,'fill="#ffffff14"')+T(X(CX+.5),Y(1/(N+1))+6,'⋮','lab sm');
       for(let n=1;n<=N;n++){const x=Math.min(Math.max(n,xb),CX),y1=2/n,y0=2/(n+1);t+=R(X(x),Y(y1),Ux,(y1-y0)*Uy,`fill="url(#${CF[(n-1)%4]})" ${PIECE}`);
-        if(n<=4&&(y1-y0)*Uy>15)t+=`<text class="big" style="font-size:${f(Math.min(22,(y1-y0)*Uy*.6))}px" x="${f(X(x+.5))}" y="${f(Y((y0+y1)/2))}">${labs[n-1]}</text>`}
+        if(n<=4)t+=inbox(X(x+.5),Y((y0+y1)/2),Ux,(y1-y0)*Uy,labs[n-1],22)}
       t+=Ln(X(CX+1.12),Y(0),X(CX+1.12),Y(2),'stroke="#ffd84d" stroke-width="1.5"')+T(X(CX+1.12)+6,Y(1)+6,'2','lab sm','start');
       t+=Ln(X(xb),Y(2.25),X(xb),Y(0)+30,'stroke="var(--yel)" stroke-width="6" stroke-linecap="round"')+knob(X(xb),Y(0)+30);
       return t},
@@ -431,11 +467,13 @@ function G10(c){
       for(let i=0;i<dep;i++){const s=2**-i,A=[.5,0],B=[.5-s/2,s*h],C=[.5+s/2,s*h],mab=[.5-s/4,s*h/2],mac=[.5+s/4,s*h/2],mbc=[.5,s*h];
         const cls=i===pop?'class="pop"':'';
         t+=PG([P(...mab),P(...B),P(...mbc)],`${cls} fill="url(#gR)" ${PIECE}`)+PG([P(...mac),P(...mbc),P(...C)],`${cls} fill="url(#gB)" ${PIECE}`)+PG([P(...mab),P(...mac),P(...mbc)],`${cls} fill="url(#gY)" ${PIECE}`);
-        const sz=Math.min(24,s*U*.09);if(sz>8){const l=i===0?'1/4':i===1?'1/16':`1/${4**(i+1)}`;
-          t+=`<text class="big" style="font-size:${f(sz)}px" x="${f(P(.5-s/4,s*h*.8)[0])}" y="${f(P(0,s*h*.8)[1])}">${l}</text><text class="big" style="font-size:${f(sz)}px" x="${f(P(.5+s/4,0)[0])}" y="${f(P(0,s*h*.8)[1])}">${l}</text><text class="big" style="font-size:${f(sz)}px" x="${f(P(.5,0)[0])}" y="${f(P(0,s*h*.6)[1])}">${l}</text>`}}
+        const xs3=[P(.5-s/4,0)[0],P(.5+s/4,0)[0],P(.5,0)[0]],ys3=[P(0,s*h*.8)[1],P(0,s*h*.8)[1],P(0,s*h*.66)[1]];
+        if(i===0)xs3.forEach((x,j)=>t+=BT(x,ys3[j],'1/4',cl(U*.085,20,26)));
+        else if(i===1&&U>230)xs3.forEach((x,j)=>t+=frac(x,ys3[j]+(j<2?-2:-3),1,16,cl(U*.052,14,17)));
+        else if(i===2){const[bx,by]=P(.5+s/4,s*h*.82),ex=P(.5+s/2,0)[0]+18;t+=Ln(bx,by,ex,by,'stroke="#fff" stroke-width="1.5"')+`<circle cx="${f(bx)}" cy="${f(by)}" r="3" fill="#fff"/>`+T(ex+4,by+6,'1/64','lab sm','start','style="fill:#fff"')}}
       pop=-1;const s=2**-dep;t+=PG([P(.5,0),P(.5-s/2,s*h),P(.5+s/2,s*h)],HOLE);
       t+=PG([P(.5,0),P(0,h),P(1,h)],'fill="none" stroke="#fff" stroke-width="2.5"');
-      if(dep===0)t+=`<text class="big" x="${f(P(.5,0)[0])}" y="${f(P(0,h*.65)[1])}">1</text>`;
+      if(dep===0)t+=`<text class="big" x="${f(P(.5,0)[0])}" y="${f(P(0,h*.5)[1])}">1</text>`;
       if(d&&!tap(d))t+=Ln(d.s.x,d.s.y,d.m.x,d.m.y,'stroke="var(--yel)" stroke-width="4" stroke-linecap="round"');return t},
     hn:S=>{if(S.used)return'';const L=S.L,x=L.X(.54),y0=L.Y(h*.8),y1=L.Y(h*.25);return hint(x,y0,x,y1)},
     fx:S=>fxs(S,['1/4 + (1/4)² + (1/4)³ + ⋯ = 1/3'],Math.min(S.H-60,S.L.Y(h+.1)+70),'m')});
@@ -454,9 +492,9 @@ function G11(c){
   return puzzle(c,{box:[-.35,-.12,1.4,2.3],pcs,slots,hint:[2,2],snap:.3,foot:150,
     under:({V,U})=>{const A=V(0,0);let s=R(A.x,A.y,U,U,HOLE);return s},
     over:({V,done,W,H})=>{if(!done)return'';const y=V(0,1).y;let s='';
-      const lb=(x,y0,t)=>{const p=V(x,y0);return`<text class="big" style="font-size:15px" x="${f(p.x)}" y="${f(p.y)}">${t}</text>`};
-      s+=lb(.25,.38,'1/2 − 1/4')+lb(.25,.88,'1/2 − 1/4');
-      return s+fxs({W},['A₁ = A₂ = A₃','1/2 − 1/4 + 1/8 − 1/16 + ⋯ = 1/3'],Math.min(H-80,y+60),'m')}});
+      const lb=(x,y0,t)=>{const p=V(x,y0);return`<text class="big" style="font-size:18px" x="${f(p.x)}" y="${f(p.y)}">${t}</text>`};
+      s+=lb(.25,.42,'1/2 − 1/4')+lb(.25,.92,'1/2 − 1/4');
+      return s+fxs({W,H},['A₁ = A₂ = A₃','1/2 − 1/4 + 1/8 − 1/16 + ⋯ = 1/3'],Math.min(H-80,y+60),'m')}});
 }
 
 /* 12. 일반화된 등비급수: 남은 칸을 끌어 내린 만큼 k 등분, k−1 칸을 칠하기 */
@@ -471,15 +509,16 @@ function G12(c){
     draw:(S,d)=>{const L=S.L=fit(S,1,1.2,150,230),U=L.U,X=L.X,Y=L.Y;let t='';const{P,rem}=lay();
       let prod=1;P.forEach((pc,i)=>{const k=ks[i];pc.forEach(([x,y,w,h])=>t+=R(X(x),Y(y),w*U,h*U,`${i===pop?'class="pop"':''} fill="url(#${CF[i%4]})" ${PIECE}`));
         const[x0,y0]=pc[0],[x1,y1,w1,h1]=pc[pc.length-1],cw=(x1+w1-x0)*U,ch=(y1+h1-y0)*U;prod*=k;
-        if(Math.min(cw,ch)>26)t+=`<text class="big" style="font-size:${f(Math.min(24,Math.min(cw,ch)*.28))}px" x="${f(X((x0+x1+w1)/2))}" y="${f(Y((y0+y1+h1)/2))}">${k-1}/${prod}</text>`});
+        const[mx,my,mw,mh]=pc[pc.length>>1],lt=`${k-1}/${prod}`;
+        t+=(pc.length%2?'':inbox(X(mx+mw/2),Y(my+mh/2),mw*U,mh*U,lt,24))||inbox(X((x0+x1+w1)/2),Y((y0+y1+h1)/2),cw,ch,lt,24)});
       pop=-1;S.rem=rem;const[x,y,w,h]=rem;t+=R(X(x),Y(y),w*U,h*U,HOLE);
       if(d){const k=kOf(d),hor=ks.length%2===1;for(let j=1;j<k;j++)t+=hor?Ln(X(x),Y(y+j*h/k),X(x+w),Y(y+j*h/k),'stroke="var(--yel)" stroke-width="2"'):Ln(X(x+j*w/k),Y(y),X(x+j*w/k),Y(y+h),'stroke="var(--yel)" stroke-width="2"');
         t+=T(d.m.x+26,d.m.y-20,'k = '+k,'lab','start')}
       t+=R(X(0),Y(0),U,U,'fill="none" stroke="#fff" stroke-width="2.5"');
-      if(ks.length)t+=T(S.W/2,Y(0)-18,ks.map((k,i)=>`k${'₁₂₃₄₅₆'[i]}=${k}`).join('  '),'lab sm');
+      if(ks.length)t+=T(S.W/2,Y(0)-18,ks.map((k,i)=>`k${'₁₂₃₄₅₆'[i]}=${k}`).join('\u2002 '),'lab sm');
       return t},
     hn:S=>{if(S.won)return'';const L=S.L,[x,y,w,h]=lay().rem;if(S.used&&ks.length)return'';const a=L.X(x+w/2),b=L.Y(y+h*.3);return hint(a,b,a,b+90)},
-    fx:S=>{let p=1;const terms=ks.slice(0,5).map(k=>{p*=k;return`${k-1}/${p}`}).join(' + ');
+    fx:S=>{let p=1;const tm=ks.slice(0,5).map(k=>{p*=k;return`${k-1}/${p}`});while(tm.length>3&&tm.join(' + ').length>25)tm.pop();const terms=tm.join(' + ');
       return fxs(S,['(k₁−1)/k₁ + (k₂−1)/(k₂k₁) + ⋯ = 1',terms+' + ⋯ = 1'],Math.min(S.H-70,S.L.Y(1)+56),'s')}});
 }
 
@@ -525,14 +564,15 @@ function puzzle(c,cfg){
   const shape=(p,x,y,rot,at)=>{const q=V(x,y);return`<path d="M${p.pts.map(v=>f(v[0]*U)+' '+f(v[1]*U)).join('L')}Z" transform="translate(${f(q.x)} ${f(q.y)}) rotate(${f(rot)})" ${at}/>`};
   const place=p=>{const q=V(p.x,p.y);p.e.style.transform=`translate(${f(q.x)}px,${f(q.y)}px) rotate(${f(p.rot)}deg)`;
     if(p.beads){p.e.firstChild.setAttribute('fill-opacity','.22');}p.e.firstChild.setAttribute('d','M'+p.pts.map(v=>f(v[0]*U)+' '+f(v[1]*U)).join('L')+'Z');
-    p.e.lastChild.innerHTML=(p.beads||[]).map(([x,y])=>bead(x*U,y*U,.38*U,p.fill)).join('')+(p.lab||[]).map(([x,y,t])=>`<text class="${p.big?'big':'tl'}" transform="translate(${f(x*U)} ${f(y*U)}) rotate(${f(-p.rot)})">${t}</text>`).join('')};
+    p.e.lastChild.innerHTML=(p.beads||[]).map(([x,y])=>bead(x*U,y*U,.38*U,p.fill)).join('')+(p.lab||[]).map(([x,y,t])=>{const tr=`transform="translate(${f(x*U)} ${f(y*U)}) rotate(${f(-p.rot)})"`,m=p.fr&&Math.abs(Math.round(p.rot/90))%2===1&&/^(\d+)\/(\d+)$/.exec(t);
+      return m?`<g ${tr}><text class="tl" style="font-size:15px" y="-9">${m[1]}</text><text class="tl" style="font-size:15px" y="9.5">${m[2]}</text>${Ln(-6,0,6,0,'stroke="#fff" stroke-opacity=".9" stroke-width="1.5"')}</g>`:`<text class="${p.big?'big':'tl'}" ${tr}>${sx(t)}</text>`}).join('')};
   const ctx={V,shape,pcs,slots,get U(){return U},get W(){return W},get H(){return H},get used(){return used},get done(){return done}};
   function bg(){
     let u=cfg.under(ctx);
     if(used&&!done)slots.forEach(t=>{if(t.p<0)u+=shape(pcs[t.ok[0]],t.x,t.y,t.rot,'fill="#ffffff0d" stroke="#ffffff80" stroke-width="2" stroke-dasharray="6 6"')});
     gU.innerHTML=u;let o=cfg.over(ctx);
     if(!used&&cfg.hint){const[pi,si]=cfg.hint,p=pcs[pi],t=slots[si],a=grabU(p,p.x,p.y,p.rot),b=grabU(p,t.x,t.y,t.rot),A=V(a.x,a.y),B=V(b.x,b.y);o+=hint(A.x,A.y,B.x,B.y)}
-    gO.innerHTML=o;
+    gO.innerHTML=o;fitfx(gO,W);
   }
   function resize(){
     W=svg.clientWidth;H=svg.clientHeight;if(!W||!H)return;const[x0,y0,x1,y1]=cfg.box,foot=cfg.foot||90;

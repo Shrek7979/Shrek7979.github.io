@@ -33,18 +33,23 @@ body{background:var(--out);color:var(--ink);font:16px/1.4 Jua,system-ui,sans-ser
 .rs,.rb{width:48px;height:48px;border-radius:50%;border:2px solid #ffffff40;background:#0b1020cc;color:var(--ink);font:400 24px/1 Jua,sans-serif;cursor:pointer;display:grid;place-items:center;padding:0}
 .rs{position:absolute;top:8px;right:12px}
 .rb:disabled{opacity:.3;cursor:not-allowed}
-.bar{position:absolute;left:0;right:0;bottom:22px;display:flex;justify-content:center;align-items:center;gap:14px}
-.cnt{font-size:26px;min-width:64px;text-align:center;color:var(--yel);font-variant-numeric:tabular-nums}
+.bar{position:absolute;left:0;right:0;bottom:22px;display:flex;justify-content:center;align-items:center;gap:104px}
+/* 가운데 아래는 ▼ 단추 자리: 개수는 그 위로 올린다 */
+.cnt{position:absolute;left:50%;bottom:calc(100% + 22px);transform:translateX(-50%);font-size:30px;line-height:1.1;min-width:64px;text-align:center;color:var(--yel);font-variant-numeric:tabular-nums}
 button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
-.lab{font:400 19px Jua,sans-serif;fill:#ffd84d;paint-order:stroke;stroke:var(--mat);stroke-width:5px}
-.sm{font-size:15px}
-.fx{font:400 clamp(26px,8vw,34px) Jua,sans-serif;fill:#ffd84d;paint-order:stroke;stroke:var(--mat);stroke-width:6px;animation:rise .6s cubic-bezier(.3,1.4,.5,1) both}
+.lab{font:400 20px Jua,sans-serif;fill:#ffd84d;paint-order:stroke;stroke:var(--mat);stroke-width:5px}
+.sm{font-size:18px}
+.fx{font:400 clamp(30px,8.6vw,36px) Jua,sans-serif;fill:#ffd84d;paint-order:stroke;stroke:var(--mat);stroke-width:6px;animation:rise .6s cubic-bezier(.3,1.4,.5,1) both}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}}
 .hint{pointer-events:none;animation:hint 2.4s ease-in-out infinite}
 @keyframes hint{0%,12%{transform:translate(var(--x0),var(--y0));opacity:0}20%{opacity:1}30%{transform:translate(var(--x0),var(--y0))}75%{transform:translate(var(--x1),var(--y1));opacity:1}90%,100%{transform:translate(var(--x1),var(--y1));opacity:0}}
 .conf{position:fixed;inset:0;pointer-events:none;width:100%;height:100%}
 .defs{position:absolute;width:0;height:0}
 @media(prefers-reduced-motion:reduce){.pc{transition:none}.fx{animation:none}.hint{animation:none;transform:translate(var(--x0),var(--y0))}}
+.nx{position:absolute;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));width:64px;height:64px;margin-left:-32px;border-radius:50%;border:3px solid #fff;background:var(--yel,#ffc21a);color:#141e36;font:700 28px/1 system-ui,sans-serif;display:grid;place-items:center;padding:0;cursor:pointer;box-shadow:0 8px 24px #000a;opacity:0;transform:scale(.4);pointer-events:none;transition:opacity .35s 1.1s,transform .35s 1.1s cubic-bezier(.3,1.4,.5,1);z-index:6}
+.nx.on{opacity:1;transform:none;pointer-events:auto;animation:nxb 1.3s 1.6s ease-in-out infinite}
+@keyframes nxb{50%{transform:translateY(7px)}}
+@media(prefers-reduced-motion:reduce){.nx.on{animation:none}}
 </style>
 </head>
 <body>
@@ -84,14 +89,26 @@ const loc=(svg,e)=>{const r=svg.getBoundingClientRect();return{x:e.clientX-r.lef
 const GRID='<rect width="100%" height="100%" fill="url(#grid)"/>';
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const feed=$('#feed'),reels=[...document.querySelectorAll('.reel')];
-const goReel=k=>reels[Math.max(0,Math.min(k,reels.length-1))].scrollIntoView({behavior:reduce?'auto':'smooth'});
+/* 넘김 잠금: 미션을 풀어야 다음 장이 열리고, 풀면 ▼ 단추로 넘어간다 */
+const PW=(()=>{const key='pww:'+location.pathname.replace(/index\.html$/,'');let max=0;try{max=+localStorage.getItem(key)||0}catch(e){}
+  const h=parseInt(location.hash.slice(1))||0;if(h>0)max=Math.max(max,h-1);
+  const o={max:Math.min(max,reels.length-1)};
+  feed.addEventListener('scroll',()=>{const lim=o.max*feed.clientHeight;if(feed.scrollTop>lim+2)feed.scrollTop=lim});
+  o.solved=c=>{const i=c.i,last=i>=reels.length;if(!last&&i>o.max){o.max=i;try{localStorage.setItem(key,i)}catch(e){}}
+    const ph=reels[i-1].querySelector('.ph')||reels[i-1];let b=ph.querySelector('.nx');
+    if(!b){b=document.createElement('button');b.className='nx';b.setAttribute('aria-label',last?'목차':'다음');b.textContent=last?'☰':'▼';
+      b.addEventListener('pointerdown',e=>e.stopPropagation());b.addEventListener('click',()=>{if(last)location.href='../index.html';else goReel(i)});ph.append(b)}
+    b.classList.add('on')};
+  if(h>1)requestAnimationFrame(()=>reels[Math.min(h,reels.length)-1].scrollIntoView());
+  return o})();
+const goReel=k=>reels[Math.max(0,Math.min(k,reels.length-1,PW.max))].scrollIntoView({behavior:reduce?'auto':'smooth'});
 document.addEventListener('keydown',e=>{const dn=e.key==='ArrowDown'||e.key==='PageDown',up=e.key==='ArrowUp'||e.key==='PageUp';if(!dn&&!up)return;
   e.preventDefault();goReel(Math.round(feed.scrollTop/feed.clientHeight)+(dn?1:-1))});
 /* 손가락 힌트: x0,y0 → x1,y1 로 미끄러지는 반투명 원 */
 const hint=(x0,y0,x1,y1)=>`<g class="hint" style="--x0:${f(x0)}px;--y0:${f(y0)}px;--x1:${f(x1)}px;--y1:${f(y1)}px"><circle r="22" fill="#ffffff38" stroke="#fff" stroke-width="2.5"/><circle r="7" fill="#fff"/></g>`;
 
 /* 미션 성공 → 공식을 잠깐 보여 준 뒤 다음 장으로 */
-const next=c=>c.nt=setTimeout(()=>{if(Math.round(feed.scrollTop/feed.clientHeight)===c.i-1&&c.i<reels.length)goReel(c.i)},2800);
+const next=c=>PW.solved(c);window._pw={go:k=>goReel(k),win:i=>next({i})};
 function mk(i,fn){
   const ph=document.querySelector(`.ph[data-stage="${i}"]`),svg=ph.querySelector('svg.bd');
   const c={i,ph,svg,q:s=>ph.querySelector(s),cur:null};
@@ -208,7 +225,7 @@ function S2(c){
 function S3(c){
   const svg=c.svg;let m=6,t=0,used=false,won=false;const g=el('g',{'pointer-events':'none'});svg.append(g);
   const mn=c.q('.mn'),pl=c.q('.pl'),cn=c.q('.cnt');
-  const upd=()=>{cn.textContent=m;mn.disabled=m<=3;pl.disabled=m>=48;if(!won&&t>=1){won=true;burst()}draw()};
+  const upd=()=>{cn.textContent=m;mn.disabled=m<=3;pl.disabled=m>=48;if(!won&&t>=1){won=true;burst();next(c)}draw()};
   mn.onclick=()=>{m=Math.max(3,m-(m>12?6:3));upd()};pl.onclick=()=>{m=Math.min(48,m+(m>=12?6:3));upd()};
   swipe(c,()=>t,v=>{t=v;used=true;upd()},()=>true);
   function draw(){

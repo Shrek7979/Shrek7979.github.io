@@ -29,8 +29,8 @@ body{background:var(--out);color:var(--ink);font:16px/1.4 Jua,system-ui,sans-ser
 .rs{position:absolute;top:8px;right:12px;width:48px;height:48px;border-radius:50%;border:2px solid #ffffff40;background:#0b1020cc;color:var(--ink);font:400 24px/1 Jua,sans-serif;cursor:pointer;display:grid;place-items:center;padding:0}
 button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 .lab{font:400 19px Jua,sans-serif;fill:#ffd84d;paint-order:stroke;stroke:var(--mat);stroke-width:5px}
-.sm{font-size:15px}
-.tl{font:400 14px Jua,sans-serif;fill:#fff;fill-opacity:.9;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.sm{font-size:18px}
+.tl{font:400 18px Jua,sans-serif;fill:#fff;fill-opacity:.9;text-anchor:middle;dominant-baseline:central;pointer-events:none}
 .big{font:400 26px Jua,sans-serif;fill:#fff;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:#00000040;stroke-width:4px;pointer-events:none}
 .fx{font:400 clamp(26px,8vw,34px) Jua,sans-serif;fill:#ffd84d;paint-order:stroke;stroke:var(--mat);stroke-width:6px;animation:rise .6s cubic-bezier(.3,1.4,.5,1) both}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}}
@@ -40,14 +40,19 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 @keyframes hint{0%,12%{transform:translate(var(--x0),var(--y0));opacity:0}20%{opacity:1}30%{transform:translate(var(--x0),var(--y0))}75%{transform:translate(var(--x1),var(--y1));opacity:1}90%,100%{transform:translate(var(--x1),var(--y1));opacity:0}}
 .conf{position:fixed;inset:0;pointer-events:none;width:100%;height:100%}
 .defs{position:absolute;width:0;height:0}
-.fq{display:flex;align-items:center;justify-content:center;gap:.22em;white-space:nowrap;font:400 clamp(21px,6.4vw,28px)/1 Jua,sans-serif;color:#ffd84d;text-shadow:0 0 3px #141e36,0 0 6px #141e36,0 2px 0 #141e36;animation:rise .6s cubic-bezier(.3,1.4,.5,1) both}
-.fl{display:flex;align-items:center;justify-content:center;white-space:nowrap;height:100%;font:400 16px/1 Jua,sans-serif;color:#ffd84d;text-shadow:0 0 3px #141e36,0 0 5px #141e36;pointer-events:none}
+.fq{display:flex;align-items:center;justify-content:center;gap:.22em;white-space:nowrap;font:400 clamp(30px,8.4vw,34px)/1 Jua,sans-serif;color:#ffd84d;text-shadow:0 0 3px #141e36,0 0 6px #141e36,0 2px 0 #141e36;animation:rise .6s cubic-bezier(.3,1.4,.5,1) both}
+.fl{display:flex;align-items:center;justify-content:center;white-space:nowrap;height:100%;font:400 19px/1 Jua,sans-serif;color:#ffd84d;text-shadow:0 0 3px #141e36,0 0 5px #141e36;pointer-events:none}
 .fr{display:inline-flex;flex-direction:column;align-items:center;font-size:.78em;line-height:1.08;vertical-align:middle}
 .fr>span+span{border-top:2px solid currentColor;padding:0 .12em}
 .rt{white-space:nowrap}.rt>span{display:inline-block;line-height:1.15;border-top:2px solid currentColor;padding:0 .06em;margin-left:.02em}
-.fq sup,.fl sup{font-size:.62em;vertical-align:.55em;line-height:0}.fq sub,.fl sub{font-size:.62em;vertical-align:-.25em;line-height:0}
+.fq sup,.fl sup{font-size:max(.62em,13px);vertical-align:.55em;line-height:0}.fq sub,.fl sub{font-size:max(.62em,13px);vertical-align:-.25em;line-height:0}
+.fl .fr{font-size:.86em}.fl .lim{font-size:max(.52em,13px)}.fq.s2{font-size:clamp(23px,6.6vw,26px)}
 .lim{display:inline-flex;flex-direction:column;align-items:flex-start;font-size:.52em;line-height:1.05;vertical-align:middle;margin:0 .08em}
 @media(prefers-reduced-motion:reduce){.pc{transition:none}.fx,.pop,.fq{animation:none}.hint{animation:none;transform:translate(var(--x0),var(--y0))}}
+.nx{position:absolute;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));width:64px;height:64px;margin-left:-32px;border-radius:50%;border:3px solid #fff;background:var(--yel,#ffc21a);color:#141e36;font:700 28px/1 system-ui,sans-serif;display:grid;place-items:center;padding:0;cursor:pointer;box-shadow:0 8px 24px #000a;opacity:0;transform:scale(.4);pointer-events:none;transition:opacity .35s 1.1s,transform .35s 1.1s cubic-bezier(.3,1.4,.5,1);z-index:6}
+.nx.on{opacity:1;transform:none;pointer-events:auto;animation:nxb 1.3s 1.6s ease-in-out infinite}
+@keyframes nxb{50%{transform:translateY(7px)}}
+@media(prefers-reduced-motion:reduce){.nx.on{animation:none}}
 </style>
 </head>
 <body>
@@ -149,14 +154,26 @@ const loc=(svg,e)=>{const r=svg.getBoundingClientRect();return{x:e.clientX-r.lef
 const GRID='<rect width="100%" height="100%" fill="url(#grid)"/>';
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const feed=$('#feed'),reels=[...document.querySelectorAll('.reel')];
-const goReel=k=>reels[Math.max(0,Math.min(k,reels.length-1))].scrollIntoView({behavior:reduce?'auto':'smooth'});
+/* 넘김 잠금: 미션을 풀어야 다음 장이 열리고, 풀면 ▼ 단추로 넘어간다 */
+const PW=(()=>{const key='pww:'+location.pathname.replace(/index\.html$/,'');let max=0;try{max=+localStorage.getItem(key)||0}catch(e){}
+  const h=parseInt(location.hash.slice(1))||0;if(h>0)max=Math.max(max,h-1);
+  const o={max:Math.min(max,reels.length-1)};
+  feed.addEventListener('scroll',()=>{const lim=o.max*feed.clientHeight;if(feed.scrollTop>lim+2)feed.scrollTop=lim});
+  o.solved=c=>{const i=c.i,last=i>=reels.length;if(!last&&i>o.max){o.max=i;try{localStorage.setItem(key,i)}catch(e){}}
+    const ph=reels[i-1].querySelector('.ph')||reels[i-1];let b=ph.querySelector('.nx');
+    if(!b){b=document.createElement('button');b.className='nx';b.setAttribute('aria-label',last?'목차':'다음');b.textContent=last?'☰':'▼';
+      b.addEventListener('pointerdown',e=>e.stopPropagation());b.addEventListener('click',()=>{if(last)location.href='../index.html';else goReel(i)});ph.append(b)}
+    b.classList.add('on')};
+  if(h>1)requestAnimationFrame(()=>reels[Math.min(h,reels.length)-1].scrollIntoView());
+  return o})();
+const goReel=k=>reels[Math.max(0,Math.min(k,reels.length-1,PW.max))].scrollIntoView({behavior:reduce?'auto':'smooth'});
 document.addEventListener('keydown',e=>{const dn=e.key==='ArrowDown'||e.key==='PageDown',up=e.key==='ArrowUp'||e.key==='PageUp';if(!dn&&!up)return;
   e.preventDefault();goReel(Math.round(feed.scrollTop/feed.clientHeight)+(dn?1:-1))});
 const hint=(x0,y0,x1,y1)=>`<g class="hint" style="--x0:${f(x0)}px;--y0:${f(y0)}px;--x1:${f(x1)}px;--y1:${f(y1)}px"><circle r="22" fill="#ffffff38" stroke="#fff" stroke-width="2.5"/><circle r="7" fill="#fff"/></g>`;
 const poly=(P,at='')=>`<path d="M${P.map(p=>f(p.x)+' '+f(p.y)).join('L')}Z" ${at}/>`;
 
 /* 미션 성공 → 공식을 잠깐 보여 준 뒤 다음 장으로 */
-const next=c=>{clearTimeout(c.nt);c.nt=setTimeout(()=>{if(Math.round(feed.scrollTop/feed.clientHeight)===c.i-1&&c.i<reels.length)goReel(c.i)},2800)};
+const next=c=>PW.solved(c);window._pw={go:k=>goReel(k),win:i=>next({i})};
 function mk(i,fn){
   const ph=document.querySelector(`.ph[data-stage="${i}"]`),svg=ph.querySelector('svg.bd');
   const c={i,ph,svg,q:s=>ph.querySelector(s),cur:null};
@@ -183,11 +200,11 @@ const FR=(n,d)=>`<span class="fr"><span>${n}</span><span>${d}</span></span>`;
 const RT=x=>`<span class="rt">√<span>${x}</span></span>`;
 const XH='http://www.w3.org/1999/xhtml';
 /* 큰 공식(가운데 정렬) */
-const FQ=(W,y,html,dl=0,h=64,st='')=>`<foreignObject x="0" y="${f(y-h/2)}" width="${f(W)}" height="${h}"><div xmlns="${XH}" class="fq" style="height:${h}px;animation-delay:${dl}s;${st}"><span>${html}</span></div></foreignObject>`;
+const FQ=(W,y,html,dl=0,h=64,st='',k='')=>`<foreignObject x="0" y="${f(y-h/2)}" width="${f(W)}" height="${h}"><div xmlns="${XH}" class="fq ${k}" style="height:${h}px;animation-delay:${dl}s;${st}"><span>${html}</span></div></foreignObject>`;
 /* 작은 이름표: al = 'm' 가운데, 'l' 왼쪽 정렬(x 에서 시작), 'r' 오른쪽 정렬(x 에서 끝) */
-const FL=(x,y,html,col='#ffd84d',al='m',sz=16,w=150,h=46)=>{const x0=al==='m'?x-w/2:al==='l'?x:x-w,js=al==='m'?'center':al==='l'?'flex-start':'flex-end';
+const FL=(x,y,html,col='#ffd84d',al='m',sz=19,w=150,h=46)=>{h=Math.max(h,Math.round(sz*1.6));const x0=al==='m'?x-w/2:al==='l'?x:x-w,js=al==='m'?'center':al==='l'?'flex-start':'flex-end';
   return`<foreignObject x="${f(x0)}" y="${f(y-h/2)}" width="${w}" height="${h}" pointer-events="none"><div xmlns="${XH}" class="fl" style="color:${col};justify-content:${js};font-size:${sz}px"><span>${html}</span></div></foreignObject>`};
-const T=(x,y,s,col='#ffd84d',sz=16,an='middle')=>`<text class="lab" pointer-events="none" style="fill:${col};font-size:${sz}px" x="${f(x)}" y="${f(y)}" text-anchor="${an}" dominant-baseline="central">${s}</text>`;
+const T=(x,y,s,col='#ffd84d',sz=19,an='middle')=>`<text class="lab" pointer-events="none" style="fill:${col};font-size:${sz}px" x="${f(x)}" y="${f(y)}" text-anchor="${an}" dominant-baseline="central">${s}</text>`;
 const LN=(A,B,col,w=4,at='')=>`<line x1="${f(A.x)}" y1="${f(A.y)}" x2="${f(B.x)}" y2="${f(B.y)}" stroke="${col}" stroke-width="${w}" stroke-linecap="round" ${at}/>`;
 const DS='stroke-dasharray="7 6"';
 const DOT=(P,r=4,col='#fff')=>`<circle cx="${f(P.x)}" cy="${f(P.y)}" r="${r}" fill="${col}"/>`;
@@ -196,13 +213,13 @@ const HD=(P,k)=>`<circle class="hd" data-k="${k}" cx="${f(P.x)}" cy="${f(P.y)}" 
 const RA=(P,u,v,s=10)=>`<path d="M${f(P.x+u.x*s)} ${f(P.y+u.y*s)}L${f(P.x+u.x*s+v.x*s)} ${f(P.y+u.y*s+v.y*s)}L${f(P.x+v.x*s)} ${f(P.y+v.y*s)}" fill="none" stroke="#fff" stroke-width="1.5"/>`;
 const sub=(A,B)=>({x:A.x-B.x,y:A.y-B.y}),add=(A,B)=>({x:A.x+B.x,y:A.y+B.y}),mul=(A,k)=>({x:A.x*k,y:A.y*k}),dot=(A,B)=>A.x*B.x+A.y*B.y,len=A=>Math.hypot(A.x,A.y),unit=A=>mul(A,1/(len(A)||1));
 /* 치수선: A→B 아래(법선 방향 off)로 양쪽 화살표 */
-const DIM=(A,B,lab,off=18,col='#ffffffb0',sz=16)=>{const u=unit(sub(B,A)),n={x:-u.y,y:u.x},a=add(A,mul(n,off)),b=add(B,mul(n,off)),m=mul(add(a,b),.5),k=6;
+const DIM=(A,B,lab,off=18,col='#ffffffb0',sz=19)=>{const u=unit(sub(B,A)),n={x:-u.y,y:u.x},a=add(A,mul(n,off)),b=add(B,mul(n,off)),m=mul(add(a,b),.5),k=6;
   const ar=(P,d)=>`M${f(P.x+d*u.x*k+n.x*k*.6)} ${f(P.y+d*u.y*k+n.y*k*.6)}L${f(P.x)} ${f(P.y)}L${f(P.x+d*u.x*k-n.x*k*.6)} ${f(P.y+d*u.y*k-n.y*k*.6)}`;
-  return`<path d="M${f(a.x)} ${f(a.y)}L${f(b.x)} ${f(b.y)}${ar(a,1)}${ar(b,-1)}" fill="none" stroke="${col}" stroke-width="1.6"/>`+FL(m.x+n.x*Math.sign(off)*14,m.y+n.y*Math.sign(off)*14,lab,'#ffd84d','m',sz)};
+  return`<path d="M${f(a.x)} ${f(a.y)}L${f(b.x)} ${f(b.y)}${ar(a,1)}${ar(b,-1)}" fill="none" stroke="${col}" stroke-width="1.6"/>`+FL(m.x+n.x*Math.sign(off)*16,m.y+n.y*Math.sign(off)*16,lab,'#ffd84d','m',sz)};
 const C_AM='#ffd84d',C_GM='#ff8a6e',C_HM='#6aa8ff',C_RM='#7ee08a';
 /* 막대 비교판: rows=[[이름html,길이px,색]] */
 const BARS=(x0,y0,rows,gap=34)=>rows.map(([lab,w,col],i)=>{const y=y0+i*gap;
-  return FL(x0-10,y,lab,col,'r',15,110,40)+`<rect x="${f(x0)}" y="${f(y-8)}" width="${f(Math.max(0,w))}" height="16" rx="8" fill="${col}" fill-opacity=".9"/>`}).join('');
+  return FL(x0-10,y,lab,col,'r',19,x0-12,46)+`<rect x="${f(x0)}" y="${f(y-8)}" width="${f(Math.max(0,w))}" height="16" rx="8" fill="${col}" fill-opacity=".9"/>`}).join('');
 
 /* 손잡이 장면 엔진: o.init 상태, o.move(k,pt,S), o.up(k,S), o.win(S)→true 면 완성, o.draw(S)→svg */
 function ctl(c,o){
@@ -225,14 +242,14 @@ const PG=(l,r,t,b,X0,X1,Y0,Y1)=>{const G={l,r,t,b,X0,X1,Y0,Y1};G.px=X=>l+(X-X0)/
   G.P=(X,Y)=>({x:G.px(X),y:G.py(Y)});G.ix=x=>X0+(x-l)/(r-l)*(X1-X0);G.iy=y=>Y0+(b-y)/(b-t)*(Y1-Y0);return G};
 const AXP=(G,ox,oy,xl='x',yl='y')=>{const o=G.P(ox,oy);
   return`<path d="M${f(G.l-6)} ${f(o.y)}H${f(G.r+10)}m-8 -5l8 5l-8 5M${f(o.x)} ${f(G.b+6)}V${f(G.t-14)}m-5 8l5 -8l5 8" fill="none" stroke="#ffffffb0" stroke-width="2"/>`+
-  T(G.r+6,o.y+16,xl,'#fff',15)+T(o.x-14,G.t-8,yl,'#fff',15)};
+  T(G.r+6,o.y+18,xl,'#fff',19)+T(o.x-15,G.t-8,yl,'#fff',19)};
 const CV=(G,fn,x0,x1,n=90)=>{let d='';for(let i=0;i<=n;i++){const X=x0+(x1-x0)*i/n,q=G.P(X,fn(X));d+=(i?'L':'M')+f(q.x)+' '+f(q.y)}return d};
 const AR=(G,fn,x0,x1,base=0,n=60)=>CV(G,fn,x0,x1,n)+`L${f(G.px(x1))} ${f(G.py(base))}L${f(G.px(x0))} ${f(G.py(base))}Z`;
 const PATH=(d,col,w=3,at='')=>`<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" ${at}/>`;
 const FILL=(d,fl,op=.5,at='')=>`<path d="${d}" fill="${fl}" fill-opacity="${op}" ${at}/>`;
 /* x 축 눈금: 짧은 선 + 아래 이름표 */
-const TKX=(G,X,lab,col='#fff',dy=18,oy=0)=>{const p=G.P(X,oy);return LN({x:p.x,y:p.y-5},{x:p.x,y:p.y+5},'#ffffffb0',2)+FL(p.x,p.y+dy,lab,col,'m',15,90,40)};
-const TKY=(G,Y,lab,col='#fff',ox=0)=>{const p=G.P(ox,Y);return LN({x:p.x-5,y:p.y},{x:p.x+5,y:p.y},'#ffffffb0',2)+FL(p.x-9,p.y,lab,col,'r',15,90,40)};
+const TKX=(G,X,lab,col='#fff',dy=18,oy=0)=>{const p=G.P(X,oy);return LN({x:p.x,y:p.y-5},{x:p.x,y:p.y+5},'#ffffffb0',2)+FL(p.x,p.y+dy+2,lab,col,'m',19,90,42)};
+const TKY=(G,Y,lab,col='#fff',ox=0)=>{const p=G.P(ox,Y);return LN({x:p.x-5,y:p.y},{x:p.x+5,y:p.y},'#ffffffb0',2)+FL(p.x-9,p.y,lab,col,'r',19,90,42)};
 const bis=(fn,lo,hi,n=50)=>{let flo=fn(lo);for(let i=0;i<n;i++){const m=(lo+hi)/2,fm=fn(m);if((fm>0)===(flo>0)){lo=m;flo=fm}else hi=m}return(lo+hi)/2};
 const INT=(lo,hi)=>`∫<span class="lim"><span>${hi}</span><span>${lo}</span></span>`;
 const C_CM='#c99bff';
@@ -251,14 +268,14 @@ function S1(c){return ctl(c,{init:{t:.2},
     s+=LN(B,F,C_HM,5)+LN(B,E,C_GM,5)+LN(E,D,C_AM,5)+LN(D,G,C_RM,5);
     s+=RA(B,{x:sg,y:0},{x:0,y:-1},10);
     if(len(sub(F,E))>14){s+=RA(F,unit(sub(E,F)),unit(sub(B,F)),9);s+=RA(E,uh,unit(sub(G,E)),9)}
-    [[A,'A',0,18],[B,'B',-sg*12,16],[C,'C',0,18],[D,'D',sg*12,16],[E,'E',0,-16],[F,'F',-sg*14,-6],[G,'G',sg*12,-10]].forEach(([p,t,dx,dy])=>s+=T(p.x+dx,p.y+dy,t,'#fff',14));
+    [[A,'A',0,18],[B,'B',-sg*12,16],[C,'C',0,18],[D,'D',sg*12,16],[E,'E',0,-16],[F,'F',-sg*14,-6],[G,'G',sg*12,-10]].forEach(([p,t,dx,dy])=>s+=T(p.x+dx,p.y+dy,t,'#fff',18));
     s+=DOT(A)+DOT(C)+DOT(D)+DOT(E,4)+DOT(F,3.5)+DOT(G,3.5);
     s+=DIM(A,B,'a',36)+DIM(B,C,'b',36);
     const sc=(W-140)/(1.42*R),yb=by+88;
-    s+=BARS(118,yb,[[FR('2ab','a+b'),len(sub(F,B))*sc,C_HM],[RT('ab'),g*sc,C_GM],[FR('a+b','2'),R*sc,C_AM],[RT(FR('a<sup>2</sup>+b<sup>2</sup>','2')),len(sub(G,D))*sc,C_RM]],38);
+    s+=BARS(118,yb,[[FR('2ab','a+b'),len(sub(F,B))*sc,C_HM],[RT('ab'),g*sc,C_GM],[FR('a+b','2'),R*sc,C_AM],[RT(FR('a<sup>2</sup>+b<sup>2</sup>','2')),len(sub(G,D))*sc,C_RM]],H<680?32:38);
     if(!S.won)s+=HD(B,'b');
     if(!S.used)s+=hint(B.x,B.y,D.x,D.y);
-    if(S.won)s+=FQ(W,Math.min(H-90,yb+200),`${FR('2ab','a+b')} ≤ ${RT('ab')} ≤ ${FR('a+b','2')} ≤ ${RT(FR('a<sup>2</sup>+b<sup>2</sup>','2'))}`,0,74,'font-size:clamp(18px,5.4vw,24px)')+FQ(W,Math.min(H-30,yb+262),'a = b',.5);
+    if(S.won)s+=FL(L+2,by-R+8,'a = b',C_AM,'l',26,120,40)+FQ(W,Math.min(H-118,yb+190),`${FR('2ab','a+b')} ≤ ${RT('ab')} ≤ ${FR('a+b','2')} ≤ ${RT(FR('a<sup>2</sup>+b<sup>2</sup>','2'))}`,0,84,'font-size:clamp(27px,7.8vw,31px)');
     return s}})}
 
 /* 2. (a+b)² 의 두 ab 칸을 a²/2, b²/2 삼각형으로 덮으면 남는다 → 2a²+2b² ≥ (a+b)² */
@@ -276,11 +293,11 @@ function S2(c){
       u+=sq(0,0,a,'gR','a²')+sq(a,a,b,'gB','b²');
       const r1=V(a,0),r2=V(0,a);
       u+=`<rect x="${f(r1.x)}" y="${f(r1.y)}" width="${f(b*U)}" height="${f(a*U)}" fill="none" stroke="#ffffff80" stroke-width="1.5"/><rect x="${f(r2.x)}" y="${f(r2.y)}" width="${f(a*U)}" height="${f(b*U)}" fill="none" stroke="#ffffff80" stroke-width="1.5"/>`;
-      if(!done){u+=T(r1.x+b*U/2,r1.y+a*U/2,'ab','#ffffffa0',18)+T(r2.x+a*U/2,r2.y+b*U/2,'ab','#ffffffa0',18)}
+      if(!done){u+=T(r1.x+b*U/2,r1.y+a*U/2,'ab','#ffffffa0',20)+T(r2.x+a*U/2,r2.y+b*U/2,'ab','#ffffffa0',20)}
       u+=DIM(V(0,0),V(a,0),'a',-16)+DIM(V(a,0),V(s,0),'b',-16)+DIM(V(0,a),V(0,0),'a',-16)+DIM(V(0,s),V(0,a),'b',-16);
       return u},
     over:({V,done,W})=>{if(!done)return'';const y=V(0,7.1).y;
-      return FQ(W,y,'(a+b)<sup>2</sup> ≤ 2a<sup>2</sup> + 2b<sup>2</sup>')+FQ(W,y+76,`${FR('a+b','2')} ≤ ${RT(FR('a<sup>2</sup>+b<sup>2</sup>','2'))}`,.5,84)}});
+      return FQ(W,y,'(a+b)<sup>2</sup> ≤ 2a<sup>2</sup> + 2b<sup>2</sup>')+FQ(W,y+76,`${FR('a+b','2')} ≤ ${RT(FR('a<sup>2</sup>+b<sup>2</sup>','2'))}`,.5,84,'','s2')}});
 }
 
 /* 3. 다섯 평균: x = y 위의 점을 밀어 곡선과 만나는 곳, y = am 위의 점을 밀어 hm, cm */
@@ -289,7 +306,7 @@ function S3(c){const A=1,B=3,V5={hm:1.5,gm:Math.sqrt(3),am:2,rms:Math.sqrt(5),cm
   move(k,m,S){const G=S.g;if(k==='q'){const u=(G.ix(m.x)+G.iy(m.y))/2;S.q=cl(u,.35,3.25);['gm','am','rms'].forEach(n=>{if(S.q>=V5[n]-.03)S.lit[n]=1})}
     else{S.r=cl(G.ix(m.x),.35,3.25);['hm','cm'].forEach(n=>{if(S.r>=V5[n]-.03)S.lit[n]=1})}},
   win(S){return Object.keys(V5).every(n=>S.lit[n])},
-  draw(S){const{W,H}=S,Z=Math.min(W-60,H*.5),G=PG(44,44+Z,84,84+Z,0,3.4,0,3.4);S.g=G;
+  draw(S){const{W,H}=S,Z=Math.min(W-60,H*.5,H-380),G=PG(44,44+Z,84,84+Z,0,3.4,0,3.4);S.g=G;
     let s=AXP(G,0,0);
     const dsh=(X1,Y1,X2,Y2,col='#ffffff60')=>LN(G.P(X1,Y1),G.P(X2,Y2),col,1.5,'stroke-dasharray="4 5"');
     s+=dsh(A,0,A,B)+dsh(0,B,A,B)+dsh(B,0,B,A)+dsh(0,A,B,A);
@@ -301,16 +318,16 @@ function S3(c){const A=1,B=3,V5={hm:1.5,gm:Math.sqrt(3),am:2,rms:Math.sqrt(5),cm
     const row={hm:0,gm:1,am:0,rms:1,cm:0};
     for(const n in V5){if(!S.lit[n])continue;const v=V5[n],yy=n==='hm'||n==='cm'?2:v,p=G.P(v,yy);
       s+=LN(p,G.P(v,0),COL[n],1.8,'stroke-dasharray="4 4"')+`<circle class="pop" cx="${f(p.x)}" cy="${f(p.y)}" r="6" fill="${COL[n]}" stroke="#fff" stroke-width="2"/>`;
-      s+=FL(p.x,G.py(0)+18+row[n]*20,n,COL[n],'m',15,50,24)}
+      s+=FL(p.x,G.py(0)+20+row[n]*22,n,COL[n],'m',19,56,30)}
     if(S.lit.am){const p0=G.P(0,2),p1=G.P(3.3,2);s+=LN(p0,p1,'#ffffff80',1.6)+TKY(G,2,'am',C_AM)}
     const Q=G.P(S.q,S.q),Rr=G.P(S.r,2);
     if(!S.won){s+=HD(Q,'q');if(S.lit.am)s+=HD(Rr,'r')}
     if(!S.used)s+=hint(Q.x,Q.y,G.px(2.4),G.py(2.4));
     else if(S.lit.am&&!S.lit.hm&&!S.won&&S.r<.4)s+=hint(Rr.x,Rr.y,G.px(2.7),Rr.y);
     const ly=G.b+66,cx=W/2;
-    s+=FL(cx-8,ly,'x + y = a + b',C_AM,'r',15,180,28)+FL(cx+8,ly,'xy = ab',C_GM,'l',15,180,28)+
-      FL(cx-8,ly+30,'x<sup>2</sup>+y<sup>2</sup> = a<sup>2</sup>+b<sup>2</sup>',C_RM,'r',15,180,28)+FL(cx+8,ly+30,`xy = ${FR('a<sup>2</sup>+b<sup>2</sup>','2')}`,C_CM,'l',15,180,40);
-    if(S.won)s+=FQ(W,Math.min(H-40,ly+100),'a &lt; hm &lt; gm &lt; am &lt; rms &lt; cm &lt; b',0,60,'font-size:clamp(19px,5.6vw,25px)');
+    s+=FL(cx-8,ly,'x + y = a + b',C_AM,'r',19,180,32)+FL(cx+8,ly,'xy = ab',C_GM,'l',19,180,32)+
+      FL(cx-8,ly+38,'x<sup>2</sup>+y<sup>2</sup> = a<sup>2</sup>+b<sup>2</sup>',C_RM,'r',19,180,32)+FL(cx+8,ly+38,`xy = ${FR('a<sup>2</sup>+b<sup>2</sup>','2')}`,C_CM,'l',19,180,46);
+    if(S.won)s+=FQ(W,Math.min(H-120,ly+110),'a &lt; hm &lt; gm &lt; am &lt; rms &lt; cm &lt; b',0,60,'font-size:clamp(24px,6.8vw,27px);word-spacing:-.08em');
     return s}})}
 
 /* 4. 수직선에 다섯 평균 붙이기 → 끝나면 서로의 평균 관계 */
@@ -330,21 +347,21 @@ function S4(c){const a=1,b=4,X0=.62,X1=4.38;
     const pos=i=>S.pl[i]?placed(i):home(i);
     S.g={px,ly,pos};
     let s=LN({x:12,y:ly},{x:W-12,y:ly},'#ffffffb0',2.5);
-    s+=DOT({x:px(a),y:ly},6,'#fff')+DOT({x:px(b),y:ly},6,'#fff')+T(px(a),ly+22,'a','#fff',18)+T(px(b),ly+22,'b','#fff',18);
+    s+=DOT({x:px(a),y:ly},6,'#fff')+DOT({x:px(b),y:ly},6,'#fff')+T(px(a),ly+22,'a','#fff',20)+T(px(b),ly+22,'b','#fff',20);
     M.forEach((v,i)=>{const x=px(v[2]);s+=`<circle cx="${f(x)}" cy="${ly}" r="6" fill="${S.pl[i]?v[3]:'#141e36'}" stroke="${v[3]}" stroke-width="2.5"/>`;
-      if(S.pl[i])s+=T(x,ly+22,v[0],v[3],15)});
+      if(S.pl[i])s+=T(x,ly+22,v[0],v[3],18)});
     if(S.won){const arc=(i,j,tgt,lab,dep,col)=>{const x1=px(M[i][2]),x2=px(M[j][2]),xt=px(M[tgt][2]),y0=ly+36,yb=y0+dep;
         return`<path class="pop" d="M${f(x1)} ${y0}C${f(x1)} ${f(yb)} ${f(x2)} ${f(yb)} ${f(x2)} ${y0}" fill="none" stroke="${col}" stroke-width="2.5"/>`+
-          `<path class="pop" d="M${f(xt)} ${f(y0+dep*.75)}L${f(xt)} ${y0+2}m-5 8l5 -8l5 8" fill="none" stroke="${col}" stroke-width="2.5"/>`+T(xt+(lab==='RMS'?0:0),y0+dep*.75+14,lab,col,14)};
+          `<path class="pop" d="M${f(xt)} ${f(y0+dep*.75)}L${f(xt)} ${y0+2}m-5 8l5 -8l5 8" fill="none" stroke="${col}" stroke-width="2.5"/>`+T(xt,y0+dep*.75+15,lab,col,18)};
       s+=arc(0,4,2,'AM',150,C_AM)+arc(0,2,1,'GM',58,C_GM)+arc(2,4,3,'GM',58,C_GM)+arc(1,3,2,'RMS',104,C_RM)}
     const tile=(i,p,drag)=>{const v=M[i],ok=S.pl[i];
       let t='';if(ok)t+=LN({x:p.x,y:p.y+th/2},{x:p.x,y:ly-7},v[3],2);
       t+=`<g ${drag?'':'class="pop"'} style="filter:drop-shadow(2px 4px 0 rgba(0,0,0,.35))"><rect ${ok?'':`class="hd" data-k="${i}"`} x="${f(p.x-tw/2)}" y="${f(p.y-th/2)}" width="${f(tw)}" height="${th}" rx="12" fill="${ok?v[3]:'#26365e'}" fill-opacity="${ok?.25:1}" stroke="${v[3]}" stroke-width="2.5" style="cursor:grab"/></g>`;
-      return t+FL(p.x,p.y,v[1],ok?'#fff':v[3],'m',17,tw,th)};
+      return t+FL(p.x,p.y,v[1],ok?'#fff':v[3],'m',20,tw,th)};
     M.forEach((v,i)=>{if(!(S.dr&&S.dr.i===i))s+=tile(i,pos(i),false)});
     if(S.dr)s+=tile(S.dr.i,S.dr,true);
     if(!S.used){const h=home(0),t=placed(0);s+=hint(h.x,h.y,t.x,t.y)}
-    if(S.won)s+=FQ(W,Math.min(H-40,ly+250),'a &lt; hm &lt; gm &lt; am &lt; rms &lt; cm &lt; b',0,60,'font-size:clamp(19px,5.6vw,25px)');
+    if(S.won)s+=FQ(W,Math.min(H-40,ly+250),'a &lt; hm &lt; gm &lt; am &lt; rms &lt; cm &lt; b',0,60,'font-size:clamp(24px,6.8vw,27px);word-spacing:-.08em');
     return s}})}
 
 /* 5. e^π > π^e: y = ln x / x 위의 점을 밀어 꼭대기 찾기 → 꼭대기는 x = e */
@@ -352,18 +369,18 @@ function S5(c){const fn=x=>Math.log(x)/x,E=Math.E;
   return ctl(c,{init:{t:1.95},
   move(k,m,S){S.t=cl(S.g.ix(m.x),1.8,5.05)},
   win(S){if(Math.abs(S.t-E)<.13){S.t=E;return true}},
-  draw(S){const{W,H}=S,G=PG(62,W-26,104,Math.min(H*.6,104+(W-88)*1.05),1.6,5.3,.30,.38);S.g=G;
+  draw(S){const{W,H}=S,G=PG(62,W-26,104,Math.min(H*.54,104+(W-88)*1.05),1.6,5.3,.30,.38);S.g=G;
     let s=AXP(G,1.6,.30);
     s+=TKX(G,2,'2','#fff',18,.30)+TKX(G,4,'4','#fff',18,.30)+TKX(G,5,'5','#fff',18,.30)+TKY(G,.32,'0.32','#fff',1.6)+TKY(G,.34,'0.34','#fff',1.6);
-    s+=PATH(CV(G,fn,1.72,5.3),'#6aa8ff',3.5)+FL(G.px(4.75),G.py(fn(4.75))-44,`y = ${FR('ln x','x')}`,'#6aa8ff','m',17);
+    s+=PATH(CV(G,fn,1.72,5.3),'#6aa8ff',3.5)+FL(G.px(4.75),G.py(fn(4.75))-44,`y = ${FR('ln x','x')}`,'#6aa8ff','m',20,150,52);
     const Pp=G.P(PI,fn(PI));
     s+=LN(G.P(1.6,fn(PI)),Pp,'#ffffff90',1.6,'stroke-dasharray="5 5"')+LN(G.P(PI,.30),Pp,'#ffffff90',1.6,'stroke-dasharray="5 5"')+TKX(G,PI,'π','#fff',36,.30)+DOT(Pp,5);
     const Q=G.P(S.t,fn(S.t));
     s+=LN(G.P(1.6,fn(S.t)),Q,C_AM,3)+LN(G.P(S.t,.30),Q,C_AM,2,'stroke-dasharray="3 4"');
-    if(S.won){s+=TKX(G,E,'e',C_AM,18,.30)+FL(G.l-9,Q.y-10,FR('1','e'),C_AM,'r',15,60,46)+FL(G.l-9,Pp.y+14,FR('ln π','π'),'#fff','r',14,60,46)}
+    if(S.won){s+=TKX(G,E,'e',C_AM,18,.30)+FL(G.l-9,Q.y-16,FR('1','e'),C_AM,'r',19,60,48)+FL(G.l-9,Pp.y+20,FR('ln π','π'),'#fff','r',18,60,48)}
     if(!S.won)s+=HD(Q,'t');else s+=DOT(Q,6,C_AM);
     if(!S.used)s+=hint(Q.x,Q.y,G.px(E),G.py(fn(E)));
-    if(S.won){const y=G.b+80;s+=FQ(W,y,`${FR('ln π','π')} &lt; ${FR('ln e','e')}`,0,76)+FQ(W,y+70,'e ln π &lt; π',.4)+FQ(W,y+126,'π<sup>e</sup> &lt; e<sup>π</sup>',.8)}
+    if(S.won){const y=G.b+74;s+=FQ(W,y,`${FR('ln π','π')} &lt; ${FR('ln e','e')}`,0,76,'','s2')+FQ(W,y+58,'e ln π &lt; π',.4,50,'','s2')+FQ(W,y+110,'π<sup>e</sup> &lt; e<sup>π</sup>',.8)}
     return s}})}
 
 /* 6. A^B > B^A: 원점을 지나는 직선을 내려 A 에서 B 로 — 기울기가 작아진다 */
@@ -372,21 +389,21 @@ function S6(c){const A0=3.3,B0=6.4,mA=Math.log(A0)/A0,mB=Math.log(B0)/B0,XE=7.3;
   return ctl(c,{init:{m:mA},
   move(k,m,S){S.m=cl(S.g.iy(m.y)/XE,mB-.05,1/Math.E-.004)},
   win(S){if(Math.abs(S.m-mB)<.018){S.m=mB;return true}},
-  draw(S){const{W,H}=S,G=PG(34,W-20,100,Math.min(H*.6,470),-.4,7.7,-1.5,2.6);S.g=G;
+  draw(S){const{W,H}=S,G=PG(34,W-20,100,Math.min(H*.54,470),-.4,7.7,-1.5,2.6);S.g=G;
     let s=AXP(G,0,0);
-    s+=PATH(CV(G,x=>Math.log(x),.23,7.7),'#6aa8ff',3.5)+FL(G.px(1.1),G.py(-1.25),'y = ln x','#6aa8ff','l',16);
+    s+=PATH(CV(G,x=>Math.log(x),.23,7.7),'#6aa8ff',3.5)+FL(G.px(1.1),G.py(-1.25),'y = ln x','#6aa8ff','l',19);
     s+=PATH(`M${f(G.px(0))} ${f(G.py(0))}L${f(G.px(4.6))} ${f(G.py(4.6/Math.E))}`,'#ffffff80',1.8,'stroke-dasharray="6 6"')+DOT(G.P(Math.E,1),4)+TKX(G,1,'1')+TKX(G,Math.E,'e');
     const ray=(m,col,w)=>LN(G.P(0,0),G.P(XE,m*XE),col,w);
-    s+=ray(mA,C_GM,3)+FL(G.px(XE)-30,G.py(mA*XE)-22,'y = m<sub>A</sub>x',C_GM,'r',15);
+    s+=ray(mA,C_GM,3)+FL(G.px(XE)-30,G.py(mA*XE)-22,'y = m<sub>A</sub>x',C_GM,'r',19);
     const pA=G.P(A0,Math.log(A0)),pB=G.P(B0,Math.log(B0));
     s+=LN(pA,G.P(A0,0),C_GM,1.6,'stroke-dasharray="4 4"')+DOT(pA,5,C_GM)+TKX(G,A0,'A',C_GM);
     s+=`<circle cx="${f(pB.x)}" cy="${f(pB.y)}" r="9" fill="none" stroke="${C_AM}" stroke-width="2" stroke-dasharray="3 3"/>`;
     const xr=root(S.m),pr=G.P(xr,Math.log(xr));
     {s+=ray(S.m,C_AM,3.5)+LN(pr,G.P(xr,0),C_AM,1.6,'stroke-dasharray="4 4"')+DOT(pr,5,C_AM)}
-    if(S.won)s+=TKX(G,B0,'B',C_AM)+FL(G.px(B0)-8,G.py(mB*4.3)+22,'y = m<sub>B</sub>x',C_AM,'r',15);
+    if(S.won)s+=TKX(G,B0,'B',C_AM)+FL(G.px(B0)-8,G.py(mB*4.3)+22,'y = m<sub>B</sub>x',C_AM,'r',19);
     const Hd=G.P(XE,S.m*XE);if(!S.won)s+=HD(Hd,'m');
     if(!S.used)s+=hint(Hd.x,Hd.y,Hd.x,G.py(mB*XE));
-    if(S.won){const y=G.b+64;s+=FQ(W,y,'m<sub>A</sub> &gt; m<sub>B</sub>')+FQ(W,y+64,`${FR('ln A','A')} &gt; ${FR('ln B','B')}`,.4,76)+FQ(W,y+128,'A<sup>B</sup> &gt; B<sup>A</sup>',.8)}
+    if(S.won){const y=G.b+64;s+=FQ(W,y,'m<sub>A</sub> &gt; m<sub>B</sub>',0,50,'','s2')+FQ(W,y+56,`${FR('ln A','A')} &gt; ${FR('ln B','B')}`,.4,76,'','s2')+FQ(W,y+118,'A<sup>B</sup> &gt; B<sup>A</sup>',.8)}
     return s}})}
 
 /* 7. 슈케: 두 물통의 칸막이를 들어 올리면 물높이가 섞여 가운데로 → a/b < (a+c)/(b+d) < c/d */
@@ -403,15 +420,15 @@ function S7(c){const a=2,b=3,cc=3,d=2,Lm=(a+cc)/(b+d);
     s+=`<rect x="${f(xw)}" y="${f(bot-lR*K)}" width="${f(x1-xw)}" height="${f(lR*K)}" fill="url(#gB)" fill-opacity=".85"/>`;
     s+=`<path d="M${f(x0)} ${f(top-10)}V${f(bot)}H${f(x1)}V${f(top-10)}" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>`;
     const wy=bot-lift;s+=`<rect x="${f(xw-4)}" y="${f(top-10-lift)}" width="8" height="${f(wy-(top-10-lift))}" rx="3" fill="#dfe6f5" stroke="#fff" stroke-width="1"/>`;
-    const lev=(y,lab,col,x,al)=>LN({x:x0-8,y},{x:x1+8,y},col,1.6,'stroke-dasharray="5 5"')+FL(x,y,lab,col,al,17,70,48);
+    const lev=(y,lab,col,x,al)=>LN({x:x0-8,y},{x:x1+8,y},col,1.6,'stroke-dasharray="5 5"')+FL(x,y,lab,col,al,21,70,54);
     if(!S.won){s+=lev(bot-(a/b)*K,FR('a','b'),C_HM,x0-12,'r')+lev(bot-(cc/d)*K,FR('c','d'),C_GM,x1+12,'l')}
-    else{s+=lev(bot-(a/b)*K,FR('a','b'),C_HM,x0-12,'r')+lev(bot-(cc/d)*K,FR('c','d'),C_GM,x1+12,'l')+FL(W/2,bot-Lm*K-26,FR('a+c','b+d'),C_AM,'m',18,90,50)}
+    else{s+=lev(bot-(a/b)*K,FR('a','b'),C_HM,x0-12,'r')+lev(bot-(cc/d)*K,FR('c','d'),C_GM,x1+12,'l')+FL(W/2,bot-Lm*K-30,FR('a+c','b+d'),C_AM,'m',21,100,56)}
     if(mf<.5){s+=FL((x0+xw)/2,bot-lL*K/2,'a','#fff','m',22)+FL((xw+x1)/2,bot-lR*K/2,'c','#fff','m',22)}
     else s+=FL((x0+x1)/2,bot-lL*K/2,'a + c','#fff','m',22);
     s+=DIM({x:x0,y:bot},{x:xw,y:bot},'b',20)+DIM({x:xw,y:bot},{x:x1,y:bot},'d',20);
     const hp={x:xw,y:top-10-lift};if(!S.won)s+=HD(hp,'w');
     if(!S.used)s+=hint(hp.x,hp.y,hp.x,Math.max(30,hp.y-Lmax));
-    if(S.won)s+=FQ(W,bot+100,`${FR('a','b')} &lt; ${FR('a+c','b+d')} &lt; ${FR('c','d')}`,0,80)+FQ(W,bot+175,`${FR('2','3')} &lt; ${FR('5','5')} &lt; ${FR('3','2')}`,.5,80,'color:#fff');
+    if(S.won)s+=FQ(W,bot+100,`${FR('a','b')} &lt; ${FR('a+c','b+d')} &lt; ${FR('c','d')}`,0,90)+FQ(W,bot+176,`${FR('2','3')} &lt; ${FR('5','5')} &lt; ${FR('3','2')}`,.5,76,'color:#fff','s2');
     return s}})}
 
 /* 8. 아리스타르코스: α 를 β 에서 밀어내면 sin 은 직선 아래, tan 은 직선 위 */
@@ -419,22 +436,22 @@ function S8(c){const be=.7,kS=Math.sin(be)/be,kT=Math.tan(be)/be,AT=1.12,YM=2.6;
   return ctl(c,{init:{al:.82},
   move(k,m,S){S.al=cl(S.g.ix(m.x),be+.05,1.18)},
   win(S){if(Math.abs(S.al-AT)<.045){S.al=AT;return true}},
-  draw(S){const{W,H}=S,G=PG(44,W-26,96,Math.min(H*.62,480),0,1.64,0,YM);S.g=G;
+  draw(S){const{W,H}=S,G=PG(44,W-26,96,Math.min(H*.52,H-310,480),0,1.64,0,YM);S.g=G;
     let s=AXP(G,0,0)+TKY(G,1,'1')+TKX(G,PI/2,FR('π','2'),'#fff',26);
     s+=PATH(CV(G,Math.sin,0,PI/2),'#7ad0ff',3.5)+PATH(CV(G,Math.tan,0,Math.atan(YM)),'#ff8a6e',3.5);
-    s+=FL(G.px(1.5)+4,G.py(Math.sin(1.5))+18,'y = sin x','#7ad0ff','r',15)+FL(G.px(Math.atan(YM))+8,G.t+6,'y = tan x','#ff8a6e','l',15);
+    s+=FL(G.px(1.5)+4,G.py(Math.sin(1.5))+18,'y = sin x','#7ad0ff','r',19)+FL(G.px(Math.atan(YM))+8,G.t+6,'y = tan x','#ff8a6e','l',19);
     const XT=Math.min(1.6,YM/kT);s+=LN(G.P(0,0),G.P(1.22,kS*1.22),C_RM,2.5)+LN(G.P(0,0),G.P(XT,kT*XT),C_AM,2.5);
-    s+=FL(G.px(1.22)+6,G.py(kS*1.22)-7,`y = ${FR('sin β','β')}x`,C_RM,'l',14,120,46)+FL(G.px(XT)-4,G.py(kT*XT)-22,`y = ${FR('tan β','β')}x`,C_AM,'r',14,120,46);
+    s+=FL(G.px(1.22)+6,G.py(kS*1.22)-7,`y = ${FR('sin β','β')}x`,C_RM,'l',18,130,52)+FL(G.px(XT)-4,G.py(kT*XT)-22,`y = ${FR('tan β','β')}x`,C_AM,'r',18,130,52);
     const vd=X=>LN(G.P(X,0),G.P(X,Math.min(YM,Math.tan(X))),'#ffffff80',1.5,'stroke-dasharray="4 5"');
     s+=vd(be)+DOT(G.P(be,Math.sin(be)),4.5)+DOT(G.P(be,Math.tan(be)),4.5)+TKX(G,be,'β');
     const al=S.al;s+=vd(al);
     [[Math.sin(al),'#7ad0ff'],[kS*al,C_RM],[kT*al,C_AM],[Math.tan(al),'#ff8a6e']].forEach(([y,col])=>{if(y<=YM)s+=`<circle cx="${f(G.px(al))}" cy="${f(G.py(y))}" r="6" fill="${col}" stroke="#fff" stroke-width="2"/>`});
-    const ap=G.P(al,0);s+=FL(ap.x,ap.y+18,'α',C_AM,'m',16,40,30);
+    const ap=G.P(al,0);s+=FL(ap.x,ap.y+20,'α',C_AM,'m',20,40,32);
     s+=`<circle cx="${f(G.px(AT))}" cy="${f(G.py(0))}" r="11" fill="none" stroke="${C_AM}" stroke-width="2" stroke-dasharray="3 3"/>`;
     if(!S.won)s+=HD(ap,'a');
     if(!S.used)s+=hint(ap.x,ap.y,G.px(AT),ap.y);
-    const y0=G.b+74;
-    if(S.won)s+=FQ(W,y0,`sin α &lt; ${FR('sin β','β')}α, &nbsp;${FR('tan β','β')}α &lt; tan α`,0,70,'font-size:clamp(17px,5vw,22px)')+FQ(W,y0+80,`${FR('sin α','sin β')} &lt; ${FR('α','β')} &lt; ${FR('tan α','tan β')}`,.5,80);
+    const y0=G.b+68;
+    if(S.won)s+=FQ(W,y0,`sin α &lt; ${FR('sin β','β')}α`,0,70,'','s2')+FQ(W,y0+52,`${FR('tan β','β')}α &lt; tan α`,.2,70,'','s2')+FQ(W,y0+120,`${FR('sin α','sin β')} &lt; ${FR('α','β')} &lt; ${FR('tan α','tan β')}`,.5,86);
     return s}})}
 
 /* 9. 코시–슈바르츠: 평행사변형을 경첩처럼 세우면 직사각형 → ax+by ≤ √(a²+b²)√(x²+y²) */
@@ -455,17 +472,17 @@ function S9(c){const a=3.2,b=.9,x=2.8,y=2.0,W0=a+y,H0=x+b,P1={x:y,y:0},P2={x:W0,
     s+=`</g>`;
     const ra=T3=>{const C=V(T3[1]);return RA(C,unit(sub(V(T3[0]),C)),unit(sub(V(T3[2]),C)),9)};
     s+=ra(Tab1)+ra(Tab2)+ra(Txy1)+ra(Txy2);
-    const leg=(T3,i,j,lab)=>{const m=mul(add(V(T3[i]),V(T3[j])),.5),cen=V(mul(add(add(T3[0],T3[1]),T3[2]),1/3)),n=unit(sub(m,cen));return T(m.x+n.x*13,m.y+n.y*13,lab,'#fff',14)};
+    const leg=(T3,i,j,lab)=>{const m=mul(add(V(T3[i]),V(T3[j])),.5),cen=V(mul(add(add(T3[0],T3[1]),T3[2]),1/3)),n=unit(sub(m,cen));return T(m.x+n.x*15,m.y+n.y*15,lab,'#fff',18)};
     s+=leg(Tab1,0,1,'a')+leg(Tab1,1,2,'b')+leg(Tab2,0,1,'a')+leg(Tab2,1,2,'b')+leg(Txy1,0,1,'x')+leg(Txy1,1,2,'y')+leg(Txy2,0,1,'x')+leg(Txy2,1,2,'y');
     const mu=V(mul(add(P1,P2),.5)),mv=V(mul(add(P2,P3),.5)),cn=V(mul(add(P1,P3),.5));
-    const inl=(m,lab)=>{const n=unit(sub(cn,m));return FL(m.x+n.x*26,m.y+n.y*26,lab,'#141e36','m',14,110,40)};
+    const inl=(m,lab)=>{const n=unit(sub(cn,m));return FL(m.x+n.x*28,m.y+n.y*28,lab,'#141e36','m',18,130,44)};
     s+=inl(mu,RT('a<sup>2</sup>+b<sup>2</sup>'))+inl(mv,RT('x<sup>2</sup>+y<sup>2</sup>'));
     if(S.won)s+=RA(V(P2),unit(sub(V(P1),V(P2))),unit(sub(V(P3),V(P2))),12);
     const hp=V(P3);if(!S.won)s+=HD(hp,'v');
     if(!S.used){const tp=V(add(P2,rot(v0,{x:0,y:0},dT)));s+=hint(hp.x,hp.y,tp.x,tp.y)}
     const area=Math.abs(u.x*v.y-u.y*v.x),sc=(W-170)/(lu*lv),yb=oy+H0*k+Math.max(60,1.1*k);
     s+=BARS(150,yb,[['ax + by',area*sc,C_AM],[`${RT('a<sup>2</sup>+b<sup>2</sup>')}${RT('x<sup>2</sup>+y<sup>2</sup>')}`,lu*lv*sc,'#ffffff']],40);
-    if(S.won)s+=FQ(W,Math.min(H-40,yb+110),`ax + by ≤ ${RT('a<sup>2</sup>+b<sup>2</sup>')} ${RT('x<sup>2</sup>+y<sup>2</sup>')}`,0,70,'font-size:clamp(19px,5.6vw,25px)');
+    if(S.won)s+=FQ(W,Math.min(H-40,yb+110),`ax + by ≤ ${RT('a<sup>2</sup>+b<sup>2</sup>')} ${RT('x<sup>2</sup>+y<sup>2</sup>')}`,0,70,'font-size:clamp(25px,7vw,28px)');
     return s}})}
 
 /* 10. 베르누이: x 를 1 의 양쪽으로 옮기며 곡선 아래 넓이와 직사각형 비교 */
@@ -474,23 +491,23 @@ function S10(c){const r=2.5,fn=t=>r*t**(r-1),XR=1.85,XL=.3;
   move(k,m,S){S.x=cl(S.g.ix(m.x),.12,1.98);if(Math.abs(S.x-XR)<.06)S.hi=1;if(Math.abs(S.x-XL)<.06)S.lo=1},
   up(k,S){if(Math.abs(S.x-XR)<.06)S.x=XR;if(Math.abs(S.x-XL)<.06)S.x=XL},
   win(S){return S.hi&&S.lo},
-  draw(S){const{W,H}=S,G=PG(46,W-26,96,Math.min(H*.58,450),0,2.08,0,7.4);S.g=G;const X=S.x;
+  draw(S){const{W,H}=S,G=PG(46,W-26,96,Math.min(H*.54,H-310,450),0,2.08,0,7.4);S.g=G;const X=S.x;
     let s=AXP(G,0,0,'t','y');
     const lo=Math.min(1,X),hi=Math.max(1,X);
     s+=FILL(AR(G,fn,lo,hi),'url(#gY)',.75);
     const r0=G.P(lo,r),r1=G.P(hi,0);s+=`<rect x="${f(r0.x)}" y="${f(r0.y)}" width="${f(r1.x-r0.x)}" height="${f(r1.y-r0.y)}" fill="url(#gB)" fill-opacity=".55" stroke="#fff" stroke-width="2"/>`;
     s+=LN(G.P(0,r),G.P(2.05,r),'#ffffff80',1.5,'stroke-dasharray="5 5"')+TKY(G,r,'r');
-    s+=PATH(CV(G,fn,0,Math.min(2.08,(7.4/r)**(1/(r-1)))),'#ffd84d',3.5)+FL(G.px(1.5)-8,G.py(fn(1.5))-6,'y = rt<sup>r−1</sup>','#ffd84d','r',16);
+    s+=PATH(CV(G,fn,0,Math.min(2.08,(7.4/r)**(1/(r-1)))),'#ffd84d',3.5)+FL(G.px(1.5)-8,G.py(fn(1.5))-6,'y = rt<sup>r−1</sup>','#ffd84d','r',19);
     s+=TKX(G,1,'1');
     [[XR,S.hi],[XL,S.lo]].forEach(([xx,ok])=>{const p=G.P(xx,0);s+=`<circle cx="${f(p.x)}" cy="${f(p.y)}" r="11" fill="${ok?C_RM:'none'}" fill-opacity=".5" stroke="${C_RM}" stroke-width="2" ${ok?'':'stroke-dasharray="3 3"'}/>`});
-    const hp=G.P(X,0);s+=FL(hp.x,hp.y+20,'x','#fff','m',16,40,30);
+    const hp=G.P(X,0);s+=FL(hp.x,hp.y+22,'x','#fff','m',20,40,32);
     const A1=Math.abs(X**r-1),A2=r*Math.abs(X-1),sc=(W-150)/(r*1.6),yb=G.b+66;
-    s+=BARS(130,yb,[[X>=1?'x<sup>r</sup> − 1':'1 − x<sup>r</sup>',A1*sc,'#ffd84d'],[X>=1?'r(x − 1)':'r(1 − x)',A2*sc,'#6aa8ff']],36);
-    if(S.hi)s+=FL(W/2,yb+80,'x<sup>r</sup> − 1 &gt; r(x − 1)',C_RM,'m',17,260,30);
-    if(S.lo)s+=FL(W/2,yb+110,'1 − x<sup>r</sup> &lt; r(1 − x)',C_RM,'m',17,260,30);
+    s+=BARS(130,yb,[[X>=1?'x<sup>r</sup> − 1':'1 − x<sup>r</sup>',Math.min(A1*sc,W-142),'#ffd84d'],[X>=1?'r(x − 1)':'r(1 − x)',A2*sc,'#6aa8ff']],36);
+    if(S.hi&&!S.won)s+=FL(W/2,yb+80,'x<sup>r</sup> − 1 &gt; r(x − 1)',C_RM,'m',21,300,34);
+    if(S.lo&&!S.won)s+=FL(W/2,yb+112,'1 − x<sup>r</sup> &lt; r(1 − x)',C_RM,'m',21,300,34);
     if(!S.won)s+=HD(hp,'x');
     if(!S.used)s+=hint(hp.x,hp.y,G.px(XR),hp.y);else if(S.hi&&!S.lo&&!S.won)s+=hint(hp.x,hp.y,G.px(XL),hp.y);
-    if(S.won)s+=FQ(W,Math.min(H-34,yb+170),'x<sup>r</sup> − 1 &gt; r(x − 1)',0,64);
+    if(S.won)s+=FQ(W,yb+84,'x<sup>r</sup> − 1 &gt; r(x − 1)',0,64)+FQ(W,yb+134,'1 − x<sup>r</sup> &lt; r(1 − x)',.4,50,'','s2');
     return s}})}
 
 /* 11. 네이피어: 수평선을 올리내려 곡선 아래 넓이와 같은 직사각형 → 높이는 1/b 와 1/a 사이 */
@@ -499,7 +516,7 @@ function S11(c){const a=1,b=3,hs=Math.log(b/a)/(b-a);
   return ctl(c,{init:{h:.9},
   move(k,m,S){S.h=cl(S.g.iy(m.y),.3,1.02)},
   win(S){if(Math.abs(S.h-hs)<.042){S.h=hs;return true}},
-  draw(S){const{W,H}=S,G=PG(52,W-26,100,Math.min(H*.58,440),0,3.6,0,1.25);S.g=G;const h=S.h,x0=cl(1/h,a,b);
+  draw(S){const{W,H}=S,G=PG(52,W-26,100,Math.min(H*.54,H-330,440),0,3.6,0,1.25);S.g=G;const h=S.h,x0=cl(1/h,a,b);
     let s=AXP(G,0,0);
     s+=FILL(AR(G,x=>1/x,a,b),'#ffffff',.08);
     s+=FILL(CV(G,x=>1/x,a,x0,30)+`L${f(G.px(a))} ${f(G.py(h))}Z`,'url(#gR)',.85);
@@ -507,14 +524,14 @@ function S11(c){const a=1,b=3,hs=Math.log(b/a)/(b-a);
     const r0=G.P(a,h),r1=G.P(b,0);s+=`<rect x="${f(r0.x)}" y="${f(r0.y)}" width="${f(r1.x-r0.x)}" height="${f(r1.y-r0.y)}" fill="url(#gY)" fill-opacity=".28" stroke="none"/>`;
     s+=LN(G.P(a,1/a),G.P(b,1/a),'#ffffff70',1.5,'stroke-dasharray="5 5"')+LN(G.P(0,1/b),G.P(b,1/b),'#ffffff70',1.5,'stroke-dasharray="5 5"')+LN(G.P(0,1/a),G.P(a,1/a),'#ffffff70',1.5,'stroke-dasharray="5 5"');
     s+=LN(G.P(a,0),G.P(a,1/a),'#fff',2)+LN(G.P(b,0),G.P(b,1/a),'#ffffff70',1.5,'stroke-dasharray="5 5"');
-    s+=PATH(CV(G,x=>1/x,.8,3.6),'#ffd84d',3.5)+FL(G.px(3.5),G.py(1/3.5)-22,`y = ${FR('1','x')}`,'#ffd84d','r',16,90,48);
+    s+=PATH(CV(G,x=>1/x,.8,3.6),'#ffd84d',3.5)+FL(G.px(3.5),G.py(1/3.5)-22,`y = ${FR('1','x')}`,'#ffd84d','r',19,100,52);
     s+=LN(G.P(a,h),G.P(b+.2,h),C_AM,3.5);
     s+=TKX(G,a,'a')+TKX(G,b,'b')+TKY(G,1/a,FR('1','a'))+TKY(G,1/b,FR('1','b'));
     const[e1,e2]=parts(h),sc=(W-130)/Math.max(e1,e2,.2),yb=G.b+64;
     s+=`<rect x="100" y="${f(yb-9)}" width="${f(e1*sc)}" height="18" rx="4" fill="url(#gR)"/><rect x="100" y="${f(yb+21)}" width="${f(e2*sc)}" height="18" rx="4" fill="url(#gB)"/>`;
     const hp=G.P(b+.2,h);if(!S.won)s+=HD(hp,'h');
     if(!S.used)s+=hint(hp.x,hp.y,hp.x,G.py(hs));
-    if(S.won)s+=FL(G.px(b+.2)+4,hp.y-38,FR('ln b − ln a','b − a'),C_AM,'r',15,140,50)+FQ(W,Math.min(H-50,yb+120),`${FR('1','b')} &lt; ${FR('ln b − ln a','b − a')} &lt; ${FR('1','a')}`,0,84);
+    if(S.won)s+=FL(G.px(b+.2)+4,hp.y-38,FR('ln b − ln a','b − a'),C_AM,'r',18,150,54)+FQ(W,Math.min(H-50,yb+120),`${FR('1','b')} &lt; ${FR('ln b − ln a','b − a')} &lt; ${FR('1','a')}`,0,90);
     return s}})}
 
 /* 12. 산술–로그–기하 평균: 위는 접선 돌리기(넓이 그대로), 아래는 두 사다리꼴 넓이 맞추기 */
@@ -524,15 +541,15 @@ function S12(c){const a=1,b=3,mm=(a+b)/2,g=Math.sqrt(a*b),inv=x=>1/x,XH=3.3;
   up(k,S){if(k==='l'&&Math.abs(S.sl+1/(mm*mm))<.045){S.sl=-1/(mm*mm);S.w1=true}
     if(k==='s'){const t1=(S.sp*S.sp-a*a)/(2*a*S.sp),t2=(b*b-S.sp*S.sp)/(2*b*S.sp);if(Math.abs(t1-t2)<.14){S.sp=g;S.w2=true}}},
   win(S){return S.w1&&S.w2},
-  draw(S){const{W,H}=S,h1=Math.min(190,H*.26),G1=PG(46,W-26,84,84+h1,0,3.55,0,1.15),G2=PG(46,W-26,G1.b+52,G1.b+52+h1,0,3.55,0,1.15);S.g={G1,G2};
+  draw(S){const{W,H}=S,h1=Math.min(190,H*.26,(H-394)/2),G1=PG(46,W-26,84,84+h1,0,3.55,0,1.15),G2=PG(46,W-26,G1.b+52,G1.b+52+h1,0,3.55,0,1.15);S.g={G1,G2};
     let s=AXP(G1,0,0)+AXP(G2,0,0);
     /* 위 */
     const ln1=x=>1/mm+S.sl*(x-mm);
     s+=FILL(AR(G1,inv,a,b),'#ffffff',.1)+FILL(AR(G1,ln1,a,b,0,2),'url(#gY)',.7);
     s+=LN(G1.P(.75,ln1(.75)),G1.P(XH,ln1(XH)),C_AM,3)+PATH(CV(G1,inv,.88,3.55),'#6aa8ff',3);
     s+=LN(G1.P(mm,0),G1.P(mm,1/mm),'#ffffff90',1.5,'stroke-dasharray="4 4"')+DOT(G1.P(mm,1/mm),4.5);
-    s+=TKX(G1,a,'a')+TKX(G1,mm,FR('a+b','2'),'#fff',26)+TKX(G1,b,'b');
-    if(S.w1)s+=FL(G1.r,G1.t+14,`ln b − ln a &gt; ${FR('2(b−a)','a+b')}`,C_AM,'r',15,220,50);
+    s+=TKX(G1,a,'a')+TKX(G1,mm,FR('a+b','2'),'#fff',28)+TKX(G1,b,'b');
+    if(S.w1)s+=FL(G1.r,G1.t+14,`ln b − ln a &gt; ${FR('2(b−a)','a+b')}`,C_AM,'r',18,260,54);
     /* 아래 */
     const sp=S.sp,t1=(sp*sp-a*a)/(2*a*sp),t2=(b*b-sp*sp)/(2*b*sp);
     s+=FILL(AR(G2,inv,a,b),'#ffffff',.1);
@@ -541,14 +558,14 @@ function S12(c){const a=1,b=3,mm=(a+b)/2,g=Math.sqrt(a*b),inv=x=>1/x,XH=3.3;
     s+=PATH(CV(G2,inv,.88,3.55),'#6aa8ff',3);
     s+=TKX(G2,a,'a')+TKX(G2,b,'b');
     const sx=G2.P(sp,0);
-    if(S.w2)s+=TKX(G2,g,RT('ab'),C_AM,24)+FL(G2.r,G2.t+14,`ln b − ln a &lt; ${FR('b−a',RT('ab'))}`,C_AM,'r',15,220,54);
+    if(S.w2)s+=TKX(G2,g,RT('ab'),C_AM,24)+FL(G2.r,G2.t+14,`ln b − ln a &lt; ${FR('b−a',RT('ab'))}`,C_AM,'r',18,260,58);
     const sc=(W-110)/1.3,yb=G2.b+52;
     s+=`<rect x="56" y="${f(yb-9)}" width="${f(t1*sc)}" height="16" rx="4" fill="url(#gR)" opacity="${S.w1?1:.35}"/><rect x="56" y="${f(yb+15)}" width="${f(t2*sc)}" height="16" rx="4" fill="url(#gB)" opacity="${S.w1?1:.35}"/>`;
     const lh=G1.P(XH,ln1(XH));
     if(!S.won){if(!S.w1)s+=HD(lh,'l');else s+=HD(sx,'s')}
     if(!S.used)s+=hint(lh.x,lh.y,lh.x,G1.py(1/mm-(XH-mm)/(mm*mm)));
     else if(S.w1&&!S.w2&&Math.abs(sp-2.65)<.01)s+=hint(sx.x,sx.y,G2.px(g),sx.y);
-    if(S.won)s+=FQ(W,Math.min(H-40,yb+96),`${FR('a+b','2')} &gt; ${FR('b − a','ln b − ln a')} &gt; ${RT('ab')}`,0,84);
+    if(S.won)s+=FQ(W,Math.min(H-40,yb+84),`${FR('a+b','2')} &gt; ${FR('b − a','ln b − ln a')} &gt; ${RT('ab')}`,0,90);
     return s}})}
 
 /* 13. 체비쇼프: xᵢyⱼ 와 xⱼyᵢ 칸을 잘라 대각선 칸 xᵢyᵢ, xⱼyⱼ 에 넣으면 남는 귀퉁이 */
@@ -556,7 +573,7 @@ function S13(c){
   const xs=[.8,1.1,2.1,2.4],ys=[.7,1.0,2.0,2.3],X=[0],Y=[0];xs.forEach(v=>X.push(X[X.length-1]+v));ys.forEach(v=>Y.push(Y[Y.length-1]+v));
   const SX=X[4],SY=Y[4],i=1,j=2,sy=v=>SY-v;
   const rc=(w,h)=>[[0,0],[w,0],[w,h],[0,h]];
-  const nm=(p,q)=>`x<tspan dy="4" font-size="10">${p}</tspan><tspan dy="-4">y</tspan><tspan dy="4" font-size="10">${q}</tspan>`;
+  const nm=(p,q)=>`x<tspan dy="5" font-size="14">${p}</tspan><tspan dy="-5">y</tspan><tspan dy="5" font-size="14">${q}</tspan>`;
   const pcs=[{pts:rc(xs[i],ys[i]),x:X[i],y:sy(Y[i]+ys[i]),rot:0,fill:'gB',lab:[[xs[i]/2,ys[i]/2,nm('i','i')]]},
     {pts:rc(xs[i],ys[j]-ys[i]),x:X[i],y:sy(Y[j]+ys[j]),rot:0,fill:'gB',lab:[]},
     {pts:rc(xs[j],ys[i]),x:X[j],y:sy(Y[i]+ys[i]),rot:0,fill:'gR',lab:[[xs[j]/2,ys[i]/2,nm('j','i')]]}];
@@ -572,35 +589,35 @@ function S13(c){
       u+=`<rect x="${f(ij.x)}" y="${f(ij.y)}" width="${f(xs[i]*U)}" height="${f(ys[j]*U)}" fill="none" stroke="#ffffffa0" stroke-width="2" stroke-dasharray="3 4"/><rect x="${f(ji.x)}" y="${f(ji.y)}" width="${f(xs[j]*U)}" height="${f(ys[i]*U)}" fill="none" stroke="#ffffffa0" stroke-width="2" stroke-dasharray="3 4"/>`;
       const cn=['1','i','j','n'];
       for(let k=0;k<4;k++){const mx=V((X[k]+X[k+1])/2,SY),my=V(0,sy((Y[k]+Y[k+1])/2));
-        u+=FL(mx.x,mx.y+16,`x<sub>${cn[k]}</sub>`,k===i||k===j?'#ffd84d':'#fff','m',15,40,28)+FL(my.x-6,my.y,`y<sub>${cn[k]}</sub>`,k===i||k===j?'#ffd84d':'#fff','r',15,40,28)}
+        u+=FL(mx.x,mx.y+18,`x<sub>${cn[k]}</sub>`,k===i||k===j?'#ffd84d':'#fff','m',19,44,32)+FL(my.x-6,my.y,`y<sub>${cn[k]}</sub>`,k===i||k===j?'#ffd84d':'#fff','r',19,44,32)}
       if(done){const n0=V(X[j]+xs[i],sy(Y[j+1]));u+=`<rect class="pop" x="${f(n0.x)}" y="${f(n0.y)}" width="${f((xs[j]-xs[i])*U)}" height="${f((ys[j]-ys[i])*U)}" fill="#0b1020" stroke="#fff" stroke-width="2.5"/>`}
       return u},
     over:({V,done,W,U})=>{if(!done)return'';const y=V(0,SY).y+70;
-      return FQ(W,y,'x<sub>i</sub>y<sub>j</sub> + x<sub>j</sub>y<sub>i</sub> ≤ x<sub>i</sub>y<sub>i</sub> + x<sub>j</sub>y<sub>j</sub>',0,60,'font-size:clamp(19px,5.6vw,25px)')+
-        FQ(W,y+64,'(Σx<sub>i</sub>)(Σy<sub>i</sub>) ≤ n Σx<sub>i</sub>y<sub>i</sub>',.5,60,'font-size:clamp(19px,5.6vw,25px)')}});
+      return FQ(W,y,'x<sub>i</sub>y<sub>j</sub> + x<sub>j</sub>y<sub>i</sub> ≤ x<sub>i</sub>y<sub>i</sub> + x<sub>j</sub>y<sub>j</sub>',0,60,'','s2')+
+        FQ(W,y+60,'(Σx<sub>i</sub>)(Σy<sub>i</sub>) ≤ n Σx<sub>i</sub>y<sub>i</sub>',.5,60,'font-size:clamp(26px,7.6vw,30px)')}});
 }
 
 /* 14. 조르당: P 를 원 위로 올리면 세 길 PQ ≤ 호 PAQ ≤ 호 PBQ, 꼭대기에서 두 호가 겹친다 */
 function S14(c){return ctl(c,{init:{x:.72},
   move(k,m,S){S.x=cl(Math.atan2(S.g.O.y-m.y,m.x-S.g.O.x),.22,PI/2)},
   win(S){if(S.x>PI/2-.05){S.x=PI/2;return true}},
-  draw(S){const{W,H}=S,R=Math.min((W-44)/2.45,H*.22),O={x:22+R,y:90+R};S.g={O};const x=S.x,sn=Math.sin(x),cs=Math.cos(x);
+  draw(S){const{W,H}=S,R=Math.min((W-44)/2.45,H*.22,(H-430)/2),O={x:22+R,y:90+R};S.g={O};const x=S.x,sn=Math.sin(x),cs=Math.cos(x);
     const P={x:O.x+R*cs,y:O.y-R*sn},Q={x:P.x,y:O.y+R*sn},M={x:P.x,y:O.y},A={x:O.x+R,y:O.y},r=R*sn,B={x:M.x+r,y:O.y};
     let s=LN({x:10,y:O.y},{x:W-8,y:O.y},'#ffffff70',1.5);
     s+=`<circle cx="${f(O.x)}" cy="${f(O.y)}" r="${f(R)}" fill="#ffffff08" stroke="#ffffff60" stroke-width="2"/><circle cx="${f(M.x)}" cy="${f(M.y)}" r="${f(r)}" fill="none" stroke="#ffffff60" stroke-width="2"/>`;
     s+=`<path d="M${f(P.x)} ${f(P.y)}A${f(r)} ${f(r)} 0 0 1 ${f(B.x)} ${f(B.y)}A${f(r)} ${f(r)} 0 0 1 ${f(Q.x)} ${f(Q.y)}" fill="none" stroke="${C_GM}" stroke-width="5" stroke-linecap="round"/>`;
     s+=`<path d="M${f(P.x)} ${f(P.y)}A${f(R)} ${f(R)} 0 0 1 ${f(Q.x)} ${f(Q.y)}" fill="none" stroke="${C_AM}" stroke-width="5" stroke-linecap="round"/>`;
     s+=LN(P,Q,'#fff',4)+LN(O,P,'#ffffffb0',2);
-    s+=`<path d="M${f(O.x+24)} ${f(O.y)}A24 24 0 0 0 ${f(O.x+24*cs)} ${f(O.y-24*sn)}" fill="none" stroke="#fff" stroke-width="1.5"/>`+T(O.x+34*Math.cos(x/2),O.y-34*Math.sin(x/2),'x','#fff',14);
-    const mo=mul(add(O,P),.5);s+=T(mo.x-10*sn,mo.y-10*cs,'1','#fff',15);
+    s+=`<path d="M${f(O.x+24)} ${f(O.y)}A24 24 0 0 0 ${f(O.x+24*cs)} ${f(O.y-24*sn)}" fill="none" stroke="#fff" stroke-width="1.5"/>`+T(O.x+38*Math.cos(x/2),O.y-38*Math.sin(x/2),'x','#fff',18);
+    const mo=mul(add(O,P),.5);s+=T(mo.x-12*sn,mo.y-12*cs,'1','#fff',18);
     if(x<PI/2-.03)s+=RA(M,{x:-1,y:0},{x:0,y:-1},9);
-    [[O,'O',-10,16],[P,'P',8,-14],[Q,'Q',8,16],[M,'M',-10,16],[A,'A',10,16],[B,'B',12,-12]].forEach(([p,t,dx,dy])=>{if(x<PI/2-.03||'OPQA'.includes(t))s+=T(p.x+dx,p.y+dy,t,'#fff',14)});
+    [[O,'O',-10,16],[P,'P',8,-14],[Q,'Q',8,16],[M,'M',-10,16],[A,'A',10,16],[B,'B',12,-12]].forEach(([p,t,dx,dy])=>{if((x<PI/2-.03&&(sn>.4||'OPQA'.includes(t)))||'OPQA'.includes(t))s+=T(p.x+dx,p.y+dy,t,'#fff',18)});
     s+=DOT(O)+DOT(M,3.5)+DOT(A,3.5)+DOT(B,3.5)+DOT(Q,4);
     const sc=(W-150)/PI,yb=O.y+R+56;
-    s+=BARS(130,yb,[['π sin x',PI*sn*sc,C_GM],['2x',2*x*sc,C_AM],['2 sin x',2*sn*sc,'#ffffff']],36);
+    s+=BARS(130,yb,[['π sin x',PI*sn*sc,C_GM],['2x',2*x*sc,C_AM],['2 sin x',2*sn*sc,'#ffffff']],32);
     if(!S.won)s+=HD(P,'p');
     if(!S.used)s+=hint(P.x,P.y,O.x,O.y-R);
-    if(S.won)s+=FQ(W,Math.min(H-110,yb+130),'π sin x ≥ 2x ≥ 2 sin x',0,60)+FQ(W,Math.min(H-44,yb+196),`${FR('2x','π')} ≤ sin x ≤ x`,.5,76);
+    if(S.won)s+=FQ(W,Math.min(H-184,yb+100),'π sin x ≥ 2x ≥ 2 sin x',0,60,'','s2')+FQ(W,Math.min(H-122,yb+162),`${FR('2x','π')} ≤ sin x ≤ x`,.5,80);
     return s}})}
 
 /* 15. 영의 부등식: b 를 내려 φ(a) 에 맞추면 남는 조각이 사라진다 */
@@ -614,14 +631,14 @@ function S15(c){const ph=x=>.5+4*(x-.5)**3,ps=y=>bis(x=>ph(x)-y,0,1.3);
     let d2=`M${f(G.px(0))} ${f(G.py(0))}`;for(let i=0;i<=60;i++){const yy=b*i/60;d2+=`L${f(G.px(ps(yy)))} ${f(G.py(yy))}`}d2+=`L${f(G.px(0))} ${f(G.py(b))}Z`;
     s+=FILL(d2,'url(#gR)',.7);
     const r0=G.P(0,b),r1=G.P(a,0);s+=`<rect x="${f(r0.x)}" y="${f(r0.y)}" width="${f(r1.x-r0.x)}" height="${f(r1.y-r0.y)}" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="7 5"/>`;
-    s+=PATH(CV(G,ph,0,1.1),'#ffd84d',3.5)+FL(G.px(.95),G.py(.74),'y = φ(x)','#ffd84d','l',15)+FL(G.px(.95),G.py(.74)+22,'x = ψ(y)','#ffd84d','l',15);
+    s+=PATH(CV(G,ph,0,1.1),'#ffd84d',3.5)+FL(G.px(.95),G.py(.74),'y = φ(x)','#ffd84d','l',19)+FL(G.px(.95),G.py(.74)+26,'x = ψ(y)','#ffd84d','l',19);
     const ha=G.P(a,0),hb=G.P(0,b);
-    s+=FL(ha.x,ha.y+20,'a','#fff','m',17,40,30)+FL(hb.x-14,hb.y,'b','#fff','r',17,40,30);
-    s+=FL(G.px(a*.62),G.py(ph(a*.62)*.4),`${INT('0','a')}φ(x)dx`,'#fff','m',14,110,46)+FL(G.px(Math.min(ps(b*.75),a)*.35)+4,G.py(b*.78),`${INT('0','b')}ψ(y)dy`,'#fff','l',14,110,46);
+    s+=FL(ha.x,ha.y+22,'a','#fff','m',20,40,32)+FL(hb.x-14,hb.y,'b','#fff','r',20,40,32);
+    if(a>.55)s+=FL(G.px(a*.62),G.py(ph(a*.62)*.4),`${INT('0','a')}φ(x)dx`,'#fff','m',18,120,52);if(b>.35)s+=FL(G.px(Math.min(ps(b*.75),a)*.35)+4,G.py(b*.78),`${INT('0','b')}ψ(y)dy`,'#fff','l',18,120,52);
     if(!S.won)s+=HD(ha,'a')+HD(hb,'b');
     if(!S.used)s+=hint(hb.x,hb.y,hb.x,G.py(ph(a)));
     const y0=G.b+78;
-    if(S.won)s+=FQ(W,y0,`ab ≤ ${INT('0','a')}φ(x)dx + ${INT('0','b')}ψ(y)dy`,0,70,'font-size:clamp(19px,5.6vw,25px)')+FQ(W,y0+70,'b = φ(a)',.4);
+    if(S.won)s+=FQ(W,y0,`ab ≤ ${INT('0','a')}φ(x)dx + ${INT('0','b')}ψ(y)dy`,0,70,'font-size:clamp(25px,7vw,28px)')+FQ(W,y0+64,'b = φ(a)',.4,50,'','s2');
     return s}})}
 
 /* 조각 퍼즐 엔진: 단위 좌표, 조각은 끌어서 자리 가까이 놓으면 자리 방향으로 돌며 쏙 */
