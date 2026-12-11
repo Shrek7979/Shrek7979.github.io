@@ -267,6 +267,7 @@ function K1(c){
       s+=HD(N,'N');
       return s},
     fx(W,H){const{U,oy}=lay(W,H);return FX(W,H,oy+U+40,['c² = (b sin θ)² + (a − b cos θ)²',['= a² + b² − 2ab cos θ']])}});
+  c.svg._auto=async A=>{const p=A.at('[data-a="bob"]');await A.drag([p,[p.x,L.k1+10]],2000)};
   S.L=L;S.draw();return{resize:S.draw};
 }
 
@@ -299,6 +300,9 @@ function K2(c){
       if(!S.used)s+=hint(K1.x,K1.y,R.x,R.y);
       return s},
     fx(W,H){const{U,oy}=lay(W,H);return FX(W,H,oy+U+24,['(2a cos θ − b) b = (a − c)(a + c)',['c² = a² + b² − 2ab cos θ']])}});
+  c.svg._auto=async A=>{const X=(p,q,e)=>[p.x+(q.x-p.x)*(1+e),p.y+(q.y-p.y)*(1+e)];
+    let p=A.at('[data-a="k1"]');await A.drag([p,X(p,L.R,.08)],1800);await A.sleep(500);
+    p=A.at('[data-a="k2"]');await A.drag([p,X(p,L.S2,.08)],1800)};
   S.L=L;S.draw();return{resize:S.draw};
 }
 
@@ -330,6 +334,7 @@ function K3(c){
       if(!S.used){const g=cen([BLo,BRo,TLo]);s+=hint(g.x,g.y,g.x-off.x,g.y-off.y)}
       return s},
     fx(W,H){const{U,oy}=lay(W,H);return FX(W,H,oy+.42*U+30,['c · c = b · b','+ (a + 2b cos(π − θ)) · a',['c² = a² + b² − 2ab cos θ']])}});
+  c.svg._auto=async A=>{await A.drag([L.pc,L.slot],1800)};
   S.L=L;S.draw();return{resize:S.draw};
 }
 
@@ -357,6 +362,7 @@ function K4(c){
       if(!S.used)s+=hint(L.KA.x,L.KA.y,A.x,A.y);
       return s},
     fx(W,H){const{oy}=lay(W,H);return FX(W,H,oy+56,[['tan(θ/2)','= sin θ / (1 + cos θ)','= (1 − cos θ) / sin θ']])}});
+  c.svg._auto=async A=>{let p=A.at('[data-a="kA"]');await A.drag([p,L.A],1600);await A.sleep(500);p=A.at('[data-a="kB"]');await A.drag([p,L.B],1600)};
   S.L=L;S.draw();return{resize:S.draw};
 }
 
@@ -391,6 +397,9 @@ function K5(c){
       if(!S.used)s+=hint(A.x,A.y,E.x,E.y);else if(d1&&!u2)s+=hint(B.x,B.y,Hf.x,Hf.y);
       return s},
     fx(W,H){const{oy}=lay(W,H);return FX(W,H,oy+50,['h = c sin((α−β)/2)','h = (a − b) sin((α+β)/2)','= (a − b) cos(γ/2)',['(a − b) cos(γ/2)','= c sin((α−β)/2)']])}});
+  c.svg._auto=async A=>{const W=c.svg.clientWidth,H=c.svg.clientHeight,{V}=lay(W,H),g=geo(),fa=Math.atan2(-g.C.y,-g.C.x),dd=nrm(Math.atan2(-g.C.y,1-g.C.x)-fa),pts=[A.at('[data-a="k1"]')];
+    for(let i=1;i<=20;i++){const a=fa+dd*i/20;pts.push(V(g.C.x+g.b*Math.cos(a),g.C.y+g.b*Math.sin(a)))}
+    await A.drag(pts,2200);await A.sleep(600);const p=A.at('[data-a="k2"]');await A.drag([p,[p.x+(L.Hf.x-p.x)*1.08,p.y+(L.Hf.y-p.y)*1.08]],1800)};
   S.L=L;S.draw();return{resize:S.draw};
 }
 
@@ -422,6 +431,9 @@ function K6(c){
       if(!S.used)s+=hint(K1.x,K1.y,Wt.x,Wt.y);
       return s},
     fx(W,H){const{U,oy}=lay(W,H);return FX(W,H,oy+U+48,['tan²θ + 1 = sec²θ','cot²θ + 1 = csc²θ',['(tan θ + 1)² + (cot θ + 1)²','= (sec θ + csc θ)²']])}});
+  c.svg._auto=async A=>{const X=(p,q,e)=>[p.x+(q.x-p.x)*(1+e),p.y+(q.y-p.y)*(1+e)];
+    let p=A.at('[data-a="k1"]');await A.drag([p,X(p,L.Wt,.06)],1800);await A.sleep(500);
+    p=A.at('[data-a="k2"]');await A.drag([p,X(p,L.Fl,.06)],1800)};
   S.L=L;S.draw();return{resize:S.draw};
 }
 
@@ -452,6 +464,8 @@ function K7(c){
       if(!S.used)s+=hint(K.x,K.y,R.x,R.y);else if(d1&&!u2)s+=hint(R.x,R.y,Rp.x,Rp.y);
       return s},
     fx(W,H){const{oy}=lay(W,H);return FX(W,H,oy+44,['z = tan(θ/2)',['sin θ = 2z / (1 + z²)','cos θ = (1 − z²) / (1 + z²)']])}});
+  c.svg._auto=async A=>{let p=A.at('[data-a="k1"]');await A.drag([p,[L.R.x+40,L.R.y],L.R],2000);await A.sleep(600);
+    p=A.at('[data-a="k2"]');await A.drag([p,[p.x+(L.Rp.x-p.x)*1.08,p.y+(L.Rp.y-p.y)*1.08]],1800)};
   S.L=L;S.draw();return{resize:S.draw};
 }
 
@@ -488,6 +502,7 @@ function K8(c){
       if(S.won||S.part)s+=FX(W,H*9,yA+2*u+18,[['arctan ½ + arctan ⅓ = π/4']]);
       if(S.won)s+=FX(W,H,yB+6*u+24,[['arctan 1 + arctan 2 + arctan 3 = π']]).replace(/data-g="1"/,'data-g="2"');
       return s}});
+  c.svg._auto=async A=>{let p=A.at('[data-a="ka"]');await A.drag([p,L.TA],1500);await A.sleep(700);p=A.at('[data-a="kb"]');await A.drag([p,L.TB],2200)};
   S.L=L;S.draw();return{resize:S.draw};
 }
 
@@ -522,6 +537,7 @@ function K9(c){
       if(!S.used)s+=hint(RK.x,RK.y,L.RT.x,L.RT.y);
       return s},
     fx(W,H){const{oy}=lay(W,H);return FX(W,H,oy+60,['BF / BE = AD / DE','tan(α − β) = DE / BE = AD / BF',['tan(α − β)'],'= (tan α − tan β) / (1 + tan α tan β)'])}});
+  c.svg._auto=async A=>{const p=A.at('[data-a="rk"]');await A.drag([p,L.RT],2000)};
   S.L=L;S.draw();return{resize:S.draw};
 }
 
@@ -556,6 +572,9 @@ function K10(c){
       if(!S.used)s+=hint(K1.x,K1.y,E.x,E.y);else if(d1&&!u2)s+=hint(K2.x,K2.y,D.x,D.y);
       return s},
     fx(W,H){const{oy}=lay(W,H);return FX(W,H,oy+40,['AC − AB = BD + DC','tan α − tan β','= tan(α−β) + tan α tan β tan(α−β)',['tan(α − β)'],'= (tan α − tan β) / (1 + tan α tan β)'])}});
+  c.svg._auto=async A=>{const X=(p,q,e)=>[p.x+(q.x-p.x)*(1+e),p.y+(q.y-p.y)*(1+e)];
+    let p=A.at('[data-a="k1"]');await A.drag([p,X(p,L.E,.06)],1800);await A.sleep(600);
+    p=A.at('[data-a="k2"]');await A.drag([p,X(p,L.D,.08)],1600)};
   S.L=L;S.draw();return{resize:S.draw};
 }
 
@@ -605,6 +624,12 @@ function K11(c){
       else if(placed&&!uK)s+=hint(R1.x,R1.y,R1.x+.3*U,R1.y);
       return s},
     fx(W,H){const{oy}=lay(W,H);return found.map((t,i)=>`<text class="fx fs" style="${i<st?'animation:none':'animation-delay:'+f((i-st)*.4)+'s'}" data-mn="22" x="${f(W/2)}" y="${f(oy+56+i*28)}" text-anchor="middle">${t}</text>`).join('')}});
+  c.svg._auto=async A=>{const W=c.svg.clientWidth,H=c.svg.clientHeight,{V}=lay(W,H),O=V(0,0);
+    await A.drag([L.pc,L.slot],1600);await A.sleep(800);
+    let p=A.at('[data-a="ks"]');await A.drag([p,[Math.min(W-24,L.ox+L.U*tri(ph,1).P.x*kmax+20),p.y]],1800);await A.sleep(1100);
+    p=A.at('[data-h="P"]');const r=Math.hypot(p.x-O.x,p.y-O.y),a0=Math.atan2(O.y-p.y,p.x-O.x),a1=PI/2-al,pts=[p];
+    for(let i=1;i<=16;i++){const a=a0+(a1-a0)*i/16;pts.push([O.x+r*Math.cos(a),O.y-r*Math.sin(a)])}await A.drag(pts,2000);await A.sleep(1100);
+    p=A.at('[data-a="ks"]');await A.drag([p,[L.ox+20,p.y]],1800)};
   S.L=L;S.draw();return{resize:S.draw};
 }
 
@@ -623,5 +648,6 @@ function tick(){g2.clearRect(0,0,innerWidth,innerHeight);parts=parts.filter(p=>p
 mk(1,K1);mk(2,K2);mk(3,K3);mk(4,K4);mk(5,K5);mk(6,K6);mk(7,K7);mk(8,K8);mk(9,K9);mk(10,K10);mk(11,K11);
 }
 </script>
+<script src="../pww.js"></script>
 </body>
 </html>

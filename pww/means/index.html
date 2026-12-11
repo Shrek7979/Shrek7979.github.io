@@ -221,11 +221,12 @@ function ctl(c,o){
   const up=()=>{if(!d)return;const k=d;d=null;o.up&&o.up(k,S);S.check()};
   svg.addEventListener('pointerup',up,c.sig);svg.addEventListener('pointercancel',up,c.sig);
   vswipe(c,e=>e.target.closest('.hd'));
+  if(o.auto)svg._auto=A=>o.auto(A,S);
   draw();return{resize:draw};
 }
 
 /* 1. 반원: 지름 위 점을 옮겨 √ab 막대를 반지름 (a+b)/2 와 비교 */
-function M1(c){return ctl(c,{init:{t:.2},
+function M1(c){return ctl(c,{auto:async(A,S)=>{const p=A.at('.hd'),cx=S.g.L+S.g.D/2;await A.drag([p,{x:cx+S.g.D*.16,y:p.y},{x:cx,y:p.y}],2600)},init:{t:.2},
   move(k,m,S){S.t=cl((m.x-S.g.L)/S.g.D,.05,.95)},
   win(S){if(Math.abs(S.t-.5)<.035){S.t=.5;return true}},
   draw(S){const{W,H}=S,R=Math.min((W-48)/2,H*.42),cx=W/2,by=H*.5,L=cx-R;S.g={L,D:2*R};
@@ -260,7 +261,7 @@ function M2(c){
 }
 
 /* 3. 맞닿은 두 원: 작은 원을 키워 a = b 가 되는 순간 */
-function M3(c){return ctl(c,{init:{r:.3},
+function M3(c){return ctl(c,{auto:async(A,S)=>{const p=A.at('.hd'),{A:a,by}=S.g,x1=(S.W-2.36*a)/2+a/2;await A.drag([p,{x:x1+a*1.06,y:by-a*1.16},{x:x1+a,y:by-a}],2600)},init:{r:.3},
   move(k,m,S){S.r=cl((S.g.by-m.y)/S.g.A,.15,1.3)},
   win(S){if(Math.abs(S.r-1)<.05){S.r=1;return true}},
   draw(S){const{W,H}=S,A=Math.min((W-40)/2.36,H*.34),B=A*S.r,by=H*.6,x1=(W-2.36*A)/2+A/2,g=Math.sqrt(A*B),x2=x1+g;S.g={by,A};
@@ -283,7 +284,7 @@ function M3(c){return ctl(c,{init:{r:.3},
     return s}})}
 
 /* 4. 곱이 일정하면 합은 같을 때 최소, 합이 일정하면 곱은 같을 때 최대 */
-function M4(c){return ctl(c,{init:{p:2.4,q:.4,w1:false,w2:false,u1:false,u2:false},
+function M4(c){return ctl(c,{auto:async(A,S)=>{const hd=k=>A.at(`.hd[data-k="${k}"]`);const P=(G,x,y)=>({x:G.ox+x*G.k,y:G.oy-y*G.k});await A.drag([hd('p'),...[2,1.6,1.3,1.1,1].map(x=>P(S.g1,x,1/x))],2400);await A.sleep(700);await A.drag([hd('q'),...[.8,1.2,1.5].map(q=>P(S.g2,q,3-q))],2200)},init:{p:2.4,q:.4,w1:false,w2:false,u1:false,u2:false},
   down(k,m,S){S[k==='p'?'u1':'u2']=true},
   move(k,m,S){const G=k==='p'?S.g1:S.g2,X=(m.x-G.ox)/G.k,Y=(G.oy-m.y)/G.k;
     if(k==='p'){if(S.w1)return;S.p=cl(X>=Y?X:1/Math.max(Y,.01),.36,2.75)}else{if(S.w2)return;S.q=cl((X-Y+3)/2,.2,2.8)}},
@@ -319,7 +320,7 @@ function M4(c){return ctl(c,{init:{p:2.4,q:.4,w1:false,w2:false,u1:false,u2:fals
     return s}})}
 
 /* 5. 조화·기하·산술·제곱 평균: 원을 줄이면 네 길이가 하나로 */
-function M5(c){return ctl(c,{init:{r:.6},
+function M5(c){return ctl(c,{auto:async(A,S)=>{const p=A.at('.hd');await A.drag([p,{x:p.x,y:S.g.ly}],2400)},init:{r:.6},
   move(k,m,S){S.r=cl((m.y-S.g.ly)/S.g.L,0,S.g.rmax)},
   win(S){if(S.r<.06){S.r=0;return true}},
   draw(S){const{W,H}=S,L=Math.min(W*.52,H*.34),Mx=W-26,Ax=Mx-L,ly=H*.33,rmax=Math.min(.72,(Ax-28)/L);S.g={ly,L,rmax};
@@ -358,7 +359,7 @@ function M6(c){
 }
 
 /* 7. x + 1/x ≥ 2: 넓이 1 인 직사각형 넷의 바람개비, 가운데 구멍을 없애라 */
-function M7(c){return ctl(c,{init:{x:2.2},
+function M7(c){return ctl(c,{auto:async(A,S)=>{const p=A.at('.hd');await A.drag([p,{x:S.W/2-S.g.k*.25,y:p.y},{x:S.W/2,y:p.y}],2600)},init:{x:2.2},
   move(k,m,S){const u=2*(m.x-S.W/2)/S.g.k;S.x=cl((u+Math.sqrt(u*u+4))/2,.32,3)},
   win(S){if(Math.abs(S.x-1)<.05){S.x=1;return true}},
   draw(S){const{W,H}=S,k=Math.min((W-100)/3.4,H*.5/3.4),a=S.x,b=1/S.x,s=a+b,Z=s*k,x0=W/2-Z/2,y0=Math.max(90,H*.4-3.4*k/2);S.g={k};
@@ -380,7 +381,7 @@ function M8(c){const a=2.8,b=1.4,s=a+b;
   const T4=C.map((Cc,i)=>{const A=P[(i+3)%4],B=P[i];return{C:Cc,A,B,D:refl(Cc,A,B)}});
   let raf=0;
   const tween=(S,i,to)=>{const f0=S.f[i],t0=performance.now();const st=now=>{const e=cl((now-t0)/260);S.f[i]=f0+(to-f0)*ease(e);S.draw();if(e<1)requestAnimationFrame(st);else S.check()};requestAnimationFrame(st)};
-  return ctl(c,{init:{f:[0,0,0,0]},
+  return ctl(c,{auto:async(A,S)=>{const{W,H}=S,u=S.g.u,Z=u*s,x0=(W-Z)/2,y0=Math.max(88,H*.38-Z/2),V=p=>({x:x0+p.x*u,y:y0+p.y*u});for(const q of T4){const m0=V(mul(add(add(q.A,q.B),q.C),1/3)),dd=sub(V(q.D),V(q.C));await A.drag([m0,add(m0,mul(dd,.85))],1100);await A.sleep(350)}},init:{f:[0,0,0,0]},
   down(k,m,S){S.f0=S.f[k]},
   move(k,m,S){const t=T4[k],dir=mul(sub(t.D,t.C),S.g.u),dm=sub(m,S.p0);S.f[k]=cl(S.f0+dot(dm,dir)/dot(dir,dir))},
   up(k,S){const to=!S.mv?1:S.f[k]>.35?1:0;tween(S,k,to)},
@@ -403,7 +404,7 @@ function M8(c){const a=2.8,b=1.4,s=a+b;
     return t}})}
 
 /* 9. 현 돌리기: 점 P 를 지나는 현 x + y 는 OP 에 수직일 때 가장 짧다 (2√xy) */
-function M9(c){return ctl(c,{init:{ph:null},
+function M9(c){return ctl(c,{auto:async(A,S)=>{const{W,H}=S,R=Math.min(W/2-40,H*.22),O={x:W/2,y:92+R},{P,al}=S.g,uu=sub(P,O),p0=S.ph,p1=al+PI/2;const E=ph=>{const v={x:Math.cos(ph),y:Math.sin(ph)},bq=dot(uu,v);return add(P,mul(v,-bq+Math.sqrt(bq*bq-dot(uu,uu)+R*R)))};await A.drag([...Array(9)].map((_,j)=>E(p0+(p1-p0)*j/8)),2600)},init:{ph:null},
   move(k,m,S){S.ph=Math.atan2(m.y-S.g.P.y,m.x-S.g.P.x)},
   win(S){const al=S.g.al+PI/2;let df=((S.ph-al)%PI+PI*1.5)%PI-PI/2;if(Math.abs(df)<.1){S.ph-=df;return true}},
   draw(S){const{W,H}=S,R=Math.min(W/2-40,H*.22),O={x:W/2,y:92+R},al=-PI*.22,cR=.55*R,P={x:O.x+cR*Math.cos(al),y:O.y+cR*Math.sin(al)};
@@ -431,7 +432,7 @@ function M9(c){return ctl(c,{init:{ph:null},
     return s}})}
 
 /* 10. y = eˣ 는 아래로 볼록: 현은 곡선 위 → (1−t)a+tb ≥ a¹⁻ᵗbᵗ, 두 점을 겹치면 같아진다 */
-function M10(c){const la=.2,a=Math.exp(la);return ctl(c,{init:{lb:2.2,t:.5},
+function M10(c){const la=.2,a=Math.exp(la);return ctl(c,{auto:async(A,S)=>{const hd=k=>A.at(`.hd[data-k="${k}"]`);const G=S.g,t=hd('t');await A.drag([t,{x:G.px(G.la+.25*(S.lb-G.la)),y:t.y}],1200);await A.sleep(500);const lb=S.lb;await A.drag([hd('b'),...[...Array(9)].map((_,j)=>{const X=lb+(G.la-lb)*(j+1)/9;return{x:G.px(X),y:G.py(Math.exp(X))}})],2600)},init:{lb:2.2,t:.5},
   move(k,m,S){const G=S.g,X=G.ix(m.x);if(k==='b')S.lb=cl(X,la,2.3);else if(S.lb-la>.05)S.t=cl((X-la)/(S.lb-la),.06,.94)},
   win(S){if(S.lb-la<.07){S.lb=la;return true}},
   draw(S){const{W,H}=S,x0=46,x1=W-20,top=88,bot=H*.57,X0=-.3,X1=2.45,Y1=10.3;
@@ -455,7 +456,7 @@ function M10(c){const la=.2,a=Math.exp(la);return ctl(c,{init:{lb:2.2,t:.5},
 
 /* 11. 세 수: 넓이 (a+b+c)(ab+bc+ca) 상자는 (a+b+c)(a²+b²+c²) 상자 안에 → 3abc ≤ a³+b³+c³ */
 function M11(c){const TC={'a²b':'#ff7a5c','a²c':'#4f8ff0','ab²':'#ffcf3a','b²c':'#ff9a3c','ac²':'#7ad0ff','bc²':'#c99bff'};
-  return ctl(c,{init:{v:[.56,.29,.15]},
+  return ctl(c,{auto:async(A,S)=>{const hd=k=>A.at(`.hd[data-k="${k}"]`);const{bx,w}=S.g,a=hd('1');await A.drag([a,{x:bx+w/3,y:a.y}],1800);await A.sleep(600);const b=hd('2');await A.drag([b,{x:bx+2*w/3,y:b.y}],1600)},init:{v:[.56,.29,.15]},
   move(k,m,S){const G=S.g,X=(m.x-G.bx)/G.w,v=S.v;if(k==='1'){const ab=v[0]+v[1];v[0]=cl(X,.1,ab-.1);v[1]=ab-v[0]}else{const bc=v[1]+v[2];v[1]=cl(X-v[0],.1,bc-.1);v[2]=bc-v[1]}},
   win(S){if(S.v.every(x=>Math.abs(x-1/3)<.03)){S.v=[1/3,1/3,1/3];return true}},
   draw(S){const{W,H}=S,[a,b,cc]=S.v,w=(W-34-36-12)/2,K=H*.5/.66,lx=34,rx=lx+w+36,y0=104;
@@ -482,7 +483,7 @@ function M11(c){const TC={'a²b':'#ff7a5c','a²c':'#4f8ff0','ab²':'#ffcf3a','b�
     return s}})}
 
 /* 12. 파푸스의 반원: M 을 호 위로 옮기면 AM ≥ GM ≥ HM, 꼭대기에서 모두 같다 */
-function M12(c){return ctl(c,{init:{th:.62},
+function M12(c){return ctl(c,{auto:async(A,S)=>{const{W,H}=S,R=Math.min((W-64)/2,H*.36),{cx,by}=S.g,t0=S.th;await A.drag([...Array(9)].map((_,j)=>{const t=t0+(PI/2-t0)*j/8;return{x:cx+R*Math.cos(t),y:by-R*Math.sin(t)}}),2600)},init:{th:.62},
   move(k,m,S){S.th=cl(Math.atan2(S.g.by-m.y,m.x-S.g.cx),.12,PI-.12)},
   win(S){if(Math.abs(S.th-PI/2)<.07){S.th=PI/2;return true}},
   draw(S){const{W,H}=S,R=Math.min((W-64)/2,H*.36),cx=W/2,by=H*.4;S.g={cx,by};
@@ -585,5 +586,6 @@ function tick(){g2.clearRect(0,0,innerWidth,innerHeight);parts=parts.filter(p=>p
 mk(1,M1);mk(2,M2);mk(3,M3);mk(4,M4);mk(5,M5);mk(6,M6);mk(7,M7);mk(8,M8);mk(9,M9);mk(10,M10);mk(11,M11);mk(12,M12);mk(13,M13);
 }
 </script>
+<script src="../pww.js"></script>
 </body>
 </html>

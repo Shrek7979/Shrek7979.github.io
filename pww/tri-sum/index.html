@@ -246,6 +246,7 @@ function A2(c){
     if(!used)o+=hint(K.x,K.y,E.x,E.y);
     g.innerHTML=o;
   }
+  svg._auto=async A=>{const h=A.at('.hd'),e={x:L.x0+n*L.s+8,y:L.y0+n*L.s+8};await A.drag([h,{x:(h.x+e.x)/2,y:(h.y+e.y)/2},e],2400)};
   draw();return{resize:draw};
 }
 
@@ -292,6 +293,7 @@ function A4(c){
     if(!used){const a=-hy,b=hx;o+=hint(H0.x,H0.y,cx+a,cy+b)}
     g.innerHTML=o;
   }
+  svg._auto=async A=>{const h=A.at('.hd'),r=Math.hypot(h.x-L.cx,h.y-L.cy),a0=Math.atan2(h.y-L.cy,h.x-L.cx),pts=[];for(let k=0;k<=40;k++){const a=a0+k*(282/40)*PI/180;pts.push({x:L.cx+r*Math.cos(a),y:L.cy+r*Math.sin(a)})}await A.drag(pts,3200)};
   draw();return{resize:draw};
 }
 
@@ -349,6 +351,7 @@ function A7(c){
     if(!S.used)o+=hint(cx-W*.3,H-110,cx+W*.3,H-110);
     g.innerHTML=o;
   }
+  svg._auto=async A=>{const W=svg.clientWidth,H=svg.clientHeight;await A.drag([[W*.12,H-110],[W*.92,H-110]],2400)};
   draw();return{resize:draw};
 }
 
@@ -382,6 +385,7 @@ function A8(c){
     if(!used){const q=P(mid,n+.6+ry-.4);o+=hint(hp.x,hp.y,q.x,q.y)}
     g.innerHTML=o;
   }
+  svg._auto=async A=>{const h=A.at('.hd'),y1=L.h0+L.len+10;await A.drag([h,{x:h.x,y:y1}],2400)};
   draw();return{resize:draw};
 }
 
@@ -411,6 +415,7 @@ function A9(c){
     if(!used){const e=P(M,M);o+=hint(b.x,b.y,e.x,e.y)}
     g.innerHTML=o;
   }
+  svg._auto=async A=>{const Q=j=>({x:L.ax+j*n*L.s,y:L.ay+j*n*L.s});await A.drag([Q(1),Q(2),Q(3),Q(4),{x:Q(4).x+4,y:Q(4).y+4}],2600)};
   draw();return{resize:draw};
 }
 
@@ -475,6 +480,7 @@ function A12(c){
     if(!S.used)o+=hint(W*.2,H-110,W*.8,H-110);
     g.innerHTML=o;
   }
+  svg._auto=async A=>{const W=svg.clientWidth,H=svg.clientHeight;await A.drag([[W*.12,H-110],[W*.92,H-110]],2800)};
   draw();return{resize:draw};
 }
 
@@ -556,5 +562,6 @@ function tick(){g2.clearRect(0,0,innerWidth,innerHeight);parts=parts.filter(p=>p
 mk(1,A1);mk(2,A2);mk(3,A3);mk(4,A4);mk(5,A5);mk(6,A6);mk(7,A7);mk(8,A8);mk(9,A9);mk(10,A10);mk(11,A11);mk(12,A12);mk(13,A13);
 }
 </script>
+<script src="../pww.js"></script>
 </body>
 </html>

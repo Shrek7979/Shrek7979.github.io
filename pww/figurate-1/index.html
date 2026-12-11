@@ -282,6 +282,12 @@ function assemble3d(c,cfg){
   svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
   vswipe(c,e=>e.target.closest('.cb'));
   svg._a3={pcs,P,cen};
+  /* 관람 모드: 조각마다 보이는 면을 잡아 제자리로 밀어 넣기 */
+  svg._auto=async A=>{for(let g=0;g<20&&!done;g++){const r=svg.getBoundingClientRect();let p=null,a=null;
+      for(const q of active()){for(const e of svg.querySelectorAll(`.cb[data-p="${q.i}"]`)){const m=A.at(e),h=document.elementsFromPoint(r.left+m.x,r.top+m.y).find(t=>svg.contains(t));
+        if(h&&h.closest('.cb')&&+h.closest('.cb').dataset.p===q.i){p=q;a=m;break}}if(p)break}
+      if(!p)break;const A0=P(0,0,0),B0=P(...p.dir.map(v=>v*p.dist)),v={x:(B0.x-A0.x)*p.s*1.12,y:(B0.y-A0.y)*p.s*1.12};
+      await A.drag([a,{x:a.x-v.x/2,y:a.y-v.y/2},{x:a.x-v.x,y:a.y-v.y}],1400);await A.sleep(450)}};
   draw();return{resize:draw};
 }
 /* 공식 줄 */
@@ -386,6 +392,8 @@ function F1(c){
     if(!used){const b=(-30-30*2)*PI/180;s+=hint(E.x,E.y,O.x+Math.cos(b)*(-2*R*Math.sin(b)),O.y+Math.sin(b)*(-2*R*Math.sin(b)))}
     g.innerHTML=s;svg._L=L;
   }
+  svg._auto=async A=>{const O=L.O,E=A.at('.hd'),r=Math.min(Math.hypot(E.x-O.x,E.y-O.y)*1.4,O.y-70),P=[E];
+    for(let q=0;q<=16;q++){const a=(-20-q/16*134)*PI/180;P.push([O.x+r*Math.cos(a),O.y+r*Math.sin(a)])}await A.drag(P,3000)};
   draw();return{resize:draw};
 }
 
@@ -436,6 +444,7 @@ function F3(c){
     if(won)s+=fx(W,H-108,'3(1·2+2·3+3·4+4·5) = 4·5·6');
     g.innerHTML=s;svg._L=L;
   }
+  svg._auto=async A=>{for(let i=0;i<3&&!won;i++){const K=A.at('.hd'),v=L.ax;await A.drag([K,{x:K.x+v.x*1.5,y:K.y+v.y*1.5},{x:K.x+v.x*3.1,y:K.y+v.y*3.1}],1500);await A.sleep(600)}};
   draw();return{resize:draw};
 }
 
@@ -464,6 +473,7 @@ function F4(c){
     if(!used)s+=hint(L.x0+L.dx,yb,L.x0+3*L.dx,yb);
     g.innerHTML=s;svg._L=L;
   }
+  svg._auto=async A=>{const K=A.at('.hd');await A.drag([K,[L.x0+2*L.dx,K.y]],900,{rest:500});await A.drag([[L.x0+2*L.dx,K.y],[L.x0+3*L.dx+8,K.y]],900)};
   draw();return{resize:draw};
 }
 
@@ -531,6 +541,8 @@ function F7(c){
     }
     g.innerHTML=s;svg._L=L;
   }
+  svg._auto=async A=>{const K=A.at('.hd'),P=[K];for(let j=1;j<=n;j++){const q=L.V(n+j,j);P.push(q)}P.push(L.V(2*n+.2,n+.2));await A.drag(P,2600);await A.sleep(700);
+    const a=L.V(n-1.5+tp.x,n-.5+tp.y),b=L.V(n-1.5,n-.5);await A.drag([a,{x:(a.x+b.x)/2+20,y:(a.y+b.y)/2},b],1600)};
   draw();return{resize:draw};
 }
 
@@ -558,6 +570,7 @@ function F8(c){
     if(won)s+=fx(W,yb+54,'1 + 2·Σ 4k = (2n+1)²');
     g.innerHTML=s;svg._L=L;
   }
+  svg._auto=async A=>{const V=(x,y)=>({x:L.cx+(x-.5)*L.U,y:L.cy+(y-.5)*L.U}),P=[A.at('.hd')];for(let r=2;r<=N;r++)P.push(V(r,r));P.push(V(N+1.2,N+1.2));await A.drag(P,2600)};
   draw();return{resize:draw};
 }
 
@@ -622,5 +635,6 @@ function F12(c){
 mk(1,F1);mk(2,F2);mk(3,F3);mk(4,F4);mk(5,F5);mk(6,F6);mk(7,F7);mk(8,F8);mk(9,F9);mk(10,F10);mk(11,F11);mk(12,F12);
 }
 </script>
+<script src="../pww.js"></script>
 </body>
 </html>

@@ -193,6 +193,7 @@ function O3(c){
     if(!used)t+=hint(bx,by,ax+5*s/2,ay+5*h);
     g.innerHTML=t;
   }
+  svg._auto=async A=>{const{ax,ay,s}=L,h=s*.866,P=k=>[ax+k*s/2,ay+k*h];await A.drag([P(2),P(3),P(4),P(5),P(6)],2600)};
   draw();return{resize:draw};
 }
 
@@ -277,5 +278,6 @@ function tick(){g2.clearRect(0,0,innerWidth,innerHeight);parts=parts.filter(p=>p
 mk(1,O1);mk(2,O2);mk(3,O3);mk(4,O4);
 }
 </script>
+<script src="../pww.js"></script>
 </body>
 </html>

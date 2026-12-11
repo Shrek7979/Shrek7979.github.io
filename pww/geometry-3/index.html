@@ -228,6 +228,7 @@ function G1(c){
     if(!used)o+=hint(cx-150,Math.min(H-40,top+n*s+40),cx+150,Math.min(H-40,top+n*s+40));
     g.innerHTML=o;
   }
+  svg._auto=async A=>{const W=svg.clientWidth,H=svg.clientHeight,y=H*.55;await A.drag([[W*.08,y],[W*.5,y],[W*.95,y]],2600)};
   draw();return{resize:draw};
 }
 
@@ -334,6 +335,7 @@ function G5(c){
     if(!used){const q=T[0];s+=hint(px,py,cx+q[0]*R,cy+q[1]*R)}
     g.innerHTML=s;
   }
+  svg._auto=async A=>{const p=A.at('.hd'),Q=k=>[L.cx+T[k][0]*L.R,L.cy+T[k][1]*L.R];await A.drag([p,Q(1),Q(2),Q(3),Q(0)],4200)};
   draw();return{resize:draw};
 }
 
@@ -368,6 +370,8 @@ function G6(c){
     if(!used){const k=0,o=C[k],hx=o[0]+R[k]*Math.cos(hang[k]),hy=o[1]+R[k]*Math.sin(hang[k]);s+=hint(hx,hy,hx-26,hy-20)}
     g.innerHTML=s;
   }
+  svg._auto=async A=>{const W=svg.clientWidth,C=cen(W),tr=[.22,.14,.17];
+    for(let k=0;k<3;k++){const p=A.at(`.hd[data-k="${k}"]`),o=C[k],q=[o[0]+tr[k]*W*Math.cos(hang[k]),o[1]+tr[k]*W*Math.sin(hang[k])];await A.drag([p,q],1300);await A.sleep(350)}};
   draw();return{resize:draw};
 }
 
@@ -400,6 +404,8 @@ function G7(c){
     if(!used){const q=S(Pt(268));s+=hint(p[0],p[1],q[0],q[1])}
     g.innerHTML=s;
   }
+  svg._auto=async A=>{const W=svg.clientWidth,U=(W-40)/4.4,R=rq*U,P=a=>[L.Qx+R*Math.cos(a*PI/180),L.Qy+R*Math.sin(a*PI/180)],pts=[];
+    for(let a=195;a<=280;a+=5)pts.push(P(a));for(let a=275;a>=215;a-=5)pts.push(P(a));await A.drag(pts,3600)};
   draw();return{resize:draw};
 }
 
@@ -431,6 +437,8 @@ function G8(c){
     if(!used){const q=S(Math.cos(.35),Math.sin(.35));s+=hint(m[0],m[1],q[0],q[1])}
     g.innerHTML=s;
   }
+  svg._auto=async A=>{const W=svg.clientWidth,H=svg.clientHeight,R=Math.min(W-90,H*.46),P=a=>[L.ox+R*Math.cos(a),L.oy-R*Math.sin(a)],pts=[];
+    for(let a=PI/4;a>=.36;a-=.04)pts.push(P(a));for(let a=.36;a<=1.2;a+=.04)pts.push(P(a));for(let a=1.2;a>=.8;a-=.04)pts.push(P(a));await A.drag(pts,4200)};
   draw();return{resize:draw};
 }
 
@@ -472,6 +480,7 @@ function G9(c){
     if(!used)s+=hint(cq[0],cq[1]-6,cq[0]+5.2*S,cq[1]-6);
     g.innerHTML=s;
   }
+  svg._auto=async A=>{const p=A.at('.hd');await A.drag([p,[p.x+5.5*L.S,p.y]],3600)};
   draw();return{resize:draw};
 }
 
@@ -503,6 +512,8 @@ const blocks=[1,0,0,1,1,0,0,1];let bx=Lx;const by=Ly+20;
     if(!used)s+=hint(end[0],end[1],Lx+tot*S,Ly);
     g.innerHTML=s;
   }
+  svg._auto=async A=>{const W=svg.clientWidth,H=svg.clientHeight,S=(W-40)/tot,G=Math.max(96+2*RHO*S,H*.36),p=A.at('.hd'),q=[W-14,G+70];
+    await A.drag([p,[(p.x+q[0])/2+10,(p.y+q[1])/2],q],2600)};
   draw();return{resize:draw};
 }
 
@@ -622,5 +633,6 @@ function tick(){g2.clearRect(0,0,innerWidth,innerHeight);parts=parts.filter(p=>p
 mk(1,G1);mk(2,G2);mk(3,G3);mk(4,G4);mk(5,G5);mk(6,G6);mk(7,G7);mk(8,G8);mk(9,G9);mk(10,G10);mk(11,G11);
 }
 </script>
+<script src="../pww.js"></script>
 </body>
 </html>

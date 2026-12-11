@@ -185,7 +185,7 @@ function HS(c,o){
   vswipe(c,e=>e.target.closest('.hd'));
   function fxd(){gf.innerHTML=st.won&&L?o.fx(L,st):''}
   function draw(){const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;L=o.lay(W,H,st);L.W=W;L.H=H;g.innerHTML=o.draw(L,st)}
-  svg._hs={st,get L(){return L}};
+  svg._hs={st,get L(){return L}};if(o.auto)svg._auto=A=>o.auto(A,st,()=>L);
   return{resize:()=>{draw();fxd()}};
 }
 
@@ -214,6 +214,7 @@ function E1(c){return HS(c,{init:{n:1},
     if(!st.used)t+=hint(X(2),Y0+22,X(1.04),Y0+22);
     return t},
   move(k,m,st,L){const x=(m.x-L.X(0))/L.s;st.n=cl(Math.round(1/Math.max(x-1,1/60)),1,50)},
+  auto:async(A,st,gL)=>{const L=gL(),y=L.Y0+22;await A.drag([[L.X(2),y],[L.X(1.25),y],[L.X(1.1),y],[L.X(1.045),y]],2600)},
   win:st=>st.n>=20,
   fx:(L)=>FX(L.W,[[L.H-156,'n/(n+1) ≤ n·ln(1+1/n) ≤ 1',24],[L.H-102,`lim (1+1/n)${sp('n')} = e`]])})}
 
@@ -239,6 +240,7 @@ function E2(c){const m=k=>k*Math.log(1+1/k),v=k=>Math.pow(1+1/k,k);return HS(c,{
     if(!st.used)t+=hint(X(1),Y(Math.log(2)),X(1/6),Y(Math.log(7/6)));
     return t},
   move(k,p,st,L){const x=(p.x-L.X(0))/L.s;st.n=cl(Math.round(1/Math.max(x,.07)),1,12)},
+  auto:async(A,st,gL)=>{const L=gL(),pts=[];for(let i=0;i<=10;i++){const x=1-(1-1/8)*i/10;pts.push([L.X(x),L.Y(Math.log(1+x))])}await A.drag(pts,2600)},
   win:st=>st.n>=6,
   fx:L=>FX(L.W,[[L.H-158,'m₁ < m₂ < ⋯ < mₙ < 1',30],[L.H-104,`(1+1/n)${sp('n')} < (1+1/(n+1))${sp('n+1')} < e`,23]])})}
 
@@ -262,6 +264,7 @@ function E3(c){const g=x=>x/Math.log(x),seq=st=>{const a=[st.x0];for(let i=0;i<s
     return t},
   down(k,p,st,L){if(k==='b'&&st.k<8)st.k++;if(k==='x')this.move(k,p,st,L)},
   move(k,p,st,L){if(k==='x'){st.x0=cl((p.x-30)/L.s,1.25,8.8);st.k=0}},
+  auto:async(A,st,gL)=>{for(let i=0;i<8&&!A.solved();i++){const L=gL(),a=seq(st),v=a[a.length-1];const q=[L.X(v),L.Y(st.k?v:0)];await A.drag([q,q],120,{after:700})}},
   win:st=>{const a=seq(st);return st.k>0&&Math.abs(a[st.k]-Math.E)<.002},
   fx:L=>FX(L.W,[[L.H-158,'x₀ > 1,  xₙ₊₁ = xₙ / ln xₙ',26],[L.H-104,'lim xₙ = e']])})}
 
@@ -285,6 +288,7 @@ function E4(c){return HS(c,{init:{x:2},
     if(!st.used)t+=hint(X(3),Y(0),X(8),Y(0));
     return t},
   move(k,p,st,L){st.x=cl((p.x-30)/L.sx-1,1.2,9.2)},
+  auto:async(A,st,gL)=>{const L=gL(),y=L.Y(0);await A.drag([[L.X(st.x+1),y],[L.X(8.6),y]],2600)},
   win:st=>st.x>=7,
   fx:L=>FX(L.W,[[L.H-158,'ln x < x/2'],[L.H-104,`x/e${sp('x')} = 1/e${sp('x − ln x')} → 0`,26]])})}
 
@@ -314,6 +318,7 @@ function E5(c){const a=[0];for(let i=1;i<=7;i++)a.push(Math.sqrt(2+a[i-1]));
     for(let i=Math.max(0,i0-1);i<=Math.min(NS-1,i0+1);i++){const A=[X(P[i][0]),Y(P[i][1])],B=[X(P[i+1][0]),Y(P[i+1][1])],dx=B[0]-A[0],dy=B[1]-A[1],l2=dx*dx+dy*dy||1,
       u=cl(((p.x-A[0])*dx+(p.y-A[1])*dy)/l2),d=Math.hypot(A[0]+dx*u-p.x,A[1]+dy*u-p.y);if(!best||d<best.d-.5)best={d,t:i+u}}
     st.t=best.t;if(st.t>=5&&Math.hypot(p.x-X(4),p.y-Y(2))<16)st.t=NS},
+  auto:async(A,st,gL)=>{const L=gL();await A.drag([...P.map(([x,y])=>[L.X(x),L.Y(y)]),[L.X(4),L.Y(2)]],3600)},
   win:st=>{if(st.t>=7){st.t=NS;return true}return false},
   fx:L=>FX(L.W,[[L.H-112,'√(2+√(2+√(2+⋯))) = 2',30]])})}
 
@@ -383,6 +388,7 @@ function E8(c){const th=7.5*PI/180;return HS(c,{init:{n:1},
     if(!st.used){const q=P(5);t+=hint(pn[0],pn[1],q[0],q[1])}
     return t},
   move(k,p,st,L){const a=Math.atan2(L.oy-p.y,p.x-L.ox);st.n=cl(Math.round((a/th-1)/2),1,5)},
+  auto:async(A,st,gL)=>{const L=gL(),pts=[];for(let i=0;i<=12;i++){const a=(3+8*i/12)*th;pts.push([L.ox+L.R*Math.cos(a),L.oy-L.R*Math.sin(a)])}await A.drag(pts,2600)},
   win:st=>st.n>=5,
   fx:L=>FX(L.W,[[L.oy+78,'sin(2n+1)θ = sinθ',32],[L.oy+126,'+ 2sinθ (cos2θ + cos4θ',24],[L.oy+168,'+ ⋯ + cos2nθ)',24]])})}
 
@@ -407,6 +413,7 @@ function E9(c){return HS(c,{init:{N:1},
     if(!st.used)t+=hint(X(1),Y(1),X(1),Y(6));
     return t},
   move(k,p,st,L){st.N=cl(Math.round((L.oy-p.y)/L.s),1,6)},
+  auto:async(A,st,gL)=>{const L=gL();await A.drag([[L.X(1),L.Y(1)],[L.X(1),L.Y(6)]],2600)},
   win:st=>st.N>=6,
   fx:L=>FX(L.W,[[L.H-212,`arctan n + arctan 1/(n${sp(2)}+n+1)`,22],[L.H-176,'= arctan(n+1)',22],[L.H-110,`Σ arctan 1/(n${sp(2)}+n+1) = π/2`,27]])})}
 
@@ -439,6 +446,7 @@ function E10(c){return HS(c,{init:{x:.3},
     if(!st.used)t+=hint(Px,Py,cx+R*.9,cy-R*Math.sqrt(1-.81));
     return t},
   move(k,p,st,L){const a=Math.atan2(p.x-L.cx,L.cy-p.y);st.x=cl(Math.sin(a),.2,.97)},
+  auto:async(A,st,gL)=>{const L=gL(),pts=[];for(let i=0;i<=10;i++){const a=Math.asin(.3+(.92-.3)*i/10);pts.push([L.cx+L.R*Math.sin(a),L.cy-L.R*Math.cos(a)])}await A.drag(pts,2400)},
   win:st=>st.x>=.85,
   fx:L=>FX(L.W,[[L.gy1+60,'L = sin⁻¹x = ∫₀ˣ dt/√(1−t²)',24],[L.gy1+110,'(sin⁻¹x)′ = 1/√(1−x²)',30]])})}
 
@@ -505,5 +513,6 @@ function tick(){g2.clearRect(0,0,innerWidth,innerHeight);parts=parts.filter(p=>p
 mk(1,E1);mk(2,E2);mk(3,E3);mk(4,E4);mk(5,E5);mk(6,E6);mk(7,E7);mk(8,E8);mk(9,E9);mk(10,E10);
 }
 </script>
+<script src="../pww.js"></script>
 </body>
 </html>

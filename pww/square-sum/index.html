@@ -291,6 +291,14 @@ function iso(c,cfg){
   svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
   vswipe(c,e=>e.target.closest('[data-p]'));
   svg._iso={P,pr,get s(){return s},cen};
+  /* 관람 모드 대본: 떠 있는 조각을 차례로 손가락으로 끌어 제자리에 */
+  svg._auto=async A=>{for(let it=0;it<12&&!done;it++){const q=P.filter(p=>!p.on);if(!q.length)break;const ph=Math.min(...q.map(p=>p.ph)),p=q.find(p=>p.ph===ph);
+    await A.until(()=>!tw,2000);const r=svg.getBoundingClientRect(),m=cen(p),O=pr(0,0,0),c0={x:O.x+(m.x+p.dx)*s,y:O.y+(m.y+p.dy)*s};
+    const top=(x,y)=>(document.elementsFromPoint(r.left+x,r.top+y).find(e=>!e.classList.contains('pwa-veil'))||{closest:()=>null}).closest('[data-p]');
+    const cand=p.cells.map(([x,y,z])=>{const v=pr(x+.5,y+.5,z+1);return{x:v.x+p.dx*s,y:v.y+p.dy*s}}).filter(v=>{const t=top(v.x,v.y);return t&&+t.dataset.p===p.i})
+      .sort((u,v)=>Math.hypot(u.x-c0.x,u.y-c0.y)-Math.hypot(v.x-c0.x,v.y-c0.y));
+    const a=cand[0]||c0,b={x:a.x-p.dx*s,y:a.y-p.dy*s};
+    await A.drag([a,{x:(a.x+b.x)/2,y:(a.y+b.y)/2-Math.min(40,Math.hypot(b.x-a.x,b.y-a.y)*.15)},b],1300);await A.sleep(450)}};
   return{resize};
 }
 const HUE=['#ef5b45','#3f7fe0','#f5b80f','#8a63d2'];
@@ -393,6 +401,7 @@ function R5(c){
     if(!used)s+=hint(x0+20,y0+n*U+70,x0+T(n)*U*.8,y0+n*U+70);
     g.innerHTML=s;
   }
+  svg._auto=async A=>{const W=svg.clientWidth,H=svg.clientHeight;await A.drag([[W*.07,H*.62],[W*.93,H*.62]],2600)};
   draw();return{resize:draw};
 }
 
@@ -493,6 +502,7 @@ function R10(c){
     if(!used){const C=L.C[1],P=cor[0],q=R(P[0],P[1],120);s+=hint(C.x+P[0]*U,C.y+P[1]*U,C.x+q.x*U,C.y+q.y*U)}
     g.innerHTML=s;
   }
+  svg._auto=async A=>{const arc=(k,deg)=>{const C=L.C[k],h=A.at(`.hd[data-k="${k}"]`),r=Math.hypot(h.x-C.x,h.y-C.y),a0=Math.atan2(h.y-C.y,h.x-C.x),pts=[];for(let j=0;j<=24;j++){const a=a0+deg*j/24*PI/180;pts.push({x:C.x+r*Math.cos(a),y:C.y+r*Math.sin(a)})}return pts};await A.drag(arc(1,120),1800);await A.sleep(600);await A.drag(arc(2,-120),1800)};
   draw();return{resize:draw};
 }
 
@@ -529,6 +539,7 @@ function R11(c){
     if(!used){const G=S(0,yc);s+=hint(Q.x,Q.y,G.x,G.y)}
     g.innerHTML=s;
   }
+  svg._auto=async A=>{const h=A.at('.hd'),e={x:L.ox,y:L.oy-yc*L.U};await A.drag([h,{x:(h.x+e.x)/2+20,y:(h.y+e.y)/2},e],2200)};
   draw();return{resize:draw};
 }
 
@@ -571,5 +582,6 @@ function tick(){g2.clearRect(0,0,innerWidth,innerHeight);parts=parts.filter(p=>p
 mk(1,R1);mk(2,R2);mk(3,R3);mk(4,R4);mk(5,R5);mk(6,R6);mk(7,R7);mk(8,R8);mk(9,R9);mk(10,R10);mk(11,R11);mk(12,R12);mk(13,R13);
 }
 </script>
+<script src="../pww.js"></script>
 </body>
 </html>

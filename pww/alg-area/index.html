@@ -327,6 +327,11 @@ function rk(c,cfg){
   svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
   vswipe(c,e=>c.tok!==tok||e.target.closest('.it.sq'));
   svg._rk=ctx;
+  /* 관람 모드 대본: 단계마다 빈 자리에 맞는 조각을 차례로 끌어다 놓음 */
+  svg._auto=async A=>{for(let g=0;g<8&&!done;g++){const ph=ctx.phase;
+      for(const s of ctx.slots){if(s.p)continue;const i=items.find(i=>i.drag&&!i.slot&&!i.an&&s.ok.includes(i.id));if(!i)continue;
+        const a=V(i.x+i.w/2,i.y+i.h/2),b=V(s.x+s.w/2,s.y+s.h/2);await A.drag([a,{x:(a.x+b.x)/2,y:(a.y+b.y)/2-24},b],1300);await A.sleep(350)}
+      await A.until(()=>ctx.phase!==ph||done,3000);await A.sleep(700)}};
   return{resize};
 }
 
@@ -418,5 +423,6 @@ mk(1,A1);mk(2,A2);mk(3,A3);mk(4,D4);mk(5,P5);mk(6,F6);mk(7,Q7);
 
 }
 </script>
+<script src="../pww.js"></script>
 </body>
 </html>

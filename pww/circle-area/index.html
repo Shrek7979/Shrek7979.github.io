@@ -185,6 +185,9 @@ function S1(c){
   svg.addEventListener('pointerup',e=>{if(!sw)return;const dy=e.clientY-sw.y,dx=e.clientX-sw.x;sw=null;
     if(Math.abs(dy)>60&&Math.abs(dy)>Math.abs(dx))goReel(c.i-1+(dy<0?1:-1))});
   svg.addEventListener('pointercancel',()=>sw=null);
+  /* 흐르는 증명 대본: 조각 무게중심을 같은 방향 빈 칸으로 */
+  svg._auto=async A=>{for(const p of pcs){const up=Math.sin(p.rot*PI/180)<0,t=slots.find(s=>s.p<0&&(s.rot<0)===up)||slots.find(s=>s.p<0);if(!t)break;
+    const a=p.rot*PI/180;await A.drag([[p.x+.42*R*Math.cos(a),p.y+.42*R*Math.sin(a)],[t.x,t.y+(t.rot<0?-.42:.42)*R]],750)}};
   return{resize};
 }
 
@@ -218,6 +221,7 @@ function S2(c){
     if(!used)s+=hint(cx-R*.9,cy+R+50,cx+R*.9,cy+R+50);
     g.innerHTML=s;
   }
+  svg._auto=async A=>{const W=svg.clientWidth,H=svg.clientHeight;await A.drag([[W*.08,H*.78],[W*.95,H*.78]],1800);for(let k=0;k<3;k++)await A.press(pl,{after:700})};
   upd();return{resize:draw};
 }
 
@@ -250,6 +254,7 @@ function S3(c){
     if(!used)s+=hint(cx-R*.8,cy+R+56,cx+R*.8,cy+R+56);
     g.innerHTML=s;
   }
+  svg._auto=async A=>{const W=svg.clientWidth,H=svg.clientHeight;await A.press(pl,{after:500});await A.press(pl,{after:600});await A.drag([[W*.08,H*.8],[W*.95,H*.8]],2400)};
   upd();return{resize:draw};
 }
 
@@ -267,5 +272,6 @@ function tick(){g2.clearRect(0,0,innerWidth,innerHeight);parts=parts.filter(p=>p
 mk(1,S1);mk(2,S2);mk(3,S3);
 }
 </script>
+<script src="../pww.js"></script>
 </body>
 </html>
