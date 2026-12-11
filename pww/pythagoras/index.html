@@ -224,6 +224,8 @@ function S1(c){
     if(slots.every(s=>s.p>=0)){done=true;burst();next(c)}bg()};
   gP.addEventListener('pointerup',up);gP.addEventListener('pointercancel',up);
   vswipe(c,e=>e.target.closest('.pc'));
+  svg._auto=async A=>{for(const p of [pcs[3],pcs[0],pcs[2]]){if(p.slot>=0)continue;const m=cen(p),t=slots.find(s=>s.p<0&&((s.rot-p.rot)%360+360)%360===0)||slots.find(s=>s.p<0);if(!t)break;
+    const q=cen(t);await A.drag([[m.x,m.y],[(m.x+q.x)/2,(m.y+q.y)/2-24],[q.x,q.y]],1100);await A.sleep(500)}};
   return{resize};
 }
 
@@ -268,6 +270,8 @@ function S2(c){
     if(!used)s+=hint(cx-half*.9,cy+half+56,cx+half*.9,cy+half+56);
     g.innerHTML=s;
   }
+  svg._auto=async Z=>{const W=svg.clientWidth,H=svg.clientHeight;const U=Math.min((W-64)/(A+B),H*.5/C),y=H*.44+C*U/2+56;
+    await Z.drag([[W*.06,y],[W*.5,y],[W*.95,y]],2600)};
   draw();return{resize:draw};
 }
 
@@ -319,6 +323,11 @@ function S3(c){
     const st=n=>{const k=cl((n-t0)/180);p.s=fr+(to-fr)*ease(k);draw();if(k<1)tw=requestAnimationFrame(st);else fin()};tw=requestAnimationFrame(st)};
   svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
   vswipe(c,e=>e.target.closest('[data-k]'));
+  svg._auto=async A=>{for(const p of P){const c0=cen(quad(p.k,0)),c1=cen(quad(p.k,1)),c2=cen(quad(p.k,2)),o=(c1.y<c0.y?0:0);
+    const pts=[];for(let i=0;i<=8;i++){const q=i/8;pts.push([c0.x+(c1.x-c0.x)*q,c0.y+(c1.y-c0.y)*q])}
+    await A.drag(pts.concat([[c1.x,c1.y]]),1300,{after:300});await A.sleep(400);
+    const pts2=[];for(let i=0;i<=8;i++){const q=i/8;pts2.push([c1.x+(c2.x-c1.x)*q,c1.y+(c2.y-c1.y)*q])}
+    await A.drag(pts2,1300);await A.sleep(500)}};
   return{resize};
 }
 
@@ -446,6 +455,8 @@ function S6(c){
     if(!used)s+=hint(cx-R*.8,cy+R+60,cx+R*.8,cy+R+60);
     g.innerHTML=s;
   }
+  svg._auto=async A=>{const W=svg.clientWidth,H=svg.clientHeight;const R=Math.min((W-56)/2,H*.27),y=H*.42+R+60;
+    await A.drag([[W*.06,y],[W*.5,y],[W*.95,y]],2600)};
   draw();return{resize:draw};
 }
 
@@ -518,6 +529,8 @@ function S8(c){
     if(!used)s+=hint(Cc.x-U*2.5,Cc.y-U*1.2,Cc.x+U*2,Cc.y+U*1.5);
     g.innerHTML=s;
   }
+  svg._auto=async A=>{const W=svg.clientWidth,H=svg.clientHeight,y0=66,y1=66+H*.43,U=(W-36)/14,cx=W/2,cy=(y0+y1)/2;
+    await A.drag([[cx-U*2.5,cy-U*1.2],[cx-U*.3,cy+U*.2],[cx+U*2,cy+U*1.5]],2000)};
   draw();return{resize:draw};
 }
 
@@ -563,6 +576,8 @@ function S9(c){
     if(!used){const y=S([0,5.6]).y;s+=hint(W/2-U*3,y,W/2+U*3,y)}
     g.innerHTML=s;
   }
+  svg._auto=async A=>{const W=svg.clientWidth,H=svg.clientHeight;const U=Math.min((W-44)/9.8,(H-210)/13),y=Math.max(70,(H-13*U-120)/2)+5.6*U+5.6*U;
+    await A.drag([[W*.06,y],[W*.5,y],[W*.95,y]],2600)};
   draw();return{resize:draw};
 }
 
@@ -580,5 +595,6 @@ function tick(){g2.clearRect(0,0,innerWidth,innerHeight);parts=parts.filter(p=>p
 mk(1,S1);mk(2,S2);mk(3,S3);mk(4,S4);mk(5,S5);mk(6,S6);mk(7,S7);mk(8,S8);mk(9,S9);
 }
 </script>
+<script src="../pww.js"></script>
 </body>
 </html>

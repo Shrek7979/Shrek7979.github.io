@@ -246,6 +246,7 @@ function C2(c){
     if(!used){const B=S(T(4),T(4));t+=hint(E.x,E.y,B.x,B.y)}
     g.innerHTML=t;
   }
+  svg._auto=async A=>{const P=k=>[L.ox+k*L.s,L.oy+k*L.s];await A.drag([P(1),P(3),P(6),P(10),P(15.3)],2800)};
   draw();return{resize:draw};
 }
 
@@ -275,6 +276,7 @@ function C3(c){
     else{const k=[3,2,1].find(k=>!t0[k-1]);if(k&&!raf3){const C=ctr(k);s+=hint(C.x,C.y,C.x,C.y)}}
     g.innerHTML=s;
   }
+  svg._auto=async A=>{for(const k of[3,2,1]){await A.tap(ctr(k));await A.sleep(900)}await A.until(()=>won,4000)};
   draw();return{resize:draw};
 }
 
@@ -321,6 +323,7 @@ function C5(c){
     if(!used)s+=hint(tx,yb,tx,yt+40);
     g.innerHTML=s;
   }
+  svg._auto=async A=>{const W=svg.clientWidth,tx=W-34,m=(L.yt+L.yb)/2;await A.drag([[tx,L.yb],[tx,m]],1300,{rest:500});await A.drag([[tx,m],[tx,L.yt-12]],1400)};
   draw();return{resize:draw};
 }
 
@@ -352,6 +355,7 @@ function C6(c){
     if(!used)s+=hint(x0+.5*cs,y0+2.5*cs,x0+2.5*cs,y0+2.5*cs);
     g.innerHTML=s;
   }
+  svg._auto=async A=>{const{x0,y0,cs}=L,P=[];for(let i=0;i<n;i++){const y=y0+(i+.5)*cs,a=x0+.4*cs,b=x0+(n-.4)*cs;P.push(...(i%2?[[b,y],[a,y]]:[[a,y],[b,y]]))}await A.drag(P,4200)};
   draw();return{resize:draw};
 }
 
@@ -384,6 +388,8 @@ function C7(c){
     if(!used){const Q=tri(3,0),M=S(piv(3).x,piv(3).y),a={x:(Q[0].x+Q[1].x+Q[2].x)/3,y:(Q[0].y+Q[1].y+Q[2].y)/3};s+=hint(a.x,a.y,2*M.x-a.x,2*M.y-a.y)}
     g.innerHTML=s;
   }
+  svg._auto=async A=>{for(const k of[3,2,1]){const Q=tri(k,rot[k-1]),C={x:(Q[0].x+Q[1].x+Q[2].x)/3,y:(Q[0].y+Q[1].y+Q[2].y)/3},M=svg._M(k),r=Math.hypot(C.x-M.x,C.y-M.y),a0=Math.atan2(C.y-M.y,C.x-M.x),P=[];
+    for(let q=0;q<=14;q++){const a=a0+q/14*PI*1.07;P.push([M.x+r*Math.cos(a),M.y+r*Math.sin(a)])}await A.drag(P,1600);await A.sleep(300)}};
   draw();return{resize:draw};
 }
 
@@ -431,6 +437,8 @@ function C9(c){
     if(!used){const A=S(9.5,2.5);s+=hint(A.x,A.y,A.x,S(0,17).y)}
     g.innerHTML=s;
   }
+  svg._auto=async A=>{const S=(x,y)=>[L.ox+x*L.U,L.oy+y*L.U],mv=[[0,0,-1.6],[2,0,-3.8],[1,-1.6,0],[3,0,6]];
+    for(const[i,dx,dy]of mv){const r=R[i],cx=r.x+r.w/2,cy=r.y+r.h/2;await A.drag([S(cx,cy),S(cx+dx/2,cy+dy/2),S(cx+dx,cy+dy)],1000);await A.sleep(250)}};
   draw();return{resize:draw};
 }
 
@@ -472,6 +480,7 @@ function C11(c){
     if(!used)s+=hint(xa,ty,xb,ty);
     g.innerHTML=s;
   }
+  svg._auto=async A=>{const y=svg.clientHeight-52,m=(L.xa+L.xb)/2;await A.drag([[L.xa,y],[m,y]],1300,{rest:500});await A.drag([[m,y],[L.xb+12,y]],1500)};
   draw();return{resize:draw};
 }
 
@@ -498,6 +507,7 @@ function C12(c){
     if(!used){const y=H-150;s+=hint(W/2-110,y,W/2+110,y)}
     g.innerHTML=s;
   }
+  svg._auto=async A=>{const W=svg.clientWidth,y=svg.clientHeight-150;await A.drag([[W*.06,y],[W*.4,y],[W*.96,y]],3200)};
   draw();return{resize:draw};
 }
 
@@ -564,5 +574,6 @@ function tick(){g2.clearRect(0,0,innerWidth,innerHeight);parts=parts.filter(p=>p
 mk(1,C1);mk(2,C2);mk(3,C3);mk(4,C4);mk(5,C5);mk(6,C6);mk(7,C7);mk(8,C8);mk(9,C9);mk(10,C10);mk(11,C11);mk(12,C12);
 }
 </script>
+<script src="../pww.js"></script>
 </body>
 </html>

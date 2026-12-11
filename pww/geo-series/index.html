@@ -235,6 +235,7 @@ function G1(c){
   let n=0,pop=-1;
   const lay=k=>{let x=0,y=0,w=1,h=1;const P=[];for(let i=0;i<k;i++){if(i%2===0){P.push([x,y,w/2,h]);x+=w/2;w/=2}else{P.push([x,y+h/2,w,h/2]);h/=2}}return{P,rem:[x,y,w,h]}};
   const cut=k=>{const{rem:[x,y,w,h]}=lay(k);return k%2===0?[x+w/2,y-.06,x+w/2,y+h+.06]:[x-.06,y+h/2,x+w+.06,y+h/2]};
+  c.svg._auto=async A=>{const S=c.svg._S;for(let k=0;k<6;k++){const L=S.L,[a,b,cc,dd]=cut(n);let p=[L.X(a+.06),L.Y(b+.06)],q=[L.X(cc+.06),L.Y(dd+.06)];const l=Math.hypot(q[0]-p[0],q[1]-p[1]);if(l<56){const e=(56-l)/2/l,dx=(q[0]-p[0])*e,dy=(q[1]-p[1])*e;p=[p[0]-dx,p[1]-dy];q=[q[0]+dx,q[1]+dy]}await A.drag([p,q],700);await A.sleep(350)}};
   return act(c,{
     down:(m,S)=>{const L=S.L,x=L.ix(m.x),y=L.iy(m.y);return x>-.1&&x<1.1&&y>-.1&&y<1.1},
     up:(d,S)=>{if(tap(d)||Math.hypot(d.m.x-d.s.x,d.m.y-d.s.y)<36)return;if(n<9){n++;pop=n-1}if(n>=6)S.win()},
@@ -255,6 +256,7 @@ function G1(c){
 function G2(c){
   const r=2/3,Ssum=3;let xs=0;
   const xk=k=>Ssum*(1-r**k);
+  c.svg._auto=async A=>{const L=c.svg._S.L;await A.drag([[L.X(.35),L.Y(1.45)],[L.X(3.25),L.Y(1.45)]],2600)};
   return act(c,{
     down:(m,S)=>{const L=S.L,x=L.ix(m.x)-.25,y=L.iy(m.y);return x>-.3&&x<3.3&&y>-.2&&y<1.95},
     move:(d,S)=>{xs=Math.max(xs,S.L.ix(d.m.x)-.25);if(xs>=2.86)S.win()},
@@ -280,6 +282,7 @@ function G2(c){
 /* 3. 등비급수 II: R을 끌어 r을 바꾸면 PQR ∼ TSP, ST = 1+r+r²+… */
 function G3(c){
   let r=.5,r0=.5;
+  c.svg._auto=async A=>{const L=c.svg._S.L,x=L.X(1.15);await A.drag([[x,L.Y(.8)],[x,L.Y(.65)],[x,L.Y(1)]],2400,{rest:300})};
   return act(c,{
     down:(m,S)=>{const L=S.L,P=(x,y)=>[L.X(x+.15),L.Y(1.3-y)],[x,y]=P(1,r);return Math.hypot(m.x-x,m.y-y)<34},
     move:(d,S)=>{const L=S.L;r=cl(1.3-L.iy(d.m.y),.25,.65)},
@@ -304,6 +307,7 @@ function G3(c){
 function G4(c){
   let r=.5,dep=1;
   const lv=i=>{const s=r**i,x0=1-s,a=s*(1-r);return{s,x0,a}};
+  c.svg._auto=async A=>{const S=c.svg._S;for(let k=0;k<4;k++){const L=S.L,s=r**dep;await A.tap([L.X(1-s/2),L.Y(s/2)],{after:650})}};
   return act(c,{
     down:(m,S)=>{const L=S.L,x=L.ix(m.x),y=L.iy(m.y),hx=L.X(1-r),hy=L.Y(1)+22;
       if(Math.hypot(m.x-hx,m.y-hy)<30)return'r';const s=r**dep;if(x>1-s-.03&&x<1.03&&y>-.03&&y<s+.03)return'tap';return false},
@@ -339,6 +343,7 @@ function G5(c){
   const chipX=(S,k)=>S.W/2+(k-4)*64;
   const tr=S=>{const L=S.L,x0=L.X(.1),x1=L.X(.9),y=L.Y(1)+48;return{x0,x1,y,kx:x0+(dep-1)/4*(x1-x0)}};
   const note=()=>{if(dep>=3)seen.add(n)};
+  c.svg._auto=async A=>{const S=c.svg._S,K=t=>{const q=tr(S);return[q.x0+t*(q.x1-q.x0),q.y]},cur=()=>[tr(S).kx,tr(S).y];await A.drag([cur(),K(.5)],1500);await A.sleep(700);await A.tap([chipX(S,3),96],{after:900});await A.drag([cur(),K(0)],900);await A.tap([chipX(S,5),96],{after:500});await A.drag([cur(),K(.75)],1800)};
   return act(c,{
     down:(m,S)=>{for(const k of[3,4,5])if(Math.hypot(m.x-chipX(S,k),m.y-96)<28)return'c'+k;const q=tr(S);
       if(m.y>q.y-30&&m.y<q.y+30&&m.x>q.x0-30&&m.x<q.x1+30)return'k';return false},
@@ -366,6 +371,7 @@ function G6(c){
   const r=.6,K=7,xk=k=>(1-r**(k+1))/(1-r)-1;/* xk(k) = r+…+rᵏ */
   let cols=false,rows=false,last='';
   const fr=(S)=>{const Ux=(S.W-110)/1.5,Uy=(S.H-96-250)/7.6,ox=(S.W-1.5*Ux)/2+10,oy=96+7.6*Uy;return{Ux,Uy,X:x=>ox+x*Ux,Y:y=>oy-y*Uy,ix:p=>(p-ox)/Ux,iy:p=>(oy-p)/Uy}};
+  c.svg._auto=async A=>{const S=c.svg._S,{X,Y}=S.L;await A.drag([[X(.6),Y(5)],[X(.6),Y(.5)]],1400);await A.sleep(900);await A.drag([[X(.05),Y(1.5)],[X(1.4),Y(1.5)]],1400)};
   return act(c,{
     down:(m,S)=>{if(S.won)return false;const L=S.L,x=L.ix(m.x),y=L.iy(m.y);return x>-.1&&x<1.6&&y>-.4&&y<7.4},
     up:(d,S)=>{const dx=d.m.x-d.s.x,dy=d.m.y-d.s.y;if(Math.abs(dy)>40&&Math.abs(dy)>Math.abs(dx)){cols=true;last='c'}else if(Math.abs(dx)>40){rows=true;last='r'}if(cols&&rows)S.win()},
@@ -414,6 +420,7 @@ function G8(c){
   let m=2;
   const fr=S=>{const Ux=(S.W-70)/7.6,Uy=Math.min(S.H*.4,300),ox=50,oy=122+Uy;return{Ux,Uy,X:x=>ox+x*Ux,Y:y=>oy-y*Uy,ix:p=>(p-ox)/Ux}};
   const den=k=>k*(k+1);
+  c.svg._auto=async A=>{const{X,Y}=c.svg._S.L;await A.drag([[X(2),Y(0)],[X(7),Y(0)]],3000,{rest:300})};
   return act(c,{
     down:(m0,S)=>{const L=S.L;return Math.hypot(m0.x-L.X(m),m0.y-L.Y(0))<34},
     move:(d,S)=>{m=Math.round(cl(S.L.ix(d.m.x),2,7))},
@@ -438,6 +445,7 @@ function G9(c){
   const N=6,CX=7.5;let xb=.55;
   const fr=S=>{const Ux=(S.W-40)/8.5,Uy=Math.min(170,(S.H-340)/2.3),ox=14-.3*Ux,oy=118+2.2*Uy;return{Ux,Uy,X:x=>ox+x*Ux,Y:y=>oy-y*Uy,ix:p=>(p-ox)/Ux}};
   const labs=['1','1/3','1/6','1/10'];
+  c.svg._auto=async A=>{const{X,Y}=c.svg._S.L;await A.drag([[X(.55),Y(0)+30],[X(CX+.1),Y(0)+30]],3000)};
   return act(c,{
     down:(m,S)=>{const L=S.L;return Math.abs(m.x-L.X(xb))<28&&m.y>L.Y(2.3)&&m.y<L.Y(0)+50},
     move:(d,S)=>{xb=cl(S.L.ix(d.m.x),.55,CX);if(xb>=CX-.02)S.win()},
@@ -460,6 +468,7 @@ function G9(c){
 /* 10. 1/4+(1/4)²+… = 1/3: 꼭대기 삼각형을 위로 쓸 때마다 네 조각으로 */
 function G10(c){
   let dep=0,pop=-1;const h=Math.sqrt(3)/2;
+  c.svg._auto=async A=>{const S=c.svg._S;for(let k=0;k<5;k++){const L=S.L,x=L.X(.54),y=L.Y(h*.8);await A.drag([[x,y],[x,y-56]],500,{after:550})}};
   return act(c,{
     down:(m,S)=>{const L=S.L,x=L.ix(m.x),y=L.iy(m.y);return y>-.1&&y<h+.1&&x>-.1&&x<1.1},
     up:(d,S)=>{const dy=d.m.y-d.s.y;if(tap(d)||dy<-24){if(dep<7){dep++;pop=dep-1}if(dep>=5)S.win()}},
@@ -503,6 +512,7 @@ function G12(c){
   const lay=()=>{let x=0,y=0,w=1,h=1;const P=[];ks.forEach((k,i)=>{const pc=[];if(i%2===0){const q=w/k;for(let j=0;j<k-1;j++)pc.push([x+j*q,y,q,h]);x+=(k-1)*q;w=q}
     else{const q=h/k;for(let j=0;j<k-1;j++)pc.push([x,y+j*q,w,q]);y+=(k-1)*q;h=q}P.push(pc)});return{P,rem:[x,y,w,h]}};
   const kOf=d=>cl(2+Math.floor(Math.hypot(d.m.x-d.s.x,d.m.y-d.s.y)/36),2,6);
+  c.svg._auto=async A=>{const S=c.svg._S;for(const l of[50,85,50,55]){const L=S.L,[x,y,w,hh]=lay().rem,a=[L.X(x+w/2),L.Y(y+hh/2)];await A.drag([a,[a[0]+l*.6,a[1]+l*.8]],900,{rest:250,after:600})}};
   return act(c,{
     down:(m,S)=>{if(ks.length>=6)return false;const L=S.L,[x,y,w,h]=lay().rem,X=L.ix(m.x),Y=L.iy(m.y),e=Math.max(.04,.1-w);return X>x-e&&X<x+w+e&&Y>y-e&&Y<y+h+e},
     up:(d,S)=>{if(Math.hypot(d.m.x-d.s.x,d.m.y-d.s.y)<20)return;ks.push(kOf(d));pop=ks.length-1;if(ks.length>=4)S.win()},
@@ -525,6 +535,7 @@ function G12(c){
 /* 13. 발산: 밑변 √(k−1)을 돌려 빗변 √k 에 눕히면 남는 끝 < 1/√k */
 function G13(c){
   const b=Math.SQRT2,th=Math.atan(1/b),hy=Math.sqrt(3);let ph=0;
+  c.svg._auto=async A=>{const P=c.svg._S.P,pts=[];for(let i=0;i<=12;i++){const a=(th+.04)*i/12;pts.push(P(b*Math.cos(a),b*Math.sin(a)))}await A.drag(pts,2400,{rest:300})};
   return act(c,{
     down:(m,S)=>{const P=S.P,[x,y]=P(b*Math.cos(ph),b*Math.sin(ph));return Math.hypot(m.x-x,m.y-y)<34},
     move:(d,S)=>{const L=S.L,wx=L.ix(d.m.x)-.1,wy=1.32-L.iy(d.m.y);ph=cl(Math.atan2(wy,wx),0,th);if(ph>th-.03)ph=th},
@@ -613,5 +624,6 @@ function tick(){g2.clearRect(0,0,innerWidth,innerHeight);parts=parts.filter(p=>p
 mk(1,G1);mk(2,G2);mk(3,G3);mk(4,G4);mk(5,G5);mk(6,G6);mk(7,G7);mk(8,G8);mk(9,G9);mk(10,G10);mk(11,G11);mk(12,G12);mk(13,G13);
 }
 </script>
+<script src="../pww.js"></script>
 </body>
 </html>

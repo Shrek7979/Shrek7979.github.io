@@ -242,6 +242,7 @@ const upA=a=>a<-PI/2?PI:a<0?0:a;
 /* 끌던 조각이 화면 밖으로 나가지 않게 */
 const KEEP=(V,svg,p)=>{const q=V(p.x,p.y);return V.inv(P2(cl(q.x,24,svg.clientWidth-24),cl(q.y,70,svg.clientHeight-30)))};
 
+const ARCP=(V,cx,cy,r,a0,a1,n=10)=>{const o=[];for(let i=0;i<=n;i++){const a=a0+(a1-a0)*i/n;o.push(V(cx+r*Math.cos(a),cy+r*Math.sin(a)))}return o};
 /* 1. RBN: 아래 삼각형을 tan β 배로 줄인 조각을 90° 돌려 모서리에 끼우면 tan(α+β) */
 function R1(c){
   let al=.55,be=.38,pos=P2(.39,-.62),k=0,placed=false;const L={},BX=[-.14,-.14,1.2,1.42];
@@ -274,7 +275,7 @@ function R1(c){
       if(!S.used){const g=lo(2*tb/3,ta*tb/3),t=P2((P.x+C.x+Q.x)/3,(P.y+C.y+Q.y)/3);s+=hint(g.x,g.y,t.x,t.y)}
       return s},
     fx(W,H){const V=FR(W,H,BX,96,226);return FX(W,H,V(0,0).y+58,[['tan(α+β)'],'= (tan α + tan β) / (1 − tan α tan β)'])}});
-  S.L=L;S.draw();return{resize:S.draw};
+  S.L=L;c.svg._auto=async A=>{const V=L.V,ta=Math.tan(al),tb=Math.tan(be),a=V(pos.x,pos.y),t=V(1-ta*tb/3,ta+2*tb/3);await A.drag([a,{x:(a.x+t.x)/2+20,y:(a.y+t.y)/2},t],2200)};S.draw();return{resize:S.draw};
 }
 
 /* 2. 가우: 대각선을 마저 그으면 네 삼각형 → sin 2θ, 직사각형을 밀어 기울이면 → 1 + cos 2θ */
@@ -311,7 +312,7 @@ function R2(c){
       }
       return s},
     fx(W,H){const V=FR(W,H,BX,100,200);return FX(W,H,V.bot+20,ph===0?['2sin θ · 2cos θ = 4 · ½ sin 2θ',['2 sin θ cos θ = sin 2θ']]:['2cos θ · cos θ = 1 · (1 + cos 2θ)',['2cos²θ = 1 + cos 2θ']])}});
-  S.L=L;S.draw();return{resize:S.draw};
+  S.L=L;c.svg._auto=async A=>{let V=L.V,co=Math.cos(th),si=Math.sin(th);await A.drag([V(.17-co,-si),V(.17+co,si)],2000);await A.until(()=>ph===1,5000);await A.sleep(500);V=L.V;const K=V(sh,-co),T=V(si,-co);await A.drag([K,T],1800)};S.draw();return{resize:S.draw};
 }
 
 /* 3. 쿵: 직각삼각형을 반으로 접어 내리면 꼭지각 2θ 인 이등변삼각형 → 사인·코사인 법칙 */
@@ -331,7 +332,7 @@ function R3(c){
         ANG(D,O,U,24,'')+TX(D.x-4,D.y+19,'π/2 − θ','al')+SL(O,U,'1',14,M)+SL(O,D,'1',14,M)+VL(M,U,'sin θ',14)+VL(D,M,'sin θ',14)+VL(D,U,'2 sin θ',44);
       if(S.won)s+=HD(U,'U');return s},
     fx(W,H){const V=FR(W,H,BX,100,256);return FX(W,H,V.bot+12,['sin 2θ/2sin θ = sin(π/2−θ)/1 = cos θ',['sin 2θ = 2 sin θ cos θ'],'(2sin θ)² = 1² + 1² − 2·1·1·cos 2θ',['cos 2θ = 1 − 2sin²θ']])}});
-  S.L=L;S.draw();return{resize:S.draw};
+  S.L=L;c.svg._auto=async A=>{const V=L.V,co=Math.cos(th),si=Math.sin(th);await A.drag([V(co,si),V(co,0),V(co,-si)],2000)};S.draw();return{resize:S.draw};
 }
 
 /* 4. 쿵: 현 위를 미끄러져 O에서 수직이 되는 점(중점)을 찾으면 합 → 곱 */
@@ -355,7 +356,7 @@ function R4(c){
         ANG(O,M,A,66,'θ','#ffd84d',80)+ANG(O,X1,M,96,'γ','#ffd84d',110)+(()=>{const q=lerp(O,M,.55),L2=Math.hypot(M.x-O.x,M.y-O.y),nx=-(M.y-O.y)/L2,ny=(M.x-O.x)/L2,sg=nx*(B.x-q.x)+ny*(B.y-q.y)>0?1:-1;return TX(q.x+sg*nx*24,q.y+sg*ny*24,'cos θ')})()+TX(M.x,M.y-22,'(t, s)')+TX(Mf.x+12,M.y+(Mf.y-M.y)*.28,'s')+TX(Mf.x,O.y+35,'t');
       s+=PL2(A,B,W)+HD(A,'A')+HD(B,'B');return s},
     fx(W,H){const V=FR(W,H,BX,110,230);return FX(W,H,V.bot+20,['θ = (α−β)/2 ,  γ = (α+β)/2',['(sin α + sin β)/2','= s = cos θ sin γ'],['(cos α + cos β)/2','= t = cos θ cos γ']])}});
-  S.L=L;S.draw();return{resize:S.draw};
+  S.L=L;c.svg._auto=async A=>{const V=L.V,a=L.a,b=L.b,K=P2(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t),m=mid(a,b);await A.drag([V(K.x,K.y),V(m.x,m.y)],1800)};S.draw();return{resize:S.draw};
 }
 
 /* 5. 고바야시: 길이 1 막대 둘을 이어 붙이면 마름모의 반 → 합 → 곱 */
@@ -384,7 +385,7 @@ function R5(c){
       if(!S.used){const m0=mid(T,E),q=V(p1.x+Math.cos(al)/2,p1.y+Math.sin(al)/2);s+=hint(m0.x,m0.y,q.x,q.y)}
       return s},
     fx(W,H){const V=FR(W,H,BX,96,238);return FX(W,H,V.bot+26,['θ = (α−β)/2 ,  γ = (α+β)/2',['cos α + cos β = 2cos θ cos γ'],['sin α + sin β = 2cos θ sin γ']])}});
-  S.L=L;S.draw();return{resize:S.draw};
+  S.L=L;c.svg._auto=async A=>{const V=L.V,p1=P2(Math.cos(be),Math.sin(be)),hx=Math.cos(al)/2,hy=Math.sin(al)/2,a=V(tl.x+hx,tl.y+hy),b=V(p1.x+hx,p1.y+hy);await A.drag([a,{x:(a.x+b.x)/2,y:(a.y+b.y)/2-30},b],2000)};S.draw();return{resize:S.draw};
 }
 
 /* 6. 쿵: B에서 수평선을 그어 A 아래까지 → 직각삼각형 u, v → 차 → 곱 */
@@ -406,7 +407,7 @@ function R6(c){
         SL(A,Kt,'v',13,B)+SL(lerp(Kt,B,.24),B,'u',14,A)+SL(A,B,'2 sin θ',16,O);
       s+=PL2(A,B,W)+HD(A,'A')+HD(B,'B');return s},
     fx(W,H){const V=FR(W,H,BX,110,230);return FX(W,H,V.bot+12,['θ = (α−β)/2 ,  γ = (α+β)/2',['sin α − sin β','= v = 2 sin θ cos γ'],['cos β − cos α','= u = 2 sin θ sin γ']])}});
-  S.L=L;S.draw();return{resize:S.draw};
+  S.L=L;c.svg._auto=async A=>{const V=L.V,ax=Math.cos(al),bx=Math.cos(be),by=Math.sin(be);await A.drag([V(bx+(ax-bx)*fr,by),V(ax,by)],2000)};S.draw();return{resize:S.draw};
 }
 
 /* 7. 고바야시: 두 막대 끝을 잇는 현 아래에 직각삼각형을 돌려 끼우면 차 → 곱 */
@@ -436,7 +437,7 @@ function R7(c){
       if(!S.used){const p=V(pos.x,pos.y),t=V(g.x,g.y);s+=hint(p.x,p.y,t.x,t.y)}
       return s},
     fx(W,H){const V=FR(W,H,BX,100,222);return FX(W,H,V(0,0).y+52,['θ = (α−β)/2 ,  γ = (α+β)/2',['cos β − cos α = 2 sin θ sin γ'],['sin α − sin β = 2 sin θ cos γ']])}});
-  S.L=L;S.draw();return{resize:S.draw};
+  S.L=L;c.svg._auto=async A=>{const V=L.V,g=L.g,a=V(pos.x,pos.y),b=V(g.x,g.y);await A.drag([a,{x:(a.x+b.x)/2+30,y:(a.y+b.y)/2},b],2200)};S.draw();return{resize:S.draw};
 }
 
 /* 8. 매브리·디어먼: 두 막대를 이으면 높이가 더해짐, 꺾인 각을 직각으로 → A sin x + B cos x */
@@ -467,7 +468,7 @@ function R8(c){
       if(!S.used){const t=V(p1.x+B*Math.cos(x+PI/2),p1.y+B*Math.sin(x+PI/2));s+=hint(P2_.x,P2_.y,t.x,t.y)}
       return s},
     fx(W,H){const V=FR(W,H,BX,96,284);return FX(W,H,V.bot+12,['A sin x + B sin(x+φ) = R sin(x+θ)','R² = A² + B² + 2AB cos φ','φ = π/2  ⇒  tan θ = B / A',['A sin x + B cos x','= √(A² + B²) sin(x+θ)']])}});
-  S.L=L;S.draw();return{resize:S.draw};
+  S.L=L;c.svg._auto=async Z=>{const V=L.V,p1=P2(A*Math.cos(x),A*Math.sin(x));await Z.drag(ARCP(V,p1.x,p1.y,B,x+ph,x+PI/2),2000)};S.draw();return{resize:S.draw};
 }
 
 /* 9. 그라운즈: be^{iα} + ae^{−iβ} 의 끝을 실수축에 내려놓으면 사인·코사인 법칙 */
@@ -494,7 +495,7 @@ function R9(c){
       else{s+=KNOB(E,'E');if(!S.used)s+=hint(E.x,E.y,Ef.x,Ef.y)}
       s+=HD(T,'T');return s},
     fx(W,H){const V=FR(W,H,BX,110,294);return FX(W,H,V.bot+10,['c = be'+SUP('iα')+' + ae'+SUP('−iβ'),'c ∈ ℝ ⇒ b sin α − a sin β = 0',['a / sin α = b / sin β'],['c² = a² + b² + 2ab cos(α+β)','= a² + b² − 2ab cos γ']])}});
-  S.L=L;S.draw();return{resize:S.draw};
+  S.L=L;c.svg._auto=async A=>{const V=L.V;await A.drag([V(e.x,e.y),V(e.x,0)],1800)};S.draw();return{resize:S.draw};
 }
 
 /* 10. 탄: 두 막대를 Y 둘레로 돌리면 접선 위 P, T 에 닿음 → 2csc 2θ = tan θ + cot θ */
@@ -523,7 +524,7 @@ function R10(c){
       if(!S.used)s+=hint(E1.x,E1.y,P.x,P.y);
       return s},
     fx(W,H){const V=FR(W,H,BX,95,230);return FX(W,H,V.bot+18,['cot θ − csc 2θ = cot 2θ','csc 2θ = cot 2θ + tan θ',['2csc 2θ = tan θ + cot θ']])}});
-  S.L=L;S.draw();return{resize:S.draw};
+  S.L=L;c.svg._auto=async A=>{const V=L.V,y=L.y,tg=2*th-PI/2,l1=1/Math.tan(th)-y;await A.drag(ARCP(V,0,y,l1,PI/2,tg),1800);await A.sleep(500);await A.drag(ARCP(V,0,y,y,-PI/2,tg),1800)};S.draw();return{resize:S.draw};
 }
 
 /* 성공 축하 종이 조각 */
@@ -541,5 +542,6 @@ function tick(){g2.clearRect(0,0,innerWidth,innerHeight);parts=parts.filter(p=>p
 mk(1,R1);mk(2,R2);mk(3,R3);mk(4,R4);mk(5,R5);mk(6,R6);mk(7,R7);mk(8,R8);mk(9,R9);mk(10,R10);
 }
 </script>
+<script src="../pww.js"></script>
 </body>
 </html>

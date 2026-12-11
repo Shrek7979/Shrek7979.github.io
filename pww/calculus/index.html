@@ -208,7 +208,7 @@ function scene(c,cfg){
   const up=()=>{if(!d)return;const h=d.h;d=null;if(!S.lock&&cfg.up)cfg.up(S,h);S.draw()};
   svg.addEventListener('pointerup',up,sig);svg.addEventListener('pointercancel',up,sig);
   vswipe(c,e=>e.target.closest('[data-h]'));
-  svg._sc=S;S.resize=resize;return S;
+  svg._sc=S;S.resize=resize;if(cfg.auto)svg._auto=A=>cfg.auto(S,A);return S;
 }
 const PL=(S,pts,z=true)=>'M'+pts.map(p=>{const q=S.V(p[0],p[1]);return f(q.x)+' '+f(q.y)}).join('L')+(z?'Z':'');
 const PA=(S,pts,at,z=true)=>`<path d="${PL(S,pts,z)}" ${at}/>`;
@@ -231,6 +231,9 @@ const ARR=(S,a,b,col='#fff',w=2)=>{const p=S.V(a[0],a[1]),q=S.V(b[0],b[1]),ang=M
 const AXES=(S,x0,x1,y0,y1,lx='x',ly='y')=>ARR(S,[x0,0],[x1,0],'#ffffffb0')+ARR(S,[0,y0],[0,y1],'#ffffffb0')+(lx?TX(S,[x1,0],lx,'lb sm','dx="-4" dy="-14"'):'')+(ly?TX(S,[0,y1],ly,'lb sm','dx="14" dy="6"'):'');
 const RA=(S,p,u,v,s=.2)=>PA(S,[[p[0]+u[0]*s,p[1]+u[1]*s],[p[0]+(u[0]+v[0])*s,p[1]+(u[1]+v[1])*s],[p[0]+v[0]*s,p[1]+v[1]*s]],'fill="none" stroke="#fff" stroke-width="1.6"',false);
 const ARC=(S,o,r,a0,a1,n=24)=>{const P=[];for(let i=0;i<=n;i++){const a=lerp(a0,a1,i/n);P.push([o[0]+r*Math.cos(a),o[1]+r*Math.sin(a)])}return P};
+/* 재생 대본 도우미: 수학 좌표 → svg px, 원호 경로 */
+const VP=(S,ps)=>ps.map(p=>S.V(p[0],p[1]));
+const ARCP=(o,r,a0,a1,n=10)=>{const P=[];for(let i=0;i<=n;i++){const a=lerp(a0,a1,i/n);P.push([o[0]+r*Math.cos(a),o[1]+r*Math.sin(a)])}return P};
 const crv=(fn,x0,x1,n=40)=>{const P=[];for(let i=0;i<=n;i++){const x=lerp(x0,x1,i/n);P.push([x,fn(x)])}return P};
 
 /* 1. 점과 직선 사이 거리: 기울기 삼각형을 끌면 뒤집히며 커져 큰 삼각형에 겹침 */
@@ -257,6 +260,7 @@ function C1(c){
     down:(S,h,p,d)=>{d.o=[T[0]-p.x,T[1]-p.y]},
     move:(S,h,p,d)=>{T=S.keep([p.x+d.o[0],p.y+d.o[1]]);lam=cl(1-dist(T,Ts)/D0)},
     up:S=>{if(lam>.68){const t0=[...T],l0=lam;S.anim(380,t=>{T=[lerp(t0[0],Ts[0],t),lerp(t0[1],Ts[1],t)];lam=lerp(l0,1,t)},()=>S.win())}},
+    auto:async(S,A)=>{await A.drag(VP(S,[T0,[(T0[0]+Ts[0])/2+.3,(T0[1]+Ts[1])/2],Ts]),2200)},
     fx:S=>FRX(S,S.bot()+58,[['d','1'],'=',['|ma + c − b|','√(1 + m²)']],30)});
 }
 
@@ -287,6 +291,8 @@ function C2(c){
       const t=tri[+h[1]];let a=Math.atan2(p.y-t.pv[1],p.x-t.pv[0])-d.a0;a=Math.atan2(Math.sin(a),Math.cos(a));t.al=Math.abs(a)},
     up:(S,h)=>{if(h==='s'){if(Math.abs(s-sl)<.1){const s0=s;S.anim(300,t=>{s=lerp(s0,sl,t)},()=>{S.ph=1})}return}
       const t=tri[+h[1]];if(t.al>2.5){const a0=t.al;S.anim(300,u=>{t.al=lerp(a0,PI,u)},()=>{if(tri.every(q=>q.al>PI-1e-3))S.win()})}},
+    auto:async(S,A)=>{await A.drag(VP(S,[[4,fm],[4,fm+sl],[4,fm+2*sl]]),1800,{after:700});
+      for(const t of tri){const P0=t.p[1],r=dist(P0,t.pv),a0=Math.atan2(P0[1]-t.pv[1],P0[0]-t.pv[0]);await A.drag(VP(S,ARCP(t.pv,r,a0,a0-PI*.96,12)),1800,{after:600})}},
     fx:S=>{const y=S.bot()+40;return FX(S,y,'M = (b−a)·f((a+b)/2)',0,24)+FX(S,y+36,'T = (b−a)·(f(a)+f(b))/2',1,24)+FX(S,y+82,`M − ${INT('a','b')}f ≤ ${INT('a','b')}f − T`,2,32)}});
 }
 
@@ -336,6 +342,7 @@ function C4(c){
       return o},
     move:(S,h,p)=>{lam=cl(((p.x-P[0])*v[0]+(p.y-P[1])*v[1])/vv)},
     up:S=>{const l0=lam;if(lam>.78)S.anim(300,t=>{lam=lerp(l0,1,t)},()=>S.win());else S.anim(300,t=>{lam=lerp(l0,0,t)})},
+    auto:async(S,A)=>{await A.drag(VP(S,[P,[(a+b)/2+.25,(a+b)/2+.25],P2]),2000)},
     fx:S=>FX(S,S.bot()+44,'(a, b) ↔ (b, a)')+FX(S,S.bot()+92,'y = f(x) ↔ x = f(y)',1,24)});
 }
 
@@ -367,6 +374,7 @@ function C5(c){
       return o},
     move:(S,h,p)=>{let a=Math.atan2(p.y-Q[1],p.x-Q[0]);if(a>PI/2)a-=PI;if(a<-PI/2)a+=PI;ph=cl(a,-1.45,1.5)},
     up:S=>{if(Math.abs(ph-fs)<.07){const a0=ph;S.anim(250,t=>{ph=lerp(a0,fs,t)},()=>S.win())}},
+    auto:async(S,A)=>{await A.drag(VP(S,ARCP(Q,1.5,ph,fs,10)),2000)},
     fx:S=>FX(S,S.bot()+42,'QF = QD')+FX(S,S.bot()+90,'∠1 = ∠2 = ∠3',1)});
 }
 
@@ -397,6 +405,8 @@ function C6(c){
     move:(S,h,p)=>{if(h==='c'){t=cl(p.x,0,2*PI);tm=Math.max(tm,t)}else sg=cl(p.x-(PI/2-1-.2))},
     up:(S,h)=>{if(h==='c'&&tm>2*PI-.06){tm=2*PI;const t0=t;S.anim(700,u=>{t=lerp(t0,PI,u)},()=>{S.ph=1})}
       if(h==='s'&&sg>.85){const s0=sg;S.anim(250,u=>{sg=lerp(s0,1,u)},()=>S.win())}},
+    auto:async(S,A)=>{await A.drag(VP(S,[[0,1],[PI,1],[2*PI+.2,1]]),3000,{after:300});await A.until(()=>S.ph&&!S.lock,3000);await A.sleep(500);
+      const kx=PI/2-1-.2;await A.drag(VP(S,[[kx,yb+1],[kx+.5,yb+1],[kx+1.1,yb+1]]),1800)},
     fx:S=>FX(S,S.bot()+40,'½πR·2R + πR² + ½πR·2R',0,24)+FX(S,S.bot()+90,'A = 3πR²',1)});
 }
 
@@ -418,6 +428,7 @@ function C7(c){
     down:(S,h,p,d)=>{d.L=Lx},
     move:(S,h,p,d)=>{Lx=cl(d.L+(p.x-d.m0.x),1,b)},
     up:S=>{if(Lx<1.12){const l0=Lx;S.anim(250,t=>{Lx=lerp(l0,1,t)},()=>S.win())}},
+    auto:async(S,A)=>{const x0=b*Math.sqrt(a);await A.drag(VP(S,[[x0,.12],[x0-1,.15],[x0-2.1,.2]]),2400)},
     fx:S=>FX(S,S.bot()+48,'ln ab = ln a + ln b')});
 }
 
@@ -439,6 +450,7 @@ function C8(c){
     down:(S,h,p,d)=>{d.o=[T[0]-p.x,T[1]-p.y]},
     move:(S,h,p,d)=>{T=S.keep([p.x+d.o[0],p.y+d.o[1]]);lam=cl(1-dist(T,Ts)/D0)},
     up:S=>{const t0=[...T],l0=lam;if(lam>.68)S.anim(380,t=>{T=[lerp(t0[0],Ts[0],t),lerp(t0[1],Ts[1],t)];lam=lerp(l0,1,t)},()=>S.win())},
+    auto:async(S,A)=>{const o=[.16,-.1];await A.drag(VP(S,[[T0[0]+o[0],T0[1]+o[1]],[Ts[0]+o[0]+.15,(T0[1]+Ts[1])/2+o[1]],[Ts[0]+o[0],Ts[1]+o[1]]]),2200)},
     fx:S=>FX(S,S.V(0,-.2).y+56,`${INT('0','1')}(t${sp('p/q')} + t${sp('q/p')}) dt = 1`,0,32)});
 }
 
@@ -461,6 +473,7 @@ function C9(c){
       return o},
     move:(S,hh,p)=>{x=cl(p.x,.02,3)},
     up:S=>{if(x>=2.3)S.win()},
+    auto:async(S,A)=>{await A.drag(VP(S,[[.25,0],[1.4,0],[2.6,0]]),3000)},
     fx:S=>FX(S,S.bot()+40,`${INT('0','x')} dt / 2(1+t²) = ½ arctan x`,0,24)+FX(S,S.bot()+90,`arctan x = ${INT('0','x')} dt / (1+t²)`,1,30)});
 }
 
@@ -487,6 +500,7 @@ function C10(c){
     down:(S,h,p,d)=>{d.o=[T[0]-p.x,T[1]-p.y]},
     move:(S,h,p,d)=>{T=S.keep([p.x+d.o[0],p.y+d.o[1]]);lam=cl(1-dist(T,Ts)/D0)},
     up:S=>{const t0=[...T],l0=lam;if(lam>.68)S.anim(380,t=>{T=[lerp(t0[0],Ts[0],t),lerp(t0[1],Ts[1],t)];lam=lerp(l0,1,t)},()=>S.win())},
+    auto:async(S,A)=>{await A.drag(VP(S,[T0,[(T0[0]+Ts[0])/2,(T0[1]+Ts[1])/2+.15],Ts]),2200)},
     fx:S=>{const y=S.bot()+40;return FX(S,y,'u = tan(θ/2)',0,26)+FX(S,y+46,'sin θ = 2u / (1+u²)',1,30)+FX(S,y+94,'cos θ = (1−u²) / (1+u²)',2,30)}});
 }
 
@@ -532,6 +546,7 @@ function C12(c){
       return o},
     move:(S,h,p)=>{ta=cl(p.y,.05,1.4);lo=Math.min(lo,ta);hi=Math.max(hi,ta)},
     up:S=>{if(hi>=1.25&&lo<=.35)S.win()},
+    auto:async(S,A)=>{await A.drag(VP(S,[[1,.3],[1,.8],[1,1.38]]),2600)},
     fx:S=>FX(S,S.bot()+44,'x² − y² = a²')+FX(S,S.bot()+92,'sec²θ − tan²θ = 1',1,26)});
 }
 
@@ -559,6 +574,7 @@ function C13(c){
       return o},
     move:(S,h,p)=>{ps=cl(Math.atan2(b-p.y,p.x),0,f0)},
     up:S=>{if(ps<.07){const p0=ps;S.anim(250,t=>{ps=lerp(p0,0,t)},()=>S.win())}},
+    auto:async(S,A)=>{await A.drag(VP(S,[...Array(11)].map((_,i)=>at(d,lerp(f0,-.02,i/10)))),2200)},
     fx:S=>{const y=S.bot()+38;return FX(S,y,'c = √(a² − b²)',0,26)+FX(S,y+46,'d / a = a / c',1,26)+FX(S,y+96,'d = a² / c',2,34)}});
 }
 
@@ -625,5 +641,6 @@ function tick(){g2.clearRect(0,0,innerWidth,innerHeight);parts=parts.filter(p=>p
 mk(1,C1);mk(2,C2);mk(3,C3);mk(4,C4);mk(5,C5);mk(6,C6);mk(7,C7);mk(8,C8);mk(9,C9);mk(10,C10);mk(11,C11);mk(12,C12);mk(13,C13);
 }
 </script>
+<script src="../pww.js"></script>
 </body>
 </html>

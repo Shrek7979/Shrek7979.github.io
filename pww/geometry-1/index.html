@@ -248,6 +248,8 @@ function G1(c){
     if(ph===1&&!used1)t+=hint(M,ly,M,ly+S);
     g.innerHTML=t;
   }
+  svg._auto=async A=>{const{x0,ly,R,S}=L,M=x0+PI*R;await A.drag([[x0,ly-R],[x0+PI*R*.5,ly-R],[M+4,ly-R]],2200);await A.sleep(700);
+    await A.drag([[M,ly+2],[M,ly+S*.5],[M,ly+S]],1600)};
   draw();return{resize:draw};
 }
 
@@ -290,6 +292,8 @@ function G2(c){
     if(!used)t+=hint(hp.x,hp.y,ray(TG,Lr).x,ray(TG,Lr).y);
     g.innerHTML=t;
   }
+  svg._auto=async A=>{const W=svg.clientWidth,H=svg.clientHeight,Lr=Math.min((W-50)/1.27,H*.42),O=L.O,pts=[];
+    for(let i=0;i<=8;i++){const a=phi+(TG-phi)*i/8;pts.push([O.x+Lr*1.03*Math.cos(a),O.y-Lr*1.03*Math.sin(a)])}await A.drag(pts,2400)};
   draw();return{resize:draw};
 }
 
@@ -325,6 +329,9 @@ function G3(c){
     else if(n)t+=`<text class="lab" x="${f(W/2)}" y="${f(fy)}" text-anchor="middle" style="font-size:26px">${fs}${n===4?' + ⋯':''}</text>`;
     g.innerHTML=t;
   }
+  svg._auto=async A=>{for(let st=0;st<4;st++){const W=svg.clientWidth,H=svg.clientHeight,rho=Math.min((W-50)/1.5,H*.42),O=L.O,a0=fa,a1=120*S[n+2],pts=[];
+      for(let i=0;i<=6;i++){const a=(a0+(a1-a0)*i/6)*PI/180;pts.push([O.x+rho*.9*Math.cos(a),O.y-rho*.9*Math.sin(a)])}
+      await A.drag(pts,1100);await A.sleep(500)}};
   draw();return{resize:draw};
 }
 
@@ -359,6 +366,7 @@ function G4(c){
     if(won)t+=fxT(W,Math.min(H-30,oy+U+80),'AF = ⅓ · AB');
     g.innerHTML=t;
   }
+  svg._auto=async A=>{for(let st=0;st<4;st++){const s=V[steps[k][0]],e=V[steps[k][1]];await A.drag([s,lerp(s,e,.5),e],1000);await A.sleep(450)}};
   draw();return{resize:draw};
 }
 
@@ -435,6 +443,7 @@ function G6(c){
     else if(!used)o+=hint(W*.1,by+40,W*.9,by+40);
     g.innerHTML=o;
   }
+  svg._auto=async A=>{const W=svg.clientWidth;await A.drag([[W*.06,L.by+40],[W*.5,L.by+40],[W*.96,L.by+40]],3000)};
   draw();return{resize:draw};
 }
 
@@ -510,6 +519,9 @@ function G8(c){
     if(ph===1&&!used1)t+=hint(E.x,E.y,F.x,F.y);
     g.innerHTML=t;
   }
+  svg._auto=async A=>{const{U,V}=L,gx=q*U/3,gy=-cc*U/3,a=V(pos.x,pos.y),b=V(0,0);
+    await A.drag([[a.x+gx,a.y+gy],[(a.x+b.x)/2+gx,(a.y+b.y)/2+gy-30],[b.x+gx,b.y+gy]],1500);await A.sleep(900);
+    const E=L.V(cc,0),F=L.V(0,q);await A.drag([E,lerp(E,F,.5),F],1800)};
   draw();return{resize:draw};
 }
 
@@ -541,6 +553,7 @@ function G9(c){
     if(!used)t+=hint(Q.x,Q.y,R.x,R.y);
     g.innerHTML=t;
   }
+  svg._auto=async A=>{await A.drag([L.Q,lerp(L.Q,L.R,.5),L.R],2000)};
   draw();return{resize:draw};
 }
 
@@ -596,6 +609,9 @@ function G10(c){
     if(ph===3){const y=Math.min(H-146,o2.y+k2*b+40);s+=fxT(W,y,'3·V(P₂) = b³ − a³',0,'font-size:clamp(28px,8.4vw,32px)')+fxT(W,y+46,'V(P₁) = ⅓h(a²+ab+b²)',.5,'font-size:clamp(23px,6.8vw,26px)')}
     g.innerHTML=s;
   }
+  svg._auto=async A=>{await A.drag([L.h0,lerp(L.h0,L.h1,.5),L.h1],1800);await A.until(()=>ph===2,5000);await A.sleep(500);
+    for(let i=0;i<3;i++){const vs=perm(fr(b-a,b-a),i).v.map(p=>iso(p,add(L.o2,off[i]),L.k2)),m=P_(vs.reduce((s,p)=>s+p.x,0)/8,vs.reduce((s,p)=>s+p.y,0)/8),e=sub(m,off[i]);
+      await A.drag([m,lerp(m,e,.5),e],1200);await A.sleep(400)}};
   draw();return{resize:draw};
 }
 
@@ -643,6 +659,8 @@ function G11(c){
     if(!used)s+=hint(hk.x,hk.y,cx+r*.3,yb-r*ca*.95);
     g.innerHTML=s;
   }
+  svg._auto=async A=>{const W=svg.clientWidth,cx=W*.3,{r,yb}=L,pt=zz=>[cx+r*Math.sqrt(1-zz*zz),yb-zz*r*ca],pts=[];
+    for(let i=0;i<=8;i++)pts.push(pt(z+(.95-z)*i/8));for(let i=1;i<=8;i++)pts.push(pt(.95-.8*i/8));await A.drag(pts,3600)};
   draw();return{resize:draw};
 }
 
@@ -711,5 +729,6 @@ function tick(){g2.clearRect(0,0,innerWidth,innerHeight);parts=parts.filter(p=>p
 mk(1,G1);mk(2,G2);mk(3,G3);mk(4,G4);mk(5,G5);mk(6,G6);mk(7,G7);mk(8,G8);mk(9,G9);mk(10,G10);mk(11,G11);
 }
 </script>
+<script src="../pww.js"></script>
 </body>
 </html>
