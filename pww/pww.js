@@ -8,6 +8,9 @@ body{background:#05070c!important}
 .ph.pww-win::after{border-width:6px;animation:pwwRing 1.4s ease-out both}
 @keyframes pwwRing{0%,55%{border-color:#ffc21a}100%{border-color:#ffc21a00}}
 svg.bd path,svg.bd polygon,svg.bd polyline,svg.bd rect{stroke-linejoin:round}
+svg.bd text{text-rendering:geometricPrecision}
+.pc.drag{will-change:transform}
+.fx,.pop{will-change:transform,opacity}
 .hint circle:first-child{transform-box:fill-box;transform-origin:center;animation:pwwHp 2.4s ease-in-out infinite}
 @keyframes pwwHp{0%,30%{transform:scale(1)}36%{transform:scale(.8)}46%{transform:scale(1)}}
 .ix i{width:26px!important;height:7px!important;transition:background .3s}
@@ -19,6 +22,9 @@ svg.bd path,svg.bd polygon,svg.bd polyline,svg.bd rect{stroke-linejoin:round}
 @media(prefers-reduced-motion:reduce){.ph.pww-win::after{animation:none;border-width:0}.hint circle:first-child{animation:none}}
 `;
 document.head.append(g);
+/* 글자 떨림 방지: 전환 중인 조각만 레이어로 올려 비트맵째 움직이고 끝나면 해제 */
+document.addEventListener('transitionstart',e=>{const t=e.target;if(t.classList&&t.classList.contains('pc'))t.style.willChange='transform'});
+document.addEventListener('transitionend',e=>{const t=e.target;if(t.classList&&t.classList.contains('pc'))t.style.willChange=''});
 /* 조각 색: 그라데이션을 같은 색 단색으로(id 그대로 두어 앱 코드는 손대지 않음) */
 const FLAT={gR:'#e8503a',gB:'#2f6fdb',gY:'#ffc21a',gO:'#f07f2a',gG:'#2fb565',gV:'#8a5ce0'};
 document.querySelectorAll('linearGradient,radialGradient').forEach(gr=>{
