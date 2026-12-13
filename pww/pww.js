@@ -1,60 +1,66 @@
-/* 그래픽 다듬기(모든 앱 공통, 두 모드 모두): 커팅 매트 질감·격자, 조각 그림자, 금빛 공식, 완성 빛 연출, 단추·진행점 */
+/* 그래픽·가독성 다듬기(모든 앱 공통, 두 모드 모두): 그라데이션 없이 단색 면 + 또렷한 테두리·그림자, 글자 키움, 커팅 매트 격자, 완성 테두리 연출 */
 (()=>{
 const NS='http://www.w3.org/2000/svg';
-const NOISE="url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")";
 const g=document.createElement('style');g.textContent=`
-body{background:radial-gradient(90% 60% at 50% 40%,#0d1424,#05070c 70%)!important}
-.ph{isolation:isolate}
-.ph::before{content:"";position:absolute;inset:0;pointer-events:none;background:${NOISE},radial-gradient(130% 90% at 50% 45%,transparent 55%,#00000066 100%)}
-.ph::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:5;box-shadow:inset 0 0 0 1px #ffffff12,inset 0 1px 0 #ffffff1a}
+body{background:#05070c!important}
+.ph{background:var(--mat,#141e36)!important}
+.ph::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:5;border:0 solid #ffc21a;transition:border-width .25s}
+.ph.pww-win::after{border-width:6px;animation:pwwRing 1.4s ease-out both}
+@keyframes pwwRing{0%,55%{border-color:#ffc21a}100%{border-color:#ffc21a00}}
 svg.bd path,svg.bd polygon,svg.bd polyline,svg.bd rect{stroke-linejoin:round}
-svg.bd [style*="drop-shadow(3px 6px 0"],svg.bd [style*="drop-shadow(3px 5px 0"],svg.bd [style*="drop-shadow(3px 7px 0"]{filter:drop-shadow(2px 4px 0 rgba(0,0,0,.30)) drop-shadow(0 9px 12px rgba(0,0,0,.30))!important}
-svg.bd [style*="drop-shadow(2px 4px 0"]{filter:drop-shadow(1.5px 3px 0 rgba(0,0,0,.28)) drop-shadow(0 6px 9px rgba(0,0,0,.26))!important}
-.pc.drag{filter:drop-shadow(0 14px 14px rgba(0,0,0,.35)) brightness(1.06)}
-.fx{fill:url(#pwwGold);filter:drop-shadow(0 0 10px rgba(255,194,26,.35)) drop-shadow(0 3px 0 rgba(0,0,0,.35));letter-spacing:.01em}
-.lab{filter:drop-shadow(0 1px 0 rgba(0,0,0,.4))}
 .hint circle:first-child{transform-box:fill-box;transform-origin:center;animation:pwwHp 2.4s ease-in-out infinite}
 @keyframes pwwHp{0%,30%{transform:scale(1)}36%{transform:scale(.8)}46%{transform:scale(1)}}
-.ix i{transition:background .3s,box-shadow .3s,width .3s}
-.ix i.on{box-shadow:0 0 8px #ffc21a99;width:30px}
-.rs,.rb{background:linear-gradient(#1a2440e6,#0b1020e6)!important;border-color:#ffffff38!important;box-shadow:0 4px 14px #0008,inset 0 1px 0 #ffffff26;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);transition:transform .15s,border-color .2s}
+.ix i{width:26px!important;height:7px!important;transition:background .3s}
+.rs,.rb{background:#0b1020!important;border:2.5px solid #ffffff80!important;transition:transform .15s,border-color .2s}
 .rs:hover,.rb:hover:not(:disabled){border-color:#ffc21a!important}
 .rs:active,.rb:active:not(:disabled){transform:scale(.92)}
-.nx{background:radial-gradient(circle at 35% 30%,#ffe27a,#ffc21a 55%,#e8a400)!important;box-shadow:0 8px 24px #000a,0 0 0 6px #ffc21a26,inset 0 -3px 0 #0002!important}
-.cnt{text-shadow:0 0 12px #ffc21a66}
-.pwt{background:linear-gradient(#0a1020,#05070c)!important;border-bottom:1px solid #ffc21a26!important}
-.pwt a{text-shadow:0 0 14px #ffc21a40}
-.pww-win{position:absolute;inset:0;pointer-events:none;z-index:4;overflow:hidden}
-.pww-win::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 40% at 50% 45%,#ffd84d40,transparent 70%);animation:pwwGlow 1.6s ease-out both}
-.pww-win::after{content:"";position:absolute;top:-20%;bottom:-20%;width:38%;left:-60%;background:linear-gradient(100deg,transparent,#ffffff1c 45%,#ffffff40 50%,#ffffff1c 55%,transparent);transform:skewX(-16deg);animation:pwwSweep 1.1s .15s cubic-bezier(.4,0,.2,1) both}
-@keyframes pwwGlow{0%{opacity:0}25%{opacity:1}100%{opacity:0}}
-@keyframes pwwSweep{to{left:130%}}
-@media(prefers-reduced-motion:reduce){.pww-win{display:none}.hint circle:first-child{animation:none}}
+.cnt{font-size:34px!important}
+.pwt a{font-size:23px}
+@media(prefers-reduced-motion:reduce){.ph.pww-win::after{animation:none;border-width:0}.hint circle:first-child{animation:none}}
 `;
 document.head.append(g);
-/* 금빛 공식 그라디언트 + 격자(작은 칸·굵은 5칸 선·교차 십자) */
-const d=document.querySelector('svg.defs defs');
-if(d){
-  const gr=document.createElementNS(NS,'linearGradient');
-  gr.id='pwwGold';gr.setAttribute('x1','0');gr.setAttribute('y1','0');gr.setAttribute('x2','0');gr.setAttribute('y2','1');
-  gr.innerHTML='<stop offset="0" stop-color="#fff1a8"/><stop offset=".45" stop-color="#ffd84d"/><stop offset="1" stop-color="#ffb21a"/>';
-  d.append(gr);
-  const p=d.querySelector('#grid');
-  if(p&&p.getAttribute('width')==='28'){
-    p.setAttribute('width','140');p.setAttribute('height','140');
-    let m='';for(let k=28;k<140;k+=28)m+=`M${k} 0V140M0 ${k}H140`;
-    p.innerHTML=`<path d="${m}" fill="none" stroke="#ffffff0d" stroke-width="1"/><path d="M140 0H0V140" fill="none" stroke="#ffffff1c" stroke-width="1"/><path d="M-5 0H5M0 -5V5M135 0H145M140 -5V5M-5 140H5M0 135V145M135 140H145M140 135V145" stroke="#ffffff38" stroke-width="1.2"/>`;
-  }
+/* 조각 색: 그라데이션을 같은 색 단색으로(id 그대로 두어 앱 코드는 손대지 않음) */
+const FLAT={gR:'#e8503a',gB:'#2f6fdb',gY:'#ffc21a',gO:'#f07f2a',gG:'#2fb565',gV:'#8a5ce0'};
+document.querySelectorAll('linearGradient,radialGradient').forEach(gr=>{
+  let c=FLAT[gr.id];const st=[...gr.querySelectorAll('stop')];if(!st.length)return;
+  if(!c)c=st[st.length-1].getAttribute('stop-color');st.forEach(s=>s.setAttribute('stop-color',c))});
+/* 격자: 작은 칸 + 5칸마다 굵은 선 + 교차 십자(커팅 매트) */
+const p=document.querySelector('svg.defs #grid');
+if(p&&p.getAttribute('width')==='28'){
+  p.setAttribute('width','140');p.setAttribute('height','140');
+  let m='';for(let k=28;k<140;k+=28)m+=`M${k} 0V140M0 ${k}H140`;
+  p.innerHTML=`<path d="${m}" fill="none" stroke="#ffffff10" stroke-width="1"/><path d="M140 0H0V140" fill="none" stroke="#ffffff22" stroke-width="1"/><path d="M-5 0H5M0 -5V5M135 0H145M140 -5V5M-5 140H5M0 135V145M135 140H145M140 135V145" stroke="#ffffff40" stroke-width="1.2"/>`;
 }
-/* 완성(▼ 단추가 켜질 때) 빛 연출 */
-if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
-  const seen=new WeakSet();
-  new MutationObserver(ms=>{for(const m of ms){const b=m.target;
-    if(b.classList&&b.classList.contains('nx')&&b.classList.contains('on')&&!seen.has(b)){seen.add(b);
-      const ph=b.closest('.ph');if(!ph)continue;const w=document.createElement('div');w.className='pww-win';ph.append(w);setTimeout(()=>w.remove(),1800);
-      new MutationObserver((_,o)=>{if(!b.classList.contains('on')){seen.delete(b);o.disconnect()}}).observe(b,{attributes:true,attributeFilter:['class']})}}})
-  .observe(document.body,{attributes:true,attributeFilter:['class'],subtree:true});
-}
+/* 글자 키우기: 그림 위 글자를 1.25배(공식 1.17배)로 키우되, 다른 글자와 겹치거나 화면 밖으로 나가면 조금만(1.12배) 또는 원래대로 */
+const TXT='text.lab,text.sm,text.tl,text.lb,text.fx,text.lab tspan';
+const done=new WeakSet();
+const grow=()=>{const svgs=new Set();document.querySelectorAll('svg.bd text').forEach(t=>{if(!done.has(t))svgs.add(t.ownerSVGElement)});
+  svgs.forEach(sv=>{if(!sv||!sv.clientWidth)return;const R=sv.getBoundingClientRect();
+    const all=[...sv.querySelectorAll('text')].filter(t=>!t.closest('.hint'));const nw=all.filter(t=>!done.has(t));
+    if(!nw.length){all.forEach(t=>done.add(t));return}
+    const base=new Map(nw.map(t=>[t,parseFloat(getComputedStyle(t).fontSize)])),own=new Map(nw.map(t=>[t,[t.style.getPropertyValue('font-size'),t.style.getPropertyPriority('font-size')]]));
+    const undo=t=>{const [v,p]=own.get(t);if(v)t.style.setProperty('font-size',v,p);else t.style.removeProperty('font-size')};
+    const hit=(t)=>{const r=t.getBoundingClientRect();if(r.width===0)return false;
+      if(r.left<R.left+2||r.right>R.right-2)return true;
+      for(const u of all){if(u===t||u.contains(t)||t.contains(u))continue;const q=u.getBoundingClientRect();if(!q.width)continue;
+        const ox=Math.min(r.right,q.right)-Math.max(r.left,q.left),oy=Math.min(r.bottom,q.bottom)-Math.max(r.top,q.top);
+        if(ox>2&&oy>Math.min(r.height,q.height)*.22)return true}return false};
+    const before=new Set(nw.filter(hit));
+    for(const k of [1.25,1.12]){
+      const todo=nw.filter(t=>!done.has(t)&&!before.has(t));
+      todo.forEach(t=>t.style.setProperty('font-size',(base.get(t)*(t.classList.contains('fx')?k-.08:k)).toFixed(1)+'px','important'));
+      todo.forEach(t=>{if(hit(t))undo(t);else done.add(t)})}
+    all.forEach(t=>done.add(t))})};
+let ft=0;const sched=()=>{if(!ft)ft=requestAnimationFrame(()=>{ft=0;grow()})};
+new MutationObserver(sched).observe(document.body,{childList:true,subtree:true});
+document.fonts&&document.fonts.ready.then(sched);
+/* 완성(▼ 단추가 켜질 때): 매트 테두리가 해바라기색으로 한 번 빛남 */
+const seen=new WeakSet();
+new MutationObserver(ms=>{for(const m of ms){const b=m.target;
+  if(b.classList&&b.classList.contains('nx')&&b.classList.contains('on')&&!seen.has(b)){seen.add(b);
+    const ph=b.closest('.ph');if(!ph)continue;ph.classList.remove('pww-win');void ph.offsetWidth;ph.classList.add('pww-win');setTimeout(()=>ph.classList.remove('pww-win'),1500);
+    new MutationObserver((_,o)=>{if(!b.classList.contains('on')){seen.delete(b);o.disconnect()}}).observe(b,{attributes:true,attributeFilter:['class']})}}})
+.observe(document.body,{attributes:true,attributeFilter:['class'],subtree:true});
 })();
 /* 모든 앱 공통: 맨 위 제목 띠(누르면 첫 화면) + 흐르는 증명(관람 모드).
    흐르는 증명: 주소에 ?play 가 있으면 손가락이 저절로 조작을 재생하고, 공식·색종이를 보여 준 뒤 다음 장, 다음 주제로 넘어간다.
