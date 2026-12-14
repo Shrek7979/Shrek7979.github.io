@@ -1012,13 +1012,23 @@ function frame(now){
 let lastLocalT=0, pendingRec=null;
 function flushRec(explicit){
   if(!pendingRec) return;
-  const pr=pendingRec;
+  const pr=pendingRec, raw=$("nick").value, clean=nickClean(raw);
+  if(explicit && raw.trim() && clean!==raw.trim()){ $("nick").value=clean; $("recMsg").textContent="별명은 한글·영어·숫자로 8자까지만 쓸 수 있어요. 고친 별명을 확인하고 다시 눌러 주세요."; return; }
+  if(nickBad(nick())){ if(explicit){ $("recMsg").textContent="그 별명은 쓸 수 없어요. 다른 별명을 적어 주세요."; $("nick").focus(); return; } $("nick").value=""; }
   lastLocalT=addLocal(pr.l,nick(),pr.s); pendingRec=null; sfx.tick();
   if(explicit) rmSubmit(pr.l,nick(),pr.s,pr.d); $("recBox").hidden=true;
-  try{ localStorage.setItem("mole-nick",$("nick").value.trim().slice(0,8)); }catch(e){}
+  try{ localStorage.setItem("mole-nick",nickClean($("nick").value)); }catch(e){}
   drawRank();
 } const SH={db:null,user:null,uid:null,rows:null,note:""};
-function nick(){ return ($("nick").value||"").trim().slice(0,8)||"두더지"; }
+/* 별명 규칙: DB(dujipangpang_scores) 트리거와 똑같이 맞춰 둔다 */
+const NICK_RE=/[^A-Za-z0-9가-힣ㄱ-ㅎㅏ-ㅣ _.\-]/g;
+const NICK_BAD=["씨발","시발","씨빨","씨바","ㅅㅂ","ㅆㅂ","병신","븅신","ㅂㅅ","개새","좆","존나","졸라","지랄","ㅈㄹ","미친","ㅁㅊ","썅","니미","느금","엿먹","섹스","fuck","shit","bitch","sex","porn"];
+function nickClean(v){ return String(v||"").normalize("NFC").replace(NICK_RE,"").replace(/\s+/g," ").trim().slice(0,8).trim(); }
+function nickBad(n){ const k=String(n).toLowerCase().replace(/[^a-z가-힣ㄱ-ㅎㅏ-ㅣ]/g,""); return NICK_BAD.some(w=>k.includes(w)); }
+function nick(){ return nickClean($("nick").value)||"두더지"; }
+/* 점수는 한 판 안에서 늘 (10×난이도 배율)의 배수다: 쉬움 10, 보통 15, 어려움 20 */
+const SCORE_MAX=30000;
+function scoreOk(sc,d){ const st=Math.round(10*(DIFF[d]||DIFF.n).pts); return Number.isInteger(sc)&&sc>=1&&sc<=SCORE_MAX&&sc%st===0; }
 function getLocal(){ try{ const v=JSON.parse(localStorage.getItem("mole-rank")||"{}"); return v&&typeof v==="object"?v:{}; }catch(e){ return {}; } }
 function addLocal(l,n,sc){
   const all=getLocal(); const arr=Array.isArray(all[l])?all[l]:[]; const row={n,s:sc,t:Date.now(),d:pendingRec&&pendingRec.d||""};
@@ -1092,11 +1102,13 @@ async function rmFetch(l,force){
 }
 async function rmSubmit(l,n,sc,d){
   if(SH.db) return;
+  if(!scoreOk(sc,d||"n")||nickBad(n)){ $("sharedNote").textContent="이 기록은 전체 랭킹에 올릴 수 없어요. 이 기기 랭킹에는 저장됐습니다."; return; }
   try{
     const r=await fetch(RM.url,{method:"POST",headers:Object.assign(rmHead(),{Prefer:"return=minimal"}),body:JSON.stringify({level:l,diff:d||"n",nick:n,score:sc})});
-    if(!r.ok) throw new Error(r.status);
+    if(!r.ok){ let m=""; try{ m=(await r.json()).message||""; }catch(_){} throw new Error(m||r.status); }
     RM.mine={l,n,sc}; $("sharedNote").textContent="전체 랭킹에 기록했어요!"; await rmFetch(l,true);
-  }catch(e){ $("sharedBox").hidden=false; $("sharedNote").textContent="전체 랭킹에 올리지 못했어요. 이 기기 랭킹에는 저장됐습니다."; }
+  }catch(e){ const m=String(e&&e.message||""); $("sharedBox").hidden=false;
+    $("sharedNote").textContent=(m.includes("nick_banned")?"그 별명은 전체 랭킹에 쓸 수 없어요.":m.includes("rate_limited")?"잠깐 쉬었다가 다시 올려 주세요.":"전체 랭킹에 올리지 못했어요.")+" 이 기기 랭킹에는 저장됐습니다."; }
 }
 
 function endGame(){
@@ -1161,7 +1173,7 @@ const checked=document.querySelector('input[name="level"]:checked'); if(checked)
 document.querySelectorAll('input[name="diff"]').forEach(r=>{ r.addEventListener("change",()=>{ diff=r.value; }); if(r.checked) diff=r.value; });
 document.body.dataset.screen="start"; showBest(); demo();
 try{ $("nick").value=localStorage.getItem("mole-nick")||""; }catch(e){}
-$("nick").addEventListener("change",()=>{ try{ localStorage.setItem("mole-nick",$("nick").value.trim().slice(0,8)); }catch(e){} });
+$("nick").addEventListener("change",()=>{ try{ localStorage.setItem("mole-nick",nickClean($("nick").value)); }catch(e){} });
 drawRank(); initShared();
 window.__moleTest={LEVELS,plain,rad,show,cells,sup,log,frac,poly};
 })();
