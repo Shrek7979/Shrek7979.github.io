@@ -863,7 +863,7 @@ function setBest(l,v){ try{ localStorage.setItem(bestKey(l),v); }catch(e){} }
 function showBest(){ const b=getBest(level); $("best").textContent = b ? `${LEVELS[level].name} 최고 점수 ${b}점` : ""; }
 
 function startGame(){
-  flushRec(); rmFetch(level);
+  flushRec(); rmFetch(level); rmStart(level,diff);
   cells.forEach(c=>{ hide(c); c.cur=null; c.freeAt=0; });
   S={running:true, diff:diff, t:0, left:TOTAL, mLeft:0, mi:-1, lv:level, inLv:0, qi:0, queue:shuffle(LEVELS[level].rules.slice()), rule:null,
      freeze:0, spawn:0, score:0, combo:0, maxCombo:0, stats:[], review:[], dry:0, fever:0, ice:0, golds:0, fevers:0, perfects:0, promos:0, sec:-1, last:performance.now()};
@@ -1012,13 +1012,24 @@ function frame(now){
 let lastLocalT=0, pendingRec=null;
 function flushRec(explicit){
   if(!pendingRec) return;
+  if(explicit){ const er=nickErr(nick()); if(er){ $("recMsg").textContent=er; $("nick").focus(); return; } }
   const pr=pendingRec;
   lastLocalT=addLocal(pr.l,nick(),pr.s); pendingRec=null; sfx.tick();
-  if(explicit) rmSubmit(pr.l,nick(),pr.s,pr.d); $("recBox").hidden=true;
+  if(explicit) rmSubmit(pr.l,nick(),pr.s,pr.sess); $("recBox").hidden=true;
   try{ localStorage.setItem("mole-nick",$("nick").value.trim().slice(0,8)); }catch(e){}
   drawRank();
 } const SH={db:null,user:null,uid:null,rows:null,note:""};
-function nick(){ return ($("nick").value||"").trim().slice(0,8)||"두더지"; }
+function nick(){ return ($("nick").value||"").trim().replace(/\s+/g," ").slice(0,8).trim()||"두더지"; }
+/* 별명 검사: DB의 dujipangpang_scores_guard 와 같은 규칙 */
+const NICK_OK=/^[A-Za-z0-9가-힣ㄱ-ㅎㅏ-ㅣ _.-]+$/;
+const NICK_BAD=["씨발","시발","씨빨","씨바","ㅅㅂ","ㅆㅂ","병신","븅신","ㅂㅅ","개새","좆","존나","졸라","지랄","ㅈㄹ","미친","ㅁㅊ","썅","니미","느금","엿먹","섹스","fuck","shit","bitch","sex","porn"];
+function nickErr(n){
+  if(!n||n.length>8) return "별명은 1~8글자로 적어 주세요.";
+  if(!NICK_OK.test(n)) return "별명에는 한글, 영어, 숫자, 띄어쓰기, _ . - 만 쓸 수 있어요.";
+  const k=n.toLowerCase().replace(/[^a-z가-힣ㄱ-ㅎㅏ-ㅣ]/g,"");
+  if(NICK_BAD.some(w=>k.includes(w))) return "그 별명은 쓸 수 없어요. 다른 별명을 적어 주세요.";
+  return "";
+}
 function getLocal(){ try{ const v=JSON.parse(localStorage.getItem("mole-rank")||"{}"); return v&&typeof v==="object"?v:{}; }catch(e){ return {}; } }
 function addLocal(l,n,sc){
   const all=getLocal(); const arr=Array.isArray(all[l])?all[l]:[]; const row={n,s:sc,t:Date.now(),d:pendingRec&&pendingRec.d||""};
@@ -1090,13 +1101,27 @@ async function rmFetch(l,force){
   }catch(e){ if(RM.ok===null) RM.ok=false; }
   drawRankRemote();
 }
-async function rmSubmit(l,n,sc,d){
+/* 판마다 서버가 시작 시각을 기록한 표를 받고, 끝나면 그 표로 한 번만 제출한다. 점수는 서버가 잰 경과 시간으로 상한을 검사한다. */
+const RPC=RM.url.replace("/rest/v1/dujipangpang_scores","/rest/v1/rpc/");
+const RM_MSG={nick_banned:"그 별명은 쓸 수 없어요. 다른 별명으로 다시 해 보세요.",rate_limited:"기록이 너무 자주 올라오고 있어요. 1분 뒤에 다시 해 보세요.",
+  score_rejected:"점수를 확인할 수 없어 전체 랭킹에 올리지 못했어요.",bad_session:"이 판의 기록은 이미 올렸거나 시간이 너무 지났어요.",
+  nick_chars_check:"별명에는 한글, 영어, 숫자, 띄어쓰기, _ . - 만 쓸 수 있어요."};
+function rmStart(l,d){
+  RM.sess=null; if(SH.db) return;
+  RM.sess=fetch(RPC+"dujipangpang_start",{method:"POST",headers:rmHead(),body:JSON.stringify({p_level:l,p_diff:d})})
+    .then(r=>r.ok?r.json():null).catch(()=>null);
+}
+async function rmSubmit(l,n,sc,sess){
   if(SH.db) return;
+  $("sharedBox").hidden=false; $("sharedNote").textContent="전체 랭킹에 올리는 중…";
+  let msg="전체 랭킹에 올리지 못했어요. 이 기기 랭킹에는 저장됐습니다.";
   try{
-    const r=await fetch(RM.url,{method:"POST",headers:Object.assign(rmHead(),{Prefer:"return=minimal"}),body:JSON.stringify({level:l,diff:d||"n",nick:n,score:sc})});
-    if(!r.ok) throw new Error(r.status);
+    const id=await sess;
+    if(!id) throw new Error("no_session");
+    const r=await fetch(RPC+"dujipangpang_submit",{method:"POST",headers:rmHead(),body:JSON.stringify({p_session:id,p_nick:n,p_score:sc})});
+    if(!r.ok){ const t=await r.text(); const k=Object.keys(RM_MSG).find(k=>t.includes(k)); if(k) msg=RM_MSG[k]+" 이 기기 랭킹에는 저장됐습니다."; throw new Error(r.status); }
     RM.mine={l,n,sc}; $("sharedNote").textContent="전체 랭킹에 기록했어요!"; await rmFetch(l,true);
-  }catch(e){ $("sharedBox").hidden=false; $("sharedNote").textContent="전체 랭킹에 올리지 못했어요. 이 기기 랭킹에는 저장됐습니다."; }
+  }catch(e){ $("sharedNote").textContent=msg; }
 }
 
 function endGame(){
@@ -1119,7 +1144,7 @@ function endGame(){
   const inTop = S.score>0 && (list0.length<10 || S.score>Math.min(...list0.map(r=>+r.s||0)));
   const g=RM.rows[level];
   const inG = !SH.db && RM.ok===true && Array.isArray(g) && S.score>0 && (g.length<10 || S.score>Math.min(...g.map(r=>+r.score||0)));
-  pendingRec = (inTop||inG) ? {l:level,s:S.score,d:S.diff} : null; $("recBox").hidden=!pendingRec;
+  pendingRec = (inTop||inG) ? {l:level,s:S.score,d:S.diff,sess:RM.sess} : null; $("recBox").hidden=!pendingRec;
   $("recMsg").textContent = inG ? "전체 랭킹 10위 안! 별명을 적고 기록을 누르세요." : isBest ? "신기록! 별명을 적고 기록을 누르세요." : "랭킹 10위 안에 들었어요! 별명을 적고 기록을 누르세요.";
   if(isBest) submitShared(level,S.score);
   drawRank();
